@@ -1,0 +1,52 @@
+<div class="panel wide" id="mpMenu" role="dialog" aria-labelledby="mpmTitle" hidden>
+  <h2 id="mpmTitle">2 Players</h2><p>Two players on one screen, each with their own half and their own keys. Computer racers fill the other places.</p>
+  <h3 class="eh">Game</h3>
+  <div class="seg" role="radiogroup" aria-label="Game">
+    <button type="button" role="radio" id="mpGrace">Quick Race<small>3 laps, first one home</small></button>
+    <button type="button" role="radio" id="mpGbattle">Battle<small>Pop each other’s balloons</small></button>
+    <button type="button" role="radio" id="mpGenglish">English<small>Each player gets questions</small></button>
+  </div>
+  <div class="mpopts">
+    <div><h3 id="mpWhereH">Track</h3><div class="mpwhere" id="mpWhere" role="radiogroup" aria-label="Track"></div></div>
+    <div><h3>Computer racers</h3><div class="seg" role="radiogroup" aria-label="How many computer racers">
+      <button type="button" role="radio" id="mpR2">2<small>Just a few</small></button>
+      <button type="button" role="radio" id="mpR4">4<small>A busy race</small></button>
+      <button type="button" role="radio" id="mpR6">6<small>Everyone in</small></button>
+    </div></div>
+    <div id="mpLevelRow" hidden><h3>English level</h3><div class="seg two" role="radiogroup" aria-label="English level">
+      <button type="button" role="radio" id="mpLes">Elementary<small>Words and pictures</small></button>
+      <button type="button" role="radio" id="mpLjhs">Junior High<small>Grammar and sentences</small></button>
+    </div></div>
+    <div><h3>Difficulty</h3><div class="seg" role="radiogroup" aria-label="Difficulty">
+      <button type="button" role="radio" data-d="easy">Easy<small>Gentle rivals</small></button>
+      <button type="button" role="radio" data-d="normal">Normal<small>A fair race</small></button>
+      <button type="button" role="radio" data-d="hard">Hard<small>Fast rivals</small></button>
+    </div></div>
+    <div><h3>Screen</h3><div class="seg two" role="radiogroup" aria-label="Screen split">
+      <button type="button" role="radio" id="mpSside">Side by side<small>Best on a wide screen</small></button>
+      <button type="button" role="radio" id="mpSstack">Top and bottom<small>Best on a tall screen</small></button>
+    </div></div>
+  </div>
+  <div class="mpplayers">
+    <div class="mpp" style="--pc:#ff7a1a"><h3>Player 1</h3>
+      <div class="mpme"><canvas id="mpP1Pic" width="112" height="112" aria-hidden="true"></canvas><b id="mpP1Name"></b><button type="button" id="mpP1Btn">Change</button></div>
+      <p class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · <kbd>Left Shift</kbd> or <kbd>Space</kbd> drift · <kbd>E</kbd> item · <kbd>R</kbd> back on the road</p>
+    </div>
+    <div class="mpp" style="--pc:#7a5cff"><h3>Player 2 <small>pick a racer</small></h3>
+      <div class="mpgrid" id="mpP2Grid" role="radiogroup" aria-label="Player 2 racer"></div>
+      <p class="k"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> drive · <kbd>Right Shift</kbd> or <kbd>/</kbd> drift · <kbd>Enter</kbd> or <kbd>.</kbd> item · <kbd>Backspace</kbd> back on the road</p>
+    </div>
+  </div>
+  <p class="mppad" id="mpPadTxt"></p>
+  <p class="brec" id="mpRec"></p>
+  <div class="row"><button type="button" class="go" id="mpStart">Start Race</button><button type="button" id="mpBack">All modes</button></div>
+  <p class="note">Only Player 1’s coins go into the Practice Coin wallet. Everything is saved on this device only, not to student accounts.</p>
+</div>
+<div class="panel" id="mpRes" role="dialog" aria-labelledby="mprTitle" hidden>
+  <h2 id="mprTitle"></h2><p id="mprSub"></p>
+  <div class="mpscore" id="mprScore" hidden></div>
+  <ol class="res" id="mprList"></ol>
+  <p class="note" id="mprRec"></p>
+  <div class="row"><button type="button" class="go" id="mpAgain">Play Again</button><button type="button" id="mpSet">Change settings</button><button type="button" id="mpModes">All modes</button></div>
+  <p class="note" id="mprCoins"></p>
+</div>

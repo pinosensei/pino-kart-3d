@@ -1,0 +1,16 @@
+/* ---------- Battle Mode ---------- */
+.hud #bBox.final{background:#ffe9a8}
+.hud #bBox.final b{color:#c2387a}
+.istat .bals{gap:8px}
+.bals span{display:flex;gap:3px}
+.bals i{display:block;width:16px;height:20px;border-radius:50% 50% 46% 46%;background:#dfe3ef;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12);position:relative}
+.bals i.on{background:var(--bc);box-shadow:inset -3px -3px 0 rgba(0,0,0,.18),inset 3px 3px 0 rgba(255,255,255,.35)}
+.bals i::after{content:"";position:absolute;left:50%;bottom:-4px;width:4px;height:4px;margin-left:-2px;background:inherit;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bals small{font-size:13px;color:#56607e}
+.bopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bopts h3{margin:0 0 6px;font-size:15px;color:#56607e}
+#bMenu .rules{margin:12px 0 0}
+#bMenu .brec{text-align:center;font-weight:700;margin:10px 0 0}
+#bRes .res li span+span{color:#56607e;font-weight:600}
+#bRes .res li em{font-style:normal;font-size:12px;background:#d4f6dc;color:#1f6f45;border-radius:999px;padding:1px 7px;margin-left:4px}
+@media (max-width:600px){.bopts{grid-template-columns:1fr}}

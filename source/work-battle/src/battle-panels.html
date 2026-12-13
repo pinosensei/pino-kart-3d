@@ -1,0 +1,27 @@
+<div class="panel wide" id="bMenu" role="dialog" aria-labelledby="bmTitle" hidden>
+  <h2 id="bmTitle">Battle Mode</h2><p>Pick an arena, then pop the other karts’ balloons with items.</p>
+  <div class="tgrid" id="bGrid" role="radiogroup" aria-label="Arenas"></div>
+  <div class="bopts">
+    <div><h3>Rivals</h3><div class="seg" role="radiogroup" aria-label="How many rivals">
+      <button type="button" role="radio" id="bR3">3<small>A small battle</small></button>
+      <button type="button" role="radio" id="bR5">5<small>A busy arena</small></button>
+      <button type="button" role="radio" id="bR7">7<small>Everyone in</small></button>
+    </div></div>
+    <div><h3>Difficulty</h3><div class="seg" role="radiogroup" aria-label="Difficulty">
+      <button type="button" role="radio" data-d="easy">Easy<small>Gentle rivals</small></button>
+      <button type="button" role="radio" data-d="normal">Normal<small>A fair fight</small></button>
+      <button type="button" role="radio" data-d="hard">Hard<small>Sharp aim, quick items</small></button>
+    </div></div>
+  </div>
+  <ul class="rules"><li>3 balloons each</li><li>An item hit pops one</li><li>Last kart with balloons wins</li><li>3 minute timer: most balloons wins</li><li>No Practice Coins</li></ul>
+  <p class="brec" id="bRec"></p>
+  <div class="row"><button type="button" class="go" id="bStart">Start Battle</button><button type="button" id="bBack">All modes</button></div>
+  <p class="note">Battle results are saved on this device only, not to student accounts.</p>
+</div>
+<div class="panel" id="bRes" role="dialog" aria-labelledby="brTitle" hidden>
+  <h2 id="brTitle"></h2><p id="brSub"></p>
+  <ol class="res" id="brList"></ol>
+  <p class="note" id="brRec"></p>
+  <div class="row"><button type="button" class="go" id="bAgain">Battle Again</button><button type="button" id="bArena">Change arena</button><button type="button" id="bModes">All modes</button></div>
+  <p class="note">Practice record: saved on this device only. Battle Mode gives no Practice Coins.</p>
+</div>

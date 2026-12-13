@@ -1,0 +1,22 @@
+  <aside class="csside shopside" id="shopSide" hidden>
+    <div class="shhead">
+      <div><h2 id="shTitle">Pino Shop</h2><p class="cssub" id="shSub"></p></div>
+      <div class="shcoins pill" id="shCoins" role="status" aria-label="Your Practice Coins"><i class="coin big" aria-hidden="true"></i><div><b id="shCoinNum">0</b><small>Practice Coins</small></div></div>
+    </div>
+    <div class="shmodes" role="tablist" aria-label="Shop or inventory"><button type="button" role="tab" id="shModeShop">Shop</button><button type="button" role="tab" id="shModeInv">Inventory</button><button type="button" id="shToGarage">Garage</button></div>
+    <div class="shcats" id="shCats" role="tablist" aria-label="Categories"></div>
+    <div class="shfilter" id="shFilter" role="group" aria-label="Rarity"></div>
+    <div class="shgrid" id="shGrid" role="listbox" aria-label="Items"></div>
+    <div class="shinfo" id="shInfo" aria-live="polite"></div>
+    <button type="button" class="go" id="shAction">Buy</button>
+    <button type="button" class="csback" id="shBack">Back</button>
+    <p class="note">Practice Coins are for practice only and stay on this device. They are separate from NH Interactive coins and are never turned into them.</p>
+    <details class="shdev" id="shDev" hidden><summary>Developer tools (testing only)</summary>
+      <div class="shdevrow"><button type="button" id="shDev100">+100</button><button type="button" id="shDev1k">+1,000</button><button type="button" id="shDev10k">+10,000</button><button type="button" id="shDevZero">Set to 0</button></div>
+      <button type="button" id="shDevReset">Remove shop purchases</button>
+      <p id="shDevNote"></p>
+    </details>
+  </aside>
+  <div class="shmodal" id="shModal" role="alertdialog" aria-modal="true" aria-labelledby="shmT" aria-describedby="shmD" hidden>
+    <div class="shmbox"><canvas id="shmPic" width="120" height="120" aria-hidden="true"></canvas><h3 id="shmT"></h3><p id="shmD"></p><div class="shmrow" id="shmRow"></div><div class="shmbtns"><button type="button" id="shmNo">Cancel</button><button type="button" class="go" id="shmYes">Buy</button></div></div>
+  </div>

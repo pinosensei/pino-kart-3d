@@ -1,0 +1,16 @@
+<div class="csel" id="charSel" role="dialog" aria-modal="true" aria-labelledby="csTitle" hidden>
+  <div class="csstage" id="csStage" tabindex="0" aria-label="3D view of the racer. Drag or use the arrow keys to turn them around.">
+    <div class="csname pill"><b id="csName"></b><small id="csTag"></small></div>
+    <div class="csrot"><button type="button" id="csRotL" aria-label="Turn left">⟲</button><button type="button" id="csRotR" aria-label="Turn right">⟳</button></div>
+    <div class="csmoves pill" id="csMoves" aria-label="Try a move"></div>
+  </div>
+  <aside class="csside">
+    <h2 id="csTitle">Choose your racer</h2>
+    <p class="cssub">Tap a racer to meet them. All ten are free to try.</p>
+    <div class="csgrid" id="csGrid" role="listbox" aria-label="Racers"></div>
+    <div class="csinfo"><span id="csLine"></span><p id="csBio"></p></div>
+    <div class="csbtns"><button type="button" id="csSelect">Select</button><button type="button" class="go" id="csConfirm">Confirm</button></div>
+    <button type="button" class="csback" id="csClose">Back</button>
+    <p class="note">Your racer is saved on this device. Racers change how you look, never how fast your kart goes.</p>
+  </aside>
+</div>

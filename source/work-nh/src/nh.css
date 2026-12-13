@@ -1,0 +1,22 @@
+/* ---------- New Horizon questions (phase 13) ---------- */
+#eMenu .eopts{grid-template-columns:1.3fr 1fr}
+.enh[hidden],#nhRetry[hidden],.nhmore[hidden]{display:none}
+.nhrow{margin-top:10px}
+.nhrow h3,.nhhead h3{margin:0 0 6px;font-size:15px;color:#56607e}
+.nhhead h3 small{font-weight:500}
+.nhhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nhpick{display:flex;gap:6px}
+.nhpick button,#nhRetry{font-size:13px;padding:4px 12px;border-radius:10px;background:#eef3ff;min-height:34px}
+.nhunits .etopic.on{background:var(--ink);color:#fff}
+.nhunits .etopic.on .sub{color:#d7dcf0}
+.nhmore{margin-top:8px}
+.nhmore summary{cursor:pointer;font-weight:700;color:#56607e;font-size:14px;padding:6px 0}
+.nhcount{font-size:13px;color:#56607e;margin:6px 0 0}
+.nhsrc{font-size:13px;color:#56607e;margin:8px 0 0;text-align:center}
+#nhRetry{display:block;margin:4px auto 0}
+#eStart:disabled{opacity:.55;cursor:default}
+.eword.nhbig{font-size:40px;text-align:center;line-height:1.2;padding:0 8px}
+.eword.nhbig.long{font-size:28px}
+.epic .nhja{font-size:22px;font-weight:700;color:#56607e}
+.emiss .nhja{color:#56607e;font-weight:500}
+@media (max-width:600px){#eMenu .eopts{grid-template-columns:1fr}.eword.nhbig{font-size:30px}.eword.nhbig.long{font-size:22px}.epic{flex-wrap:wrap}}

@@ -1,0 +1,12 @@
+import { clockStep } from './env.mjs';
+import { R } from './shim.mjs';
+import fs from 'fs';
+if (process.env.LS_IN && fs.existsSync(process.env.LS_IN)) for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(process.env.LS_IN, 'utf8')))) localStorage.setItem(k, v);
+const errs = []; const oe = console.error, ow = console.warn; console.error = (...a) => { errs.push(a.join(' ')); oe(...a); }; console.warn = (...a) => { errs.push('W ' + a.join(' ')); ow(...a); };
+await import('./game.mjs');
+const T = globalThis.__pinoTest, PK = globalThis.PinoKart;
+const step = (n = 1) => { for (let k = 0; k < n; k++) { clockStep(1000 / 30); R.inst.loop(); } };
+step(10);
+console.log('version', PK.version, 'missing prices', T.SHOP_MISSING.length, 'items', T.SHOP_ITEMS.length, 'inventory', JSON.stringify(PK.inventory), 'kart', JSON.stringify(PK.kart), 'char', PK.character);
+console.log('inv store', localStorage.getItem('pinoKart.inventory.v1'));
+console.log('errors', errs.length, errs.slice(0, 5));

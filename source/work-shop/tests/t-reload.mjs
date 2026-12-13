@@ -1,0 +1,26 @@
+import { clockStep } from './env.mjs';
+import { R } from './shim.mjs';
+import fs from 'fs';
+const seed = process.env.LS_IN ? JSON.parse(fs.readFileSync(process.env.LS_IN, 'utf8')) : {};
+for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+const errs = []; const oe = console.error; console.error = (...a) => { errs.push(a.join(' ')); oe(...a); };
+const toasts = [];
+await import('./game.mjs');
+const T = globalThis.__pinoTest, PK = globalThis.PinoKart;
+const step = (n = 1) => { for (let k = 0; k < n; k++) { clockStep(1000 / 30); R.inst.loop(); } };
+step(10);
+let fail = 0; const ok = (c, m) => { if (!c) { fail++; console.log('FAIL', m); } else console.log('ok  ', m); };
+const X = JSON.parse(process.env.EXPECT || '{}');
+const inv = PK.inventory;
+if (X.has) for (const id of X.has) ok(inv.includes(id), 'owns ' + id);
+if (X.not) for (const id of X.not) ok(!inv.includes(id), 'does not own ' + id);
+if (X.coins !== undefined) ok(T.wallet().coins === X.coins, 'coins ' + T.wallet().coins + ' = ' + X.coins);
+if (X.kart) for (const k in X.kart) ok(PK.kart[k] === X.kart[k], 'kart ' + k + ' ' + PK.kart[k]);
+if (X.char) ok(PK.character === X.char, 'racer ' + PK.character);
+if (X.recovered !== undefined) ok(T.INV.recovered === X.recovered, 'recovery ' + T.INV.recovered);
+if (X.kept) ok(JSON.stringify([...T.INV.kept].sort()) === JSON.stringify(X.kept.slice().sort()), 'kept ' + [...T.INV.kept]);
+if (X.same) for (const k of X.same) ok(localStorage.getItem(k) === seed[k], 'unchanged ' + k);
+ok(T.INV.pending === null, 'nothing pending');
+ok(errs.length === 0, 'no errors ' + errs.slice(0, 2));
+if (process.env.LS_OUT) { const keys = [...Array(localStorage.length)].map((_, i) => localStorage.key(i)); fs.writeFileSync(process.env.LS_OUT, JSON.stringify(Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])))); }
+console.log(fail ? fail + ' FAILED' : 'ALL PASSED'); process.exit(0);

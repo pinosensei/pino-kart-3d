@@ -1,0 +1,42 @@
+<div class="panel wide" id="eMenu" role="dialog" aria-labelledby="emTitle" hidden>
+  <h2 id="emTitle">English Challenge</h2><p>Item boxes and a checkpoint on every lap ask English questions. The race waits while you answer.</p>
+  <div class="trk"><canvas id="eThumb" width="208" height="130" aria-hidden="true"></canvas><div><b id="eTName"></b><small id="eTInfo"></small></div><button type="button" id="eTBtn">Change track</button></div>
+  <div class="eopts">
+    <div><h3>Level</h3><div class="seg two" role="radiogroup" aria-label="Level">
+      <button type="button" role="radio" id="eLes">Elementary<small>Words and pictures</small></button>
+      <button type="button" role="radio" id="eLjhs">Junior High<small>Grammar and sentences</small></button>
+    </div></div>
+    <div><h3>Difficulty</h3><div class="seg" role="radiogroup" aria-label="Difficulty">
+      <button type="button" role="radio" data-d="easy">Easy<small>Gentle racers</small></button>
+      <button type="button" role="radio" data-d="normal">Normal<small>A fair race</small></button>
+      <button type="button" role="radio" data-d="hard">Hard<small>Fast racers</small></button>
+    </div></div>
+  </div>
+  <h3 class="eh">Topic</h3>
+  <div class="etopics" id="eTopics" role="radiogroup" aria-label="Topic"></div>
+  <label class="dev" id="eVoiceRow"><input type="checkbox" id="eVoice" checked> Read questions and answers aloud</label>
+  <ul class="rules"><li>3 laps</li><li>Item boxes ask questions</li><li>A checkpoint question every lap</li><li>Right: turbo + strong item</li><li>Wrong: see the answer, normal item</li><li>Coins as in Quick Race</li></ul>
+  <p class="erec" id="eRec"></p>
+  <div class="row"><button type="button" class="go" id="eStart">Start English Race</button><button type="button" id="eBack">All modes</button></div>
+  <p class="note">English results are saved on this device only, not to student accounts.</p>
+</div>
+<div class="panel" id="eRes" role="dialog" aria-labelledby="erTitle" hidden>
+  <h2 id="erTitle"></h2><p id="erSub"></p>
+  <div class="escore" id="erScore"></div><p class="emsg" id="erMsg"></p>
+  <div id="erMissBox" hidden><h3 class="eh">Words to practice</h3><ul class="emiss" id="erMiss"></ul></div>
+  <ol class="res" id="erList"></ol>
+  <p class="note" id="erRec"></p>
+  <div class="row"><button type="button" class="go" id="eAgain">Race Again</button><button type="button" id="eSet">Change settings</button><button type="button" id="eModes">All modes</button></div>
+  <p class="note">Practice record: saved on this device only. Answers give no Practice Coins; road coins are banked as in a Quick Race.</p>
+</div>
+<div class="eask" id="eAsk" hidden>
+  <div class="ecard" id="eCard" role="dialog" aria-modal="true" aria-labelledby="eaQ" aria-describedby="eaFb" tabindex="-1">
+    <div class="etop"><span id="eaTag"></span><span id="eaNum"></span></div>
+    <div class="epic" id="eaPic"></div>
+    <h2 class="eq" id="eaQ"></h2>
+    <div class="eaopts" id="eaOpts"></div>
+    <p class="efb" id="eaFb" aria-live="assertive"></p>
+    <div class="row"><button type="button" class="go" id="eaGo" hidden>Go!</button><button type="button" id="eaSay" hidden>🔊 Hear it</button><button type="button" id="eaShow" hidden>Show the word</button></div>
+    <p class="note" id="eaKeys"></p>
+  </div>
+</div>

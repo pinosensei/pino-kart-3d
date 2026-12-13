@@ -1,0 +1,45 @@
+/* ---- phase 8: kart garage ---- */
+.gbtn{display:flex;align-items:center;gap:8px;background:var(--pill);box-shadow:0 6px 18px rgba(20,40,90,.18);padding:0 12px 0 4px}
+.gbtn canvas{width:36px;height:36px;border-radius:10px;background:#e8f2ff}
+.gbtn[disabled]{opacity:.55;cursor:default}
+.dockgar{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;font-size:16px}
+.dockgar canvas{width:40px;height:40px;border-radius:10px;background:#e8f2ff}
+.gar .csstage{background:transparent}
+.gzoom{position:absolute;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px;padding:5px}
+.gzoom button{width:44px;height:44px;padding:0;border-radius:12px;background:#f1f5ff;font-size:22px;line-height:1}
+.gtabs{display:flex;flex-wrap:wrap;gap:6px}
+.gtabs button{min-height:40px;padding:0 12px;border-radius:12px;background:#f1f5ff;font-size:15px}
+.gtabs button.on{background:var(--ink);color:#fff}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:min(40vh,360px);overflow:auto;padding:3px}
+.ggrid.paint,.ggrid.glow{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+.gcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 6px;border-radius:16px;background:#f3f6fc;box-shadow:inset 0 0 0 3px transparent;transition:transform .18s cubic-bezier(.3,1.6,.5,1);min-height:0;text-align:center}
+.gcard:hover{transform:translateY(-2px)}
+.gcard.on{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
+.gcard b{font-size:14px;line-height:1.15}
+.gcard small{font-size:12px;line-height:1.15;color:#56607e;font-weight:500}
+.gcard em{font-style:normal;font-size:11px;font-weight:700;color:var(--rc);text-transform:uppercase;letter-spacing:.04em}
+.gcard .ok{position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;background:#22b35e;color:#fff;font-size:15px;line-height:24px;text-align:center;display:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.gcard.on .ok{display:block}
+.gcard.lock{background:repeating-linear-gradient(45deg,#f1f3f8 0 8px,#e9ecf3 8px 16px);color:#8a91a8}
+.gcard .lk{position:absolute;top:4px;left:6px;font-size:16px}
+.gsw{display:block;width:44px;height:44px;border-radius:50%;box-shadow:0 2px 6px rgba(20,40,90,.2);font-style:normal;line-height:44px;color:#8a91a8}
+.gsw.glow{background:radial-gradient(circle,var(--gc) 0 35%,transparent 70%),#2a2f3d}
+.gbar{display:flex;align-items:flex-end;gap:3px;height:34px;font-style:normal}
+.gbar span{width:8px;border-radius:3px 3px 0 0;background:linear-gradient(#ff7a2e,#ffc531)}
+.gstats{background:#f5f7fc;border-radius:16px;padding:8px 14px;display:flex;flex-direction:column;gap:3px}
+.gsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gsh b{font-size:16px}.gsh small{font-size:12px;color:#56607e}
+.gst{display:grid;grid-template-columns:96px 1fr 30px;align-items:center;gap:8px;font-size:14px}
+.gst i{display:flex;gap:2px}
+.gst u{flex:1;height:10px;border-radius:3px;background:#dde3ef;text-decoration:none}
+.gst u.f{background:#2f7bff}
+.gst u.f.up{background:#22b35e}
+.gst u.dn{background:#ffb3a8}
+.gst b{text-align:right;font-size:14px}
+.gst b.up{color:#16753c}.gst b.dn{color:#c0392b}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .ggrid{max-height:none;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .gtabs button{min-height:36px;padding:0 9px;font-size:14px}
+  .gst{grid-template-columns:84px 1fr 26px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.gcard{transition:none}.gcard:hover{transform:none}}

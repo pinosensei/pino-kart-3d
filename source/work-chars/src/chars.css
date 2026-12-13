@@ -1,0 +1,49 @@
+/* ---- phase 7: racer button and character selection ---- */
+.cbtn{display:flex;align-items:center;gap:8px;background:var(--pill);box-shadow:0 6px 18px rgba(20,40,90,.18);padding:0 12px 0 4px}
+.cbtn canvas{width:36px;height:36px;border-radius:10px;background:#e8f2ff}
+.cbtn[disabled]{opacity:.55;cursor:default}
+.trk.cpick canvas{width:65px;height:65px;border-radius:14px;background:#e8f2ff}
+body.csopen .bar,body.csopen .hud,body.csopen .ihud,body.csopen .dock,body.csopen .touch,body.csopen .mini{visibility:hidden}
+.csel{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:1fr min(430px,46vw)}
+.csstage{position:relative;outline:none;touch-action:none;cursor:grab}
+.csstage:active{cursor:grabbing}
+.csstage:focus-visible{box-shadow:inset 0 0 0 4px var(--accent)}
+.csname{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);padding:6px 22px;text-align:center;pointer-events:none;white-space:nowrap}
+.csname b{display:block;font-size:30px;line-height:1.05}
+.csname small{display:block;font-size:14px;color:#56607e}
+.csrot{position:absolute;top:50%;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;transform:translateY(-50%)}
+.csrot button{pointer-events:auto;width:52px;height:52px;padding:0;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(20,40,90,.18);font-size:24px}
+.csmoves{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px;width:max-content;max-width:94%}
+.csmoves button{min-height:40px;padding:0 12px;border-radius:10px;font-size:15px;background:#f1f5ff}
+.csmoves button.k{background:#fff4d6}
+.csmoves button.on{background:var(--ink);color:#fff}
+.csside{background:#fff;box-shadow:-8px 0 30px rgba(20,40,90,.2);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 18px;display:flex;flex-direction:column;gap:10px}
+.csside h2{margin:0;font-size:28px;line-height:1.1}
+.cssub{margin:-6px 0 0;color:#56607e;font-size:15px}
+.csgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cst{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 4px;min-height:0;border-radius:16px;background:#f3f6fc;box-shadow:inset 0 0 0 3px transparent;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.cst canvas{width:100%;aspect-ratio:1;border-radius:12px;background:color-mix(in srgb,var(--cc,#9ad6ff) 30%,#fff)}
+.cst b{font-size:14px;line-height:1.2;margin-top:2px}
+.cst:hover{transform:translateY(-2px)}
+.cst.view{box-shadow:inset 0 0 0 3px var(--cc,var(--ink));background:#fff}
+.cst .ok{position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;background:#22b35e;color:#fff;font-size:15px;line-height:24px;text-align:center;display:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.cst.pick .ok{display:block}
+.cst.lock{background:repeating-linear-gradient(45deg,#f1f3f8 0 8px,#e9ecf3 8px 16px);color:#8a91a8;cursor:default;justify-content:center;min-height:96px}
+.cst.lock .lk{font-size:26px;line-height:1.2;opacity:.75}
+.cst.lock b{font-size:12px}
+.cst.lock small{font-size:11px;line-height:1.15;text-align:center;font-weight:500}
+.csinfo{background:#f5f7fc;border-radius:16px;padding:10px 14px}
+.csinfo span{display:block;font-weight:700;font-size:17px}
+.csinfo p{margin:2px 0 0;font-size:15px;color:#3c4566}
+.csbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.csbtns button{background:#eef3ff;font-size:17px;min-height:52px;line-height:1.15}
+.csbtns button.done{background:#dff5e7;color:#16753c}
+.csbtns .go{background:var(--orange);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.16)}
+.csback{align-self:center;background:transparent;color:#56607e}
+.csside .note{margin:0;text-align:center;font-size:13px;color:#7a829b}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .csel{grid-template-columns:1fr;grid-template-rows:minmax(220px,42vh) 1fr}
+  .csside{box-shadow:0 -8px 30px rgba(20,40,90,.2);border-radius:22px 22px 0 0;padding-top:14px}
+  .csname b{font-size:24px}.csmoves button{min-height:36px;padding:0 9px;font-size:14px}
+}
+@media (max-width:420px){.csgrid{grid-template-columns:repeat(4,1fr)}.cbtn span{display:none}.cbtn{padding:0 4px}}

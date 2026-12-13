@@ -1,0 +1,52 @@
+<div class="panel wide" id="modeMenu" role="dialog" aria-labelledby="mmTitle" hidden>
+  <h2 id="mmTitle">Choose a mode</h2><p>Pick how you want to play. More modes are on the way.</p>
+  <div class="mgrid" id="mGrid"></div>
+  <div class="wallet" id="wallet"></div>
+  <div class="row"><button type="button" id="mmClear">Clear practice data</button></div>
+  <p class="note">Practice coins, trophies, cup progress and records stay on this device only. They are separate from NH Interactive student rewards.</p>
+</div>
+<div class="panel wide" id="cupMenu" role="dialog" aria-labelledby="cmTitle" hidden>
+  <h2 id="cmTitle">Grand Prix</h2><p>Four races in a row against seven racers. Score points in every race. The best total wins the cup.</p>
+  <div class="resume" id="gpResume" hidden><span id="gpResTxt"></span><button type="button" class="go" id="gpCont">Continue</button><button type="button" id="gpDrop">Start over</button></div>
+  <div class="cgrid" id="cGrid" role="radiogroup" aria-label="Cups"></div>
+  <div class="seg" id="cupDiff" role="radiogroup" aria-label="Difficulty">
+    <button type="button" role="radio" data-d="easy">Easy<small>Friendly racers for beginners</small></button>
+    <button type="button" role="radio" data-d="normal">Normal<small>A fair, close race</small></button>
+    <button type="button" role="radio" data-d="hard">Hard<small>Skilled drifters, smart items</small></button>
+  </div>
+  <p class="tip" id="gcPts"></p>
+  <div class="row"><button type="button" class="go" id="cupGo">Start Sunshine Cup</button><button type="button" id="cupBack">All modes</button></div>
+</div>
+<div class="gpintro" id="gpIntro" hidden><div class="gpcard"><canvas id="giEmb" width="120" height="120" aria-hidden="true"></canvas><div><small id="giCup"></small><b id="giTrack"></b><span id="giRound"></span></div></div><div class="prog" id="giProg"></div><button type="button" id="giSkip">Skip intro</button></div>
+<div class="panel" id="gpPanel" role="dialog" aria-labelledby="gpTitle" hidden>
+  <div class="gphead"><canvas id="gpEmb" width="128" height="128" aria-hidden="true"></canvas><div><h2 id="gpTitle"></h2><p id="gpSub"></p></div></div>
+  <div class="prog" id="gpProg" aria-label="Championship progress"></div>
+  <div class="seg two" id="gpTabs"><button type="button" data-v="race">This race</button><button type="button" data-v="table">Standings</button></div>
+  <ol class="res" id="gpList"></ol>
+  <div class="row"><button type="button" class="go" id="gpNext">Next Race</button><button type="button" id="gpLeave">Leave cup</button></div>
+  <p class="note" id="gpNote"></p>
+</div>
+<div class="panel podium" id="podiumPanel" role="dialog" aria-labelledby="ppTitle" hidden>
+  <h2 id="ppTitle"></h2><p id="ppSub"></p>
+  <div class="pp3" id="pp3"></div>
+  <div class="row"><button type="button" class="go" id="ppAgain">Race this cup again</button><button type="button" id="ppCups">Choose a cup</button><button type="button" id="ppModes">All modes</button></div>
+  <p class="note">Practice trophy: saved on this device only, not to student accounts.</p>
+</div>
+<div class="panel" id="ttMenu" role="dialog" aria-labelledby="ttmTitle" hidden>
+  <h2 id="ttmTitle">Time Trial</h2><p>Three laps on your own. Beat your record and race your ghost.</p>
+  <div class="trk"><canvas id="ttThumb" width="208" height="130" aria-hidden="true"></canvas><div><b id="ttTName"></b><small id="ttTInfo"></small></div><button type="button" id="ttTBtn">Change track</button></div>
+  <div class="ttrec" id="ttRec"></div>
+  <label class="dev" id="ttGhostRow"><input type="checkbox" id="ttGhostChk" checked> Race against my ghost (G)</label>
+  <ul class="rules"><li>3 laps</li><li>3 Nitro Bottles</li><li>No item boxes</li><li>No other racers</li><li>Backspace restarts</li></ul>
+  <div class="row"><button type="button" class="go" id="ttStart">Start Time Trial</button><button type="button" id="ttBack">All modes</button></div>
+  <p class="note">Records and ghosts are saved on this device only.</p>
+</div>
+<div class="panel" id="ttRes" role="dialog" aria-labelledby="ttrTitle" hidden>
+  <h2 id="ttrTitle"></h2><p id="ttrSub"></p>
+  <div class="bigtime" id="ttrTime"></div><p class="cmp" id="ttrCmp"></p>
+  <ol class="res" id="ttrLaps"></ol>
+  <p class="tip" id="ttrNote"></p>
+  <div class="row"><button type="button" class="go" id="ttAgain">Try Again</button><button type="button" id="ttTrack">Change track</button><button type="button" id="ttModes">All modes</button></div>
+  <p class="note">Practice record: saved on this device only, not to student accounts.</p>
+</div>
+<div class="tdelta" id="ttDelta" aria-live="polite" hidden></div>

@@ -1,0 +1,11 @@
+import { clockStep, $el as $ } from './env.mjs';
+import { R, STATS } from './shim.mjs';
+await import('./game.mjs');
+const T = globalThis.__pinoTest, PK = globalThis.PinoKart;
+const step = (n = 1) => { for (let k = 0; k < n; k++) { clockStep(1000 / 30); R.inst.loop(); } };
+step(10); if (T.CS && T.CS.open) T.csClose();
+const meas = (label, n = 60) => { globalThis.__countRender = true; STATS.frames = 0; STATS.sumCalls = 0; STATS.sumTris = 0; STATS.maxCalls = 0; const t0 = performance.now(); step(n); globalThis.__countRender = false; console.log(label.padEnd(26), 'calls avg', (STATS.sumCalls / STATS.frames).toFixed(1), 'max', STATS.maxCalls, 'tris avg', Math.round(STATS.sumTris / STATS.frames / 1000) + 'k'); };
+meas('preview');
+PK.startRace('normal', 'circuit'); step(2); meas('race grid (intro)', 40);
+T.autopilot(true); step(30 * 20); meas('race mid', 90);
+const t0 = process.hrtime.bigint(); step(300); console.log('cpu ms/frame (race)', (Number(process.hrtime.bigint() - t0) / 1e6 / 300).toFixed(2));
