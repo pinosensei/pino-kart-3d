@@ -10901,6 +10901,7 @@ setMode('preview');
 resize();
 renderer.setAnimationLoop(frame);
 window.PinoKart = PinoKartAPI;
+try { if (/^(2p|multi)$/i.test(new URLSearchParams(location.search).get('mode') || '')) { setMode('race'); showMultiMenu(); } } catch (e) {} // launch link from NH Interactive: ?mode=2p opens the 2 Players menu (same device, split screen)
 requestAnimationFrame(() => requestAnimationFrame(() => $('loading').classList.add('done')));
 if (!CHAR_SAVED) setTimeout(() => { if (!disposed && mode === 'preview' && !CS.open) openCharSelect(); }, 1200); // first visit: meet the racers
 on(document, 'visibilitychange', () => { clock.getDelta(); });
