@@ -12262,11 +12262,23 @@ function clStuJoin(S) {
   clStuLeave(S); S.err = '';
   const onMsg = m => clStuMsg(S, m);
   // a game on this page (the test phone, or a tab that also hosts) is on the page bus; another tab is reached by BroadcastChannel
+  if (!S.phone && !(CL.h && CL.h.room === room) && !CL_FIRE.ready && !S.cfgTried) { // the online settings may still be loading: wait for them once
+    S.cfgTried = true; S.scr = 'wait'; S.waitTxt = 'Joining room ' + room + '…'; clStuRender(S, true);
+    CL_FIRE.config().catch(() => null).then(() => { if (CL.s === S || (CL.phone && CL.phone.S === S)) clStuJoin(S); }); return;
+  }
+  S.netErr = '';
   if (!S.phone && !(CL.h && CL.h.room === room) && CL_FIRE.ready) { clebJoinOnline(S, room, name, onMsg); return; } // phase 19: students on their own devices
   S.link = S.phone || (CL.h && CL.h.room === room) ? CLASS_NET.page(room, S.id, onMsg) : CLASS_NET.tabs(room, S.id, onMsg);
   if (!S.link) { S.err = 'This browser can\'t join from another tab. Try the test phone on the teacher\'s screen.'; clStuRender(S, true); return; }
   S.hostT = t; S.joining = t; S.link.send('host', { t: 'join', name, char: S.char, kart: S.kart, sp: !S.phone && enCanSpeak() });
   S.scr = 'wait'; S.waitTxt = 'Joining room ' + room + '…'; clStuRender(S, true);
+}
+const CL_CLASS_PAGE = 'pinosensei.github.io/pino-kart-3d/class/';
+function clLostWhy(S) { // why the teacher's game stopped answering, in words a student can act on
+  if (S.joined) return 'Lost the teacher\'s game. Check the room code and join again.';
+  if (S.netErr) return S.netErr;
+  if (!CL_FIRE.ready) return 'No game answered on room ' + S.room + '. To join the big screen from this device, open ' + CL_CLASS_PAGE + ' and join there.';
+  return 'No game answered on room ' + S.room + '. Check the 6-number code on the big screen and join again.';
 }
 function clStuLeave(S) { S.joinN = (S.joinN || 0) + 1; S.joinP = false; if (S.link) { S.link.send('host', { t: 'bye' }); S.link.close(); S.link = null; } S.q = null; }
 function clStuMsg(S, m) {
@@ -12339,7 +12351,7 @@ function clStuUpdate(S, dt) {
   if (S.link) S.link.pump();
   if (!S.link) return;
   S.ping -= dt; if (S.ping <= 0) { S.ping = 3; S.link.send('host', { t: 'ping' }); }
-  if (t - S.hostT > 9 && !S.lost) { S.lost = true; S.err = 'Lost the teacher\'s game. Check the room code and join again.'; clStuLeave(S); S.ph = 'join'; S.scr = ''; clStuRender(S); return; }
+  if (t - S.hostT > 9 && !S.lost) { S.lost = true; S.err = clLostWhy(S); clStuLeave(S); S.ph = 'join'; S.scr = ''; clStuRender(S); return; }
   if (S.joined && !S.phone) { // a tab: send the racer and kart picked in the 3D garage
     const lo = myCharId + '|' + JSON.stringify(myKart);
     if (lo !== S.sent && !GAR.open && !CS.open) { S.sent = lo; S.char = myCharId; S.kart = { ...myKart }; S.link.send('host', { t: 'loadout', char: S.char, kart: S.kart }); if (S.scr === 'lobby') clStuRender(S, true); }
@@ -13568,12 +13580,13 @@ function clebNetRow(box) {
     w.appendChild(clEl('p', 'clsrc', H.fireCk === 'wait' ? 'Checking for online settings…' : 'Online room: off (no online settings yet). Students join from tabs of this browser or the test phone.'));
   } else {
     const on = !!H.fire;
-    w.appendChild(clEl('p', 'clsrc', on ? 'Online room ' + H.room + ' is open. Students on any device open Pino Kart, pick Class Game → Join a game and type ' + H.room + '.'
+    w.appendChild(clEl('p', 'clsrc', on ? 'Online room ' + H.room + ' is open. Students open ' + clebPageAddr() + ' on their device (not the main Pino Kart page), pick Class Game → Join a game and type ' + H.room + '.'
       : H.net === 'opening' ? 'Opening the online room…' : (H.netErr || 'The online room is closed. Students can still join from tabs of this browser.')));
     if (H.net !== 'opening') { const b = clBtn(on ? 'Close online room' : 'Open online room', () => clebOnline(!on), 'clretry'); w.appendChild(b); }
   }
   box.appendChild(w);
 }
+function clebPageAddr() { try { return (location.host + location.pathname).replace(/index\.html$/, ''); } catch (e) { return 'the class page'; } }
 function clebOnline(on) {
   const H = CL.h; if (!H) return;
   if (!on) {
@@ -13608,7 +13621,8 @@ function clebJoinOnline(S, room, name, onMsg) { // a student on another device: 
     S.link = L; S.hostT = t; S.joining = t; L.send('host', { t: 'join', name, char: S.char, kart: S.kart, sp: !S.phone && enCanSpeak() });
     clStuRender(S, true);
   };
-  CL_FIRE.join(room, S.id, onMsg).then(done, () => done(null));
+  S.netErr = '';
+  CL_FIRE.join(room, S.id, onMsg).then(done, e => { S.netErr = 'Couldn\'t reach the online room' + (e && e.code ? ' (' + String(e.code).slice(0, 60) + ')' : '') + '. Check the internet connection and join again.'; done(null); });
 }
 
 /* ---------- starting and stopping the battle (teacher) ---------- */
