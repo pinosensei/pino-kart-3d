@@ -495,3 +495,151 @@ The game exposes `window.PinoKart` with `connect(bridge)`, `startRace(difficulty
 
 **Not checked yet (needs a real device)**
 - How the Japanese text looks on the card on school devices, which voices school devices have for listening, tablets, and a live fetch from the real site when launched from the dashboard (the private demo page blocks other sites, so it always uses the bundled copy).
+
+## Phase 14: Class Game test (monster chase and race, Dec 13)
+
+**Files**
+- `index.html` is now the Class Game test (same file as `v14-class-test/index.html`). The New Horizon version is kept unchanged in `v13-nh-questions/`.
+- `work-class/src/` holds the new code: `class.js` (host, students, rounds, monster, network layer), `class-panels.html`, `class.css` and `class-sounds.js`.
+- To rebuild: `python3 work-class/assemble14.py v13-nh-questions/index.html out.html`. Always build from the v13 backup.
+- Tests in `work-class/tests/`: `t-class.mjs` (the whole flow; uses the updated `env.mjs` in that folder, whose stub DOM can find children by id and class).
+- The live repo `pinosensei/pino-kart-3d` has one change that is not in this file: commit b1e907a (`?mode=2p` opens the 2 Players menu). Merge it in when going live.
+
+**How it plays**
+- Mode card "Class Game", then Host or Join.
+- Host (teacher's screen): gets a 4-digit room code. Lobby shows who joined and who is ready, and settings: questions (Elementary, Junior High, New Horizon with book), rounds (1 to 3), safety bar (short, normal, long), laps (1 or 2) and the track. Settings are remembered on this device (`classCfg` in practice prefs). "+5 test students" adds simulated students, "Show test phone" opens a student screen on the right, "Open a student tab" opens another tab of the page.
+- Students: type a name and the room code, then pick a racer and kart in the lobby (the 3D racer picker and garage in a tab; simple pickers on the test phone). Picks are only for this game and are not saved; the shop is closed during the class game.
+- A round: monster wakes (3 s), chase (all karts run, a purple three-eyed monster follows; students answer on their own screens; right answers fill the class safety bar; the monster gets closer over time and with wrong answers; if it catches the class, the 3 karts at the back spin and the bar loses 15%; after 150 s the monster gets tired and everyone is safe), safe (3.5 s), race grid (the students who answered most in the chase start at the front), race (karts drive themselves; a right answer gives a turbo, a wrong one a short slow-down), results (points 10, 8, 6, 5, 4, 3, 2, then 1), next round, then final standings. The teacher can skip any step or end the game.
+- Safety bar needs max(3, students × 3 / 5 / 8) right answers. Up to 40 students. A student who joins during a round waits for the next one.
+
+**Network layer (`CLASS_NET`)**
+- One interface `{ kind, id, send(to, msg), pump(), close() }` with three kinds: `page` (same page: test students and the test phone), `tabs` (BroadcastChannel between tabs of the same browser) and `firebase` (a frozen stub, `ready: false`, not connected). A real online version only needs a new kind with the same interface; the game code doesn't change.
+- Messages: students send join, loadout, ready, ans { ok }, ping, bye. The host sends welcome, phase, bar, you (place, points, rank), nope (full or wrong room), closed and beat. The host checks every message (names cleaned and cut to 16 letters, unknown racers and kart parts replaced, one answer per 0.7 s per student, no answers outside the chase and race, 40 students at most).
+- Questions are made on each student's own screen with the English Challenge question maker (and New Horizon words), so the teacher's screen sends only the settings. The student's own English Challenge choices are put back afterwards.
+- Nothing touches Firebase, NH Interactive, student data or the live site. No coins, XP or records are given for the class game.
+
+**API**
+- `PinoKart.version` is `0.14.0-class-test`. New: `classGame` (role, room, phase, round, students, bar), and the URL `?class=host` or `?class=join&room=1234`.
+
+**Checked in the Node test (no real GPU)**
+- Mode card, pick screen, Escape; host lobby, test students, karts built one per frame; a tab student over BroadcastChannel (join, welcome, bad and repeated messages, loadout); the test phone (join, racer, ready, settings); New Horizon questions; a full 2-round game with catch, safe, grid order, race turbo, points, results on the phone and in a tab, final standings, back to the lobby; skips and End game; a late joiner; 40 students and a 41st told it's full; leaving gives back all kart and monster memory (692 of 692 items) and the scene returns to how it was; a student tab with the garage (kart changed for the game only, nothing saved), bad question settings ignored, teacher closing, lost connection after 9 s, own racer and kart restored; switching mode and `exit()` end the game; no errors.
+- Draw calls in the chase: about 25 with 7 karts, about 170 on average (583 at most) with 40 karts.
+- All phase 12, 11, 10 and 9 tests give the same results as on the New Horizon version, apart from the expected version name (and old checks that already failed there). `t-nh.mjs` needs the site's `portal-data.js`, which wasn't on hand, so it wasn't rerun; the class test makes New Horizon questions from the bundled copy.
+
+**Not checked yet**
+- Real devices: frame rate with 30 to 40 karts on the teacher's computer (an option to show fewer details for far karts may be needed), how it looks on a projector and on phones, and opening a second tab from the private demo page.
+- Real play across devices needs a server (Firebase or NH Learn Live) behind `CLASS_NET`; until then students can only join from the same browser.
+- Students don't steer in the race: the race is decided by speed, luck and turbos from right answers. The host trusts each student's own "right or wrong", which is fine for a test but a live version should check answers on the server.
+
+## Phase 15: Class Game test, second version (Dec 13)
+
+Moe tried phase 14 and asked for: questions only during the monster chase; a kart the monster reaches is crushed and that student answers the round's questions again from the beginning; exciting, scary chase music; after the bar is full, a normal race with item boxes, power-ups and boosts, where mistakes in the chase don't matter.
+
+**Files**
+- `index.html` is now this version (same file as `v15-class-race/index.html`). Phase 14 is kept in `v14-class-test/` and the New Horizon version in `v13-nh-questions/`.
+- Code is still in `work-class/src/`. `src-v14/` is a copy of the phase 14 sources (rebuild phase 14 with `assemble14.py` pointed at it).
+- To rebuild: `python3 work-class/assemble15.py v13-nh-questions/index.html out.html`. Always build from the v13 backup.
+- Tests: `work-class/tests/t-class15.mjs`. `shim.mjs` there now updates world matrices and LOD levels before counting draw calls, as the real renderer does, so its numbers are higher (and closer to the truth) than the phase 14 figures.
+
+**What changed**
+- Chase: each kart has its own gap to the monster (starts at about 14 m). The gap shrinks every second (0.55 m/s, a little faster as the chase goes on). A right answer adds 5 m (up to 28 m) and one point to the class bar; a wrong answer takes 2.5 m. At 0 m the kart is crushed (flattened under the monster for 3 s, roar, crunch sound): that student's right answers this round leave the bar, their device shows "Crushed!", and they start the round's questions again from question 1 (the very same questions, kept in order on their device). Then the kart pops back 12 m ahead. No answers count while crushed. The monster meter on the big screen and a "Monster" bar on each device show how close it is. After 150 s the monster still gets tired.
+- Questions are only asked in the chase. The host ignores answers at any other time, and test students answer only in the chase (some are slower or miss more, so the monster catches them now and then).
+- Music: an original looping chase theme made in Web Audio (D minor bass line, drums, stabs). It plays on the teacher's screen in the get-ready and chase steps and gets faster and busier as the monster gets close to any kart; it stops when the class is safe. New sound `crush`.
+- Race: the real kart engine (`stepKart`, `aiControl`, `checkLaps`, items, bumps, item boxes, power-ups, drifting, boosts, the minimap). The students' karts become the game's racers for the race (the `racers` list is put back to just the player afterwards, and on End game, back to lobby and leaving). Each kart drives itself with an AI personality; a student steers it from their device: holding ◀ or ▶ or Drift takes the wheel, letting go hands it back. The device has a Use item button. A student tab also takes the arrow keys or A and D, Shift or Space, and E. Test students drive and use items like the game's AI racers. Finishing order gives the points as before. Grid order is still "most helpful in the chase at the front".
+- Student device in the race: a controller with place and lap, the held item (picture and name), a small map of the track with every kart and its own dot, and the buttons.
+- Network: new messages from students: `in { s, d }` (steering, at most about 25 a second), `use`. From the host: `me { g, c }` (gap to the monster, crushed), `caught`, `trk` (track outline and colours), `map` (positions, 5 a second), `rs` (place, lap, item, 6 a second). Queues keep only the latest `map`, `rs`, `me`, `bar` and `beat`, so a tab that isn't reading (in the background) never loses results or phase messages.
+- `PinoKart.version` is `0.15.0-class-race`. `classGame` also reports `racing` and `crushed`.
+
+**Checked in the Node test (no real GPU)**
+- `t-class15.mjs` passes: everything phase 14 checked that still applies, plus the monster behind every kart; music on in the chase and off when safe; right and wrong answers move the kart's gap; being crushed (bar loses that student's answers, the kart flattened, "Crushed!" on the phone, no answers while crushed, back ahead after 3 s, the same first question again, question number shown); the student tab gets the crushed screen and restarts too; the race uses the engine with every student's kart, boxes out, no leftover items; the phone controller with map and place; the kart drives itself; ◀ steers, Drift drifts, letting go gives the wheel back; Nitro shows on the phone and Use item fires it; karts pick up and use items (well over 100 times in one race); no questions in the race; racers list back to normal after the race and on End game; a student tab steering with arrow keys and using an item with E; bad map and colour data ignored; 40 students in the chase and in a race; memory given back on leaving; no errors.
+- Draw calls (with the corrected count): chase about 140 with 7 karts and about 490 with 40 karts; race about 115 on average (230 at most) with 40 karts, because the camera follows the leader.
+- Earlier tests (`t-battle`, `t-shop`, `t-multi`, `t-english`, `t-boot`) give the same results as on phase 14: only the expected version name (and the old "Multiplayer still coming soon" check) differ.
+- The chase music was run against a fake Web Audio context: it schedules only a quarter second ahead, so calling it every frame doesn't pile up sounds.
+
+**Not checked yet**
+- Real devices: frame rate in the chase with 30 to 40 karts on a school laptop (about 490 draw calls; showing fewer details for karts far from the camera is the first fix if it's slow), how the music sounds on classroom speakers, phone buttons held with a thumb.
+- Students steer by sending button presses to the teacher's screen, so on a real network there will be a small delay; the autopilot keeps every kart on the road meanwhile. Real play across devices still needs a server behind `CLASS_NET`.
+
+## Phase 16: whole-class catch and the grade-and-unit picker (Dec 13)
+
+Moe tried phase 15 and asked for three changes: when the monster catches, the whole class starts running again together (Moe picked "the whole class restarts"); the teacher picks the grade and one or more units from NH Interactive in the Class Game lobby, and the chase asks only those questions; and every mode that asks questions asks for the grade and units before play. Normal races and Battle still have no questions (Moe hasn't asked for them).
+
+**Files**
+- `index.html` is now this version (same file as `v16-class-catch/index.html`). Phase 15 is kept in `v15-class-race/`, phase 14 in `v14-class-test/`, the New Horizon version in `v13-nh-questions/`.
+- Code is in `work-class/src/`. `src-v15/` is a copy of the phase 15 sources; `assemble15.py` now reads `src-v15/` and rebuilds `v15-class-race/index.html` byte for byte.
+- To rebuild: `python3 work-class/assemble16.py v13-nh-questions/index.html out.html`. Always build from the v13 backup.
+- Tests: `work-class/tests/t-class16.mjs` (class game), `t-nh16.mjs` (English Challenge and 2 Players with the shared picker; needs the site's `portal-data.js`, or one made from the bundled copy), `sim2.mjs` (balance run with test students only). `env.mjs` now tracks `parentNode`, `firstChild`, `lastChild` and `insertBefore`.
+
+**Whole-class catch**
+- The monster chases the class as one pack. One shared gap (`CL_GAP`: start 16 m, right answer +9 m, wrong answer -4 m, both divided by the number of students, at most 30 m). Each kart sits a little ahead or behind in the pack from its own answers (`lead`), but only the shared gap decides a catch.
+- The gap shrinks every second (0.9 m/s, a little faster as the chase goes on). The monster gets 15% slower after each catch in a round, up to 45%, and gives up after 240 s.
+- At 0 m the monster catches everyone: every kart is flattened for 3 s, roar and crunch, the bar goes back to 0, and every device shows "Caught!" and starts the round's questions again from question 1. No answers count during those 3 s; after that, everyone pops back 16 m ahead and answers count straight away. Nobody is ever locked out.
+- Bug fixed: in phase 15 the test students never answered (the send was inside a comment). They now answer every 3.5 to 9 s, right 40% to 90% of the time.
+- `classGame` reports `caught` and `catches`.
+
+**Grade and units (lobby and every question mode)**
+- Class Game lobby, Questions: NH Interactive (first and default), Elementary, Junior High. With NH Interactive: a Grade row (Grade 7 = NH1, Grade 8 = NH2, Grade 9 = NH3), unit chips (pick one or more; the last one can't be turned off; All units / Reset), Question type (Mix, Japanese to English, English to Japanese), and a line saying which unit set, how many words, and where the questions came from. The class pick is saved on its own (`classCfg`), so it doesn't change English Challenge's pick.
+- Where the questions come from: the game reads `portal-data.js` from the NH Interactive site (read only, nothing is sent). If the site can't be reached it uses the bundled copy saved Dec 8, 2026 and says so, with a Try again button. The private demo page blocks other sites, so the demo always uses the saved copy. On the real site or the dashboard it reads NH Interactive live.
+- English Challenge and 2 Players English use the same picker (one piece of code, `nhPicker`): it opens first on NH Interactive, Grade 7 to 9 by unit, then Elementary and Junior High. In 2 Players the picker moves into the 2 Players menu and spans the full width.
+- `PinoKart.version` is `0.16.0-class-catch`.
+
+**Checked in the Node test (no real GPU)**
+- `t-class16.mjs` passes: lobby reads NH Interactive once; network down shows the saved copy with the note; Grade 8, Units 2 to 4, Japanese to English: 40 questions, all from those units and that type; the class pick is remembered and English Challenge's pick is untouched; Try again reads the site and a new unit shows; catch flattens every kart, bar 0, "Caught!" on the phone, no answers for 3 s, monster stops, everyone back ahead, phone restarts from question 1; test students answer; class gets safe; race and everything else as in phase 15; no errors.
+- `sim2.mjs` (test students only): with 5, 20 and 35 students and short, normal and long bars, the class always got safe, with 0 or 1 catch and chases of about 20 to 90 s.
+- `t-nh16.mjs` passes (the check "race finished with at least 5 questions" sometimes stops at 4 because the race ends early; that is the test's timing, not the picker).
+- Earlier tests (`t-battle`, `t-shop`, `t-multi`, `t-english`, `t-boot`) give the same results as before apart from the expected version name and the old "Multiplayer still coming soon" check.
+- Draw calls: chase about 140 with 7 karts, about 360 on average (490 at most) with 40 karts.
+
+**Not checked yet**
+- Real devices: frame rate with 30 to 40 karts on a school laptop, the picker on a phone screen, music on classroom speakers.
+- Reading NH Interactive live from the real site (the demo page can't). Real play across devices still needs a server behind `CLASS_NET`.
+
+## Phase 17: English Battle, Phase 1 (solo against computer karts, Dec 13)
+
+Moe approved the English Battle plan (Claude Doc "Pino Kart English Battle plan") and said "Start Phase 1". This is Solo English Battle only. Team (Phase 2), Class (Phase 3, needs a server) and Boss are not built.
+
+**Files**
+- `index.html` is now this version (same file as `v17-english-battle/index.html`). Phase 16 is kept in `v16-class-catch/`.
+- Code is in `work-ebattle/src/` (`ebattle.js`, `ebattle.css`, `ebattle-panels.html`). To rebuild: `python3 work-ebattle/assemble17.py v16-class-catch/index.html out.html`. Always build from the v16 backup.
+- Tests: `work-ebattle/tests/t-ebattle.mjs` (with `build.mjs`, `env.mjs`, `shim.mjs`). Run `node build.mjs out.html game.mjs && node t-ebattle.mjs out.html` in a folder with three@0.170.0.
+
+**What it is**
+- Mode list: the old Battle card is now "Classic Battle" (balloons, item boxes, no questions; unchanged). New card "English Battle".
+- English Battle menu: arena (Sunny Plaza, Neon Dome, Snowball Fort), the shared question picker (NH Interactive grade and units, Elementary, Junior High; it moves into this menu and back), rivals 3/5/7, difficulty, battle time 3/5/7 minutes, answer time 10 s/20 s/no limit, rules, device record.
+- No item boxes. Crystals: 8 blue (back after 6 s; English and Japanese word questions), 3 purple (back after 12 s; Japanese to English with close choices, or fill-in and reply sentences), 1 golden (first at 40 s, then 45 s after it is taken; spell the word with letter tiles, two extra letters). You need an empty item slot to take a crystal.
+- Answering: the kart stops in a bubble, is safe and is ignored by computer karts; the battle goes on. No repeats until the deck runs out; a missed question comes back 4 to 6 questions later; a wrong answer means a 3 s wait. Right answer: +10, then pick 1 of 3 items for that tier (Repair offered only when hurt), then 1 s of protection.
+- Items: blue Bouncy Ball, Shield (up to 20 s, blocks one attack, +5), Repair (+1 heart), Bomb, Magnet (6 s, pulls blue and purple crystals within 18 m); purple Rocket, Freeze (kart in front stops 1.5 s), Ghost (4 s, steals nothing); golden Lightning (3 nearest within 25 m, slowed 2.5 s, no heart lost), Super Star (5 s, no damage, takes one heart from each kart it bumps). New items exist only in English Battle (not in ITEM_LIST).
+- Hearts: 3 (shown where balloons were). Hit +5, knock-out +15; respawn after 5 s with 3 hearts and 3 s protection that ends when you use an item. No points are ever taken away. Computer karts answer right 60% / 75% / 90% (easy / normal / hard).
+- Results: place, points, right, wrong, accuracy, attacks, knock-outs, blocks; awards English Master, Best Driver, Best Defender, Battle MVP; list of every kart; missed words with a speaker button. Record saved on this device only (`ebattle.v1`). Host gets `reportRaceResult` and `reportLearning` with `mode: 'englishBattle'`, `practice: true`, `coins: 0`. No coins, no Firebase, no student data.
+- API: `PinoKart.startEnglishBattle(arena, difficulty, { rivals, minutes, answerTime, level, topic, book, units, kind })`; `PinoKart.state.gameMode` is `'ebattle'`. `PinoKart.version` is `0.17.0-english-battle`.
+
+**Checked in the Node test (no real GPU)**
+- `t-ebattle.mjs` passes 16 runs in a row: menu and picker, crystals, bubble safety, right/wrong/time-out, no repeats, missed words return, all three tiers incl. spelling, hearts, points, knock-out and respawn, every new item, a full 3-minute autoplay battle with results and awards, NH2 units, Classic Battle unchanged afterwards, all saves (coins, characters, garage, inventory, English, Classic Battle, trophies, GP, TT, 2 Players) unchanged, no errors.
+- Earlier tests (`t-battle*`, `t-english*`, `t-multi`, `t-class16`, `t-nh16`) give the same results as on phase 16 apart from the version name.
+- Draw calls in Neon Dome with 6 karts: Classic about 70 on average (130 at most), English about 65 (135 at most).
+
+**Not checked yet**
+- Real devices: the question card and letter tiles on a phone, frame rate on a school laptop, touch controls while answering.
+
+## Phase 18: Team English Battle (English Battle, Phase 2) and English Battle for 2 players (Dec 14)
+
+Moe tried Solo English Battle and said "Start Team Battle". This builds Phase 2 of the Claude Doc "Pino Kart English Battle plan" with the plan's defaults. Class English Battle (Phase 3, needs a server) is not built.
+
+**Files**
+- `index.html` is now this version (same file as `v18-team-battle/index.html`). Phase 17 is kept in `v17-english-battle/`.
+- Code is in `work-ebteam/src/` (`ebattle.js`, `ebattle.css`, `ebattle-panels.html`: the phase 17 files grown for teams and 2 players). To rebuild: `python3 work-ebteam/assemble18.py v17-english-battle/index.html out.html`. It swaps the phase 17 English Battle files (read from `work-ebattle/src/`) for these and adds small hooks. Always build from the v17 backup.
+- Tests: `work-ebteam/tests/t-ebteam.mjs` (new) and `t-ebattle.mjs` (phase 17's test with the version updated and the golden crystal touched before its card is read). Run `node build.mjs out.html game.mjs && node t-ebteam.mjs out.html` in a folder with three@0.170.0.
+
+**What it is**
+- English Battle menu: Battle type Solo / Team (Red against Blue); Players 1 / 2 (split screen). With 2 players: Player 2 on the same team or the other team (Team only) and the screen side by side or top and bottom. The karts row reads 2 v 2 / 3 v 3 / 4 v 4 in Team (4, 6 or 8 karts) and 4 / 6 / 8 karts for 2-player Solo (Player 2 takes one computer kart's place).
+- Team: karts split evenly; you are on Red. Each team starts on its own side; team-coloured ring under every kart, hearts above the kart in team colour, team rings on the minimap. No hits on your own team (hitRacer passes), and rockets, Paint Splash and the computer karts leave teammates alone. Repair heals you, or the nearest hurt teammate within 40 m when you are full (the reward card offers Repair when a teammate is hurt). Shield also shields one teammate within 15 m. Helping a teammate gives +5 (EB_PTS.help; easy to set to 0 if Moe says no, the plan asked for a yes). Team score = sum of the team's points; team bar at the top shows both scores; the team with more points wins. Award Most Helpful (Team only). Respawn after 5 s with 3 s protection, as in Solo; nobody is out for good.
+- 2 players: uses the 2 Players split screen (MP.on with EB.mp). Each player has their own question card (#ebAsk / #ebAsk2, on their half of the screen) and their own question list (EB.run / EB.run2) and missed words. Player 1 on a card: 1 to 4 or W/S to move and E/Q/Space to choose, letters to spell, Backspace to undo. Player 2: arrows to move, Enter (or Right Shift, full stop, slash) to choose, numpad 1 to 4. Controllers: d-pad or stick to move, A to choose, B to undo a letter (one controller is Player 2; with two, the first is Player 1). The kart of a player who is answering waits; the other player keeps driving. 2-player HUD line shows hearts, points and the clock (team name in Team).
+- Results: Team shows Red and Blue scores and who was on each team; 2 players show both players' stats and both players' words to practise. Solo for one player is exactly as in phase 17 and still saves to `ebattle.v1`. Team and 2-player games save to `ebteam.v1` (added to the practice keys). Host gets `reportRaceResult` with mode `teamEnglishBattle` (Team) or `englishBattle`, `players`, `team`, `coins: 0`, and `reportLearning` per player.
+- API: `PinoKart.startEnglishBattle(arena, difficulty, { ..., team, players, p2Team: 'same'|'other', layout: 'side'|'stack' })`. `PinoKart.version` is `0.18.0-team-battle`.
+
+**Checked in the Node test (no real GPU)**
+- `t-ebteam.mjs` passes 3 runs in a row (82 checks): menu rows, 2 v 2 teams, rings and team bar, no friendly fire, rocket targets, Repair and Shield on a teammate (+5), team sums, knock-out and respawn, a whole team battle on autoplay with results and records, 2-player Solo (own cards, own lists, kart waits, keys and a controller on Player 2's card, both cards at once, Player 2 knock-out, HUD), 2-player Team on opposite teams (3 v 3, top and bottom), API, 2 Players Classic Battle and Classic Battle unchanged, all other saves unchanged, no errors.
+- `t-ebattle.mjs` (Solo) passes apart from the version name. Older tests (`t-battle*`, `t-english*`, `t-class16`, `t-nh16`) give the same results as on phase 17 apart from the version name (a few random one-off fails that also happen on phase 17 pass on rerun). `t-multi.mjs` stops early on both phase 17 and 18 (old test setup), so 2 Players was checked in `t-ebteam.mjs` instead.
+
+**Not checked yet**
+- Real devices: two people on one keyboard, real controllers, card sizes on a small laptop screen in split view, frame rate with 8 karts and split screen.

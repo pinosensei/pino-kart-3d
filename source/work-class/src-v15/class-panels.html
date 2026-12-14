@@ -1,0 +1,41 @@
+<div class="panel cl" id="clPick" role="dialog" aria-labelledby="clPickT" hidden>
+  <h2 id="clPickT">Class Game <small>Test</small></h2><p>The whole class escapes a monster together by answering English questions, then races. The teacher's big screen hosts, and each student joins on their own device.</p>
+  <div class="clpick">
+    <button type="button" id="clHostBtn"><i aria-hidden="true">🖥️</i>Host a game<small>For the teacher's big screen</small></button>
+    <button type="button" id="clJoinBtn"><i aria-hidden="true">📱</i>Join a game<small>For a student's device</small></button>
+  </div>
+  <div class="row"><button type="button" id="clPickBack">Back</button></div>
+  <p class="note">Test version: games stay on this device or between tabs of this browser. Nothing goes to the internet, Firebase or student data.</p>
+</div>
+<div class="panel wide cl" id="clLobby" role="dialog" aria-labelledby="clLobbyT" hidden>
+  <h2 id="clLobbyT">Class Game lobby <small>Test</small></h2>
+  <div class="cltop">
+    <div class="clcode"><span>Room code</span><b id="clRoom">0000</b></div>
+    <p class="clhow">Students open Pino Kart, pick <b>Class Game → Join a game</b> and type the code. While they wait, they can change their racer and kart.<br>In this test, students join from <b>other tabs of this browser</b>, the <b>test phone</b>, or as <b>test students</b> that answer by themselves.</p>
+  </div>
+  <div class="clkids" id="clKids" aria-live="polite"></div>
+  <div class="clset" id="clSet"></div>
+  <div class="row cltools">
+    <button type="button" id="clBots">+5 test students</button>
+    <button type="button" id="clPhoneBtn">Show test phone</button>
+    <button type="button" id="clTabBtn">Open a student tab</button>
+  </div>
+  <div class="row"><button type="button" id="clBack">Back</button><button type="button" class="go" id="clStart">Start</button></div>
+</div>
+<div id="clHud" hidden>
+  <div class="clhtop"><span id="clPh">Escape!</span><span id="clRnd">Round 1</span></div>
+  <div class="clbar" id="clBar"><div id="clBarFill"></div><span id="clBarTxt"></span></div>
+  <div class="cldanger" id="clDanger"><span>Monster</span><div><i id="clDangerFill"></i></div></div>
+</div>
+<ol class="cllist" id="clList" hidden></ol>
+<div class="clhbtn" id="clHBtns" hidden><button type="button" id="clSkip">Skip</button><button type="button" id="clEnd">End game</button></div>
+<div class="clcode2" id="clCode2" hidden></div>
+<div class="clbanner" id="clBanner" hidden></div>
+<div class="panel cl clres" id="clRes" role="dialog" aria-labelledby="clResT" hidden>
+  <h2 id="clResT">Round 1 results</h2><p id="clResSub"></p>
+  <ol id="clResList"></ol>
+  <p class="clhelp" id="clResHelp"></p>
+  <div class="row"><button type="button" id="clResEnd">Back to lobby</button><button type="button" class="go" id="clResNext">Next round</button></div>
+</div>
+<div id="clStuFull" hidden><div class="clStu" id="clStuRoot"></div></div>
+<div id="clPhone" hidden><div class="clStu" id="clPhoneRoot"></div><button type="button" class="clx" id="clPhoneX" aria-label="Hide the test phone">✕</button><span class="ptag">Test phone (a student's view)</span></div>

@@ -15,6 +15,8 @@ Open `index.html` in a browser. Everything is in that one file: the karts, track
 - **Battle Mode:** pop the other karts' balloons in three arenas.
 - **English Challenge:** answer English questions on the track. Questions come from New Horizon units (with a saved copy built in), plus extra practice packs.
 - **2 Players:** two players on one screen, side by side or stacked.
+- **Class Game:** a whole-class mode for the teacher's screen. A monster chases every kart while students answer New Horizon questions on their own devices; correct answers fill the class safety bar, then everyone races. (This version runs as a test on one computer: test phones and extra tabs, no server.)
+- **English Battle:** answer English questions to collect crystals for items, shields and repairs in a battle arena. Play Solo or Team (Red vs Blue), with 2 players on one device if you like. Classic Battle (no questions) is still there.
 
 There is also a racer select, a kart garage and a shop that uses practice coins only.
 

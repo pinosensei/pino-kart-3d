@@ -1,0 +1,40 @@
+.ebq{display:block}
+.ebq .seg{margin-bottom:6px}
+.ebopts{grid-template-columns:repeat(2,1fr)}
+#ebMenu .rules b.cb{color:#0284c7}#ebMenu .rules b.cp{color:#7e22ce}#ebMenu .rules b.cg{color:#b7791f}
+.ebask{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;justify-content:center;padding:8px 8px max(8px,env(safe-area-inset-bottom));pointer-events:none}
+.ebask[hidden]{display:none}
+.ebask .ecard{pointer-events:auto;width:min(600px,96vw);max-height:68vh;padding:12px 16px;border-color:#38bdf8}
+.ebcard.t-purple{border-color:#a855f7}
+.ebcard.t-gold{border-color:#ffc531;box-shadow:0 0 0 4px rgba(255,197,49,.35),0 18px 50px rgba(10,20,60,.45)}
+.ebcard.right{border-color:#2fbf5a}.ebcard.wrong{border-color:#ffb02e}
+.ebcard .epic{min-height:0}
+.ebbar{height:7px;border-radius:4px;background:#e6ebf7;overflow:hidden;margin:4px 0 2px}
+.ebbar i{display:block;height:100%;width:0;background:#38bdf8;transition:width .2s linear}
+.ebbar.low i{background:#ff5a36}
+.ebspell{text-align:center}
+.ebslots{display:flex;justify-content:center;gap:6px;margin:8px 0;flex-wrap:wrap}
+.ebslot{display:inline-flex;align-items:center;justify-content:center;width:38px;height:46px;border-radius:10px;background:#eef3ff;border-bottom:4px solid #b9c3e0;font-size:26px;font-weight:800;text-transform:lowercase}
+.ebslot.on{background:#fff7d6;border-color:#ffc531}
+.ebslot.good{background:#d4f6dc;border-color:#2fbf5a;color:#155f2e}
+.ebslot.show{background:#ffe9d6;border-color:#ffb02e}
+.ebtiles{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ebtile{min-width:52px;height:56px;border-radius:14px;background:#ffe27a;font-size:28px;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12);text-transform:lowercase}
+.ebtile:disabled{opacity:.3}
+.ebitems .ebitem{flex-direction:column;gap:4px;min-height:112px;padding:10px 8px}
+.ebitem img{width:48px;height:48px}
+.ebitem .ebin{display:block;font-size:17px}
+.ebitem .ebid{display:block;font-size:12px;font-weight:600;color:#56607e}
+.ebitem.purple{background:#f3e8ff}.ebitem.gold{background:#fff3c4}
+.bals i.ebh{width:auto;height:auto;background:none;box-shadow:none;font-style:normal;font-size:19px;line-height:1;color:#d5d9e6;border-radius:0}
+.bals i.ebh.on{color:#ff4f6d;background:none;box-shadow:none}
+.bals i.ebh::after{display:none}
+.ebstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin:10px 0}
+.ebstats div{background:#eef3ff;border-radius:14px;padding:8px 6px;text-align:center}
+.ebstats b{display:block;font-size:24px}.ebstats small{font-size:12px;color:#56607e}
+.ebawards{list-style:none;padding:0;margin:6px 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.ebawards li{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;background:#fff7d6;border-radius:14px;padding:8px 10px}
+.ebawards li.me{box-shadow:inset 0 0 0 3px #ffc531}
+.ebawards .ai{grid-row:span 3;font-size:28px}
+.ebawards small{color:#56607e}
+@media (max-width:560px){.ebopts{grid-template-columns:1fr}.ebask .ecard{max-height:74vh}.ebslot{width:32px;height:40px;font-size:22px}.ebtile{min-width:44px;height:50px;font-size:24px}}

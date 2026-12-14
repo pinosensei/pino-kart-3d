@@ -1,0 +1,59 @@
+<div class="panel wide" id="ebMenu" role="dialog" aria-labelledby="ebmTitle" hidden>
+  <h2 id="ebmTitle">English Battle</h2><p>Drive into question crystals, answer in English, then pick an item. Hits and right answers both score points.</p>
+  <div class="bopts"><div><h3>Arena</h3><div class="seg" role="radiogroup" aria-label="Arena">
+    <button type="button" role="radio" id="ebA_plaza">Sunny Plaza<small></small></button>
+    <button type="button" role="radio" id="ebA_dome">Neon Dome<small></small></button>
+    <button type="button" role="radio" id="ebA_fort">Snowball Fort<small></small></button>
+  </div></div></div>
+  <h3 class="eh">Questions</h3>
+  <div class="ebq" id="ebQ"></div>
+  <div class="bopts ebopts">
+    <div><h3>Rivals</h3><div class="seg" role="radiogroup" aria-label="How many rivals">
+      <button type="button" role="radio" id="ebR3">3<small>Small</small></button>
+      <button type="button" role="radio" id="ebR5">5<small>Busy</small></button>
+      <button type="button" role="radio" id="ebR7">7<small>Everyone</small></button>
+    </div></div>
+    <div><h3>Difficulty</h3><div class="seg" role="radiogroup" aria-label="Difficulty">
+      <button type="button" role="radio" data-d="easy">Easy<small>Rivals 60% right</small></button>
+      <button type="button" role="radio" data-d="normal">Normal<small>Rivals 75% right</small></button>
+      <button type="button" role="radio" data-d="hard">Hard<small>Rivals 90% right</small></button>
+    </div></div>
+    <div><h3>Battle time</h3><div class="seg" role="radiogroup" aria-label="Battle time">
+      <button type="button" role="radio" id="ebT3">3<small>minutes</small></button>
+      <button type="button" role="radio" id="ebT5">5<small>minutes</small></button>
+      <button type="button" role="radio" id="ebT7">7<small>minutes</small></button>
+    </div></div>
+    <div><h3>Time to answer</h3><div class="seg" role="radiogroup" aria-label="Time to answer">
+      <button type="button" role="radio" id="ebQ10">10 s<small>Quick</small></button>
+      <button type="button" role="radio" id="ebQ20">20 s<small>Normal</small></button>
+      <button type="button" role="radio" id="ebQ0">No limit<small>Take your time</small></button>
+    </div></div>
+  </div>
+  <ul class="rules"><li><b class="cb">Blue</b> word questions</li><li><b class="cp">Purple</b> harder questions</li><li><b class="cg">Golden</b> spelling, every 45 s</li><li>Safe while you answer</li><li>3 hearts, back in 5 s</li><li>Right +10 · hit +5 · knock-out +15 · block +5</li><li>No Practice Coins</li></ul>
+  <p class="brec" id="ebRec"></p>
+  <div class="row"><button type="button" class="go" id="ebGo">Start English Battle</button><button type="button" id="ebExit">All modes</button></div>
+  <p class="note">English Battle results are saved on this device only, not to student accounts.</p>
+</div>
+<div class="panel wide" id="ebRes" role="dialog" aria-labelledby="ebrTitle" hidden>
+  <h2 id="ebrTitle"></h2><p id="ebrSub"></p>
+  <div class="ebstats" id="ebrStats"></div>
+  <h3 class="eh">Awards</h3><ul class="ebawards" id="ebrAwards"></ul>
+  <ol class="res" id="ebrList"></ol>
+  <div id="ebrMissBox" hidden><h3 class="eh">Words to practice</h3><ul class="emiss" id="ebrMiss"></ul></div>
+  <p class="note" id="ebrRec"></p>
+  <div class="row"><button type="button" class="go" id="ebrAgain">Battle Again</button><button type="button" id="ebrSet">Change settings</button><button type="button" id="ebrModes">All modes</button></div>
+  <p class="note">Practice record: saved on this device only. English Battle gives no Practice Coins.</p>
+</div>
+<div class="ebask" id="ebAsk" hidden>
+  <div class="ecard ebcard" id="ebCard" role="dialog" aria-labelledby="ebQt" tabindex="-1">
+    <div class="etop"><span id="ebTag"></span><span id="ebTime"></span></div>
+    <div class="ebbar"><i id="ebBar"></i></div>
+    <div class="epic" id="ebPic"></div>
+    <h2 class="eq" id="ebQt"></h2>
+    <div class="ebspell" id="ebSpell" hidden><div class="ebslots" id="ebSlots"></div><div class="ebtiles" id="ebTiles"></div><div class="row"><button type="button" id="ebDel">⌫ Undo</button></div></div>
+    <div class="eaopts" id="ebOpts"></div>
+    <p class="efb" id="ebFb" aria-live="assertive"></p>
+    <div class="row"><button type="button" id="ebSay" hidden>🔊 Hear it</button></div>
+    <p class="note" id="ebKeys"></p>
+  </div>
+</div>
