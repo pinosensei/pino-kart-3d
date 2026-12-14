@@ -18,7 +18,7 @@ Open `index.html` in a browser. Everything is in that one file: the karts, track
 - **Class Game:** a whole-class mode for the teacher's screen. A monster chases every kart while students answer New Horizon questions on their own devices; correct answers fill the class safety bar, then everyone races. (This version runs as a test on one computer: test phones and extra tabs, no server.)
 - **English Battle:** answer English questions to collect crystals for items, shields and repairs in a battle arena. Play Solo or Team (Red vs Blue), with 2 players on one device if you like. Classic Battle (no questions) is still there.
 
-There is also a racer select, a kart garage and a shop that uses practice coins only.
+There is also a racer select, a kart garage and a shop that uses practice coins only. For now every racer, kart and part is free for everyone (see "Free shop" in `WORKFLOW.md` to bring the prices back).
 
 ## Controls
 

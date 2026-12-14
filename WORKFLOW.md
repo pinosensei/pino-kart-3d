@@ -643,3 +643,15 @@ Moe tried Solo English Battle and said "Start Team Battle". This builds Phase 2 
 
 **Not checked yet**
 - Real devices: two people on one keyboard, real controllers, card sizes on a small laptop screen in split view, frame rate with 8 karts and split screen.
+
+## Free shop: every item free for now (Dec 14)
+
+**What changed**
+- Moe asked for all prices to be removed for now. Every racer, kart body, wheel, spoiler, paint, decal, exhaust and underglow is owned by everyone and can be equipped in the garage, the racer screen and the shop. No prices, locks or "Unlock in the Shop" labels show, and nothing can be bought, so no Practice Coins are spent.
+- One switch does it: `allFree: true` in `SHOP_CONFIG`. While it is on, `shopPrice()` gives every item a price of 0, so the shop's existing "free starter" rule makes everything owned. The price table `SHOP_PRICES` is unchanged.
+- Practice Coins are still earned and saved as before. Items bought earlier stay in the inventory. Firebase, student data and the Class Battle page (`class/`) were not touched; the Class Battle page keeps its own copy of the game with prices.
+- `PinoKart.version` is `0.18.1-all-free`.
+
+**To bring the prices back**
+- Set `allFree: false` in `SHOP_CONFIG` in `index.html`, or revert this commit. Players keep whatever they equipped only if they own it; items they never bought go back to the free starter set when the shop checks what is equipped.
+- The file as it was before this change is kept in the prototype folder as `v20-shop-free/index-before-free.html`.

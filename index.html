@@ -7576,7 +7576,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.18.0-team-battle',
+  version: '0.18.1-all-free',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -8474,7 +8474,11 @@ const SHOP_CONFIG = Object.freeze({
   // once NH Interactive's trusted backend handles real purchases through the bridge (see ShopWallets.student).
   studentWallet: false,
   // Developer tools (add Practice Coins, remove purchases). Set to false in a student build to remove them.
-  devTools: true
+  devTools: true,
+  // Dec 14: Moe asked for every item to be free for now. While this is true, every racer, kart and part
+  // is owned by everyone and no prices show. Set it to false to bring back the prices in SHOP_PRICES
+  // (the table below is unchanged) and the starter-only set; nothing bought or equipped is lost either way.
+  allFree: true
 });
 const SHOP_PRICES = {
   // characters: one free boy (Daichi) and one free girl (Mei); the rest are 400 to 1,300
@@ -8549,8 +8553,8 @@ const charSid = id => 'char-' + id;
 const SHOP_ITEMS = [], SHOP_ITEM = {}, SHOP_MISSING = [];
 function shopPrice(table, id, fallback) {
   const row = table && table[id];
-  if (!row) { SHOP_MISSING.push(id); return fallback; }
-  const price = Math.max(0, Math.floor(+row[0] || 0)), rarity = RARITY_ORDER.includes(row[1]) ? row[1] : 'common';
+  if (!row) { SHOP_MISSING.push(id); return SHOP_CONFIG.allFree ? { price: 0, rarity: fallback.rarity } : fallback; }
+  const price = SHOP_CONFIG.allFree ? 0 : Math.max(0, Math.floor(+row[0] || 0)), rarity = RARITY_ORDER.includes(row[1]) ? row[1] : 'common';
   return { price, rarity };
 }
 for (const def of CHARS) {
