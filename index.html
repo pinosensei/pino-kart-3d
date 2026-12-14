@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Pino Kart racing demo: Team English Battle</title>
-<meta name="claude:search" content="A 3D cartoon kart racing game prototype built with Three.js. New Team English Battle: Red against Blue in a battle arena, drive into blue, purple and golden question crystals, answer English questions from your grade and units, help teammates with Repair and Shield, and score the most points as a team. Two players can play English Battle on one device, each with their own question card. Also Solo English Battle, Classic Battle with balloons, the Class Game test, English Challenge, Quick Race, 2 Players split screen, Grand Prix, Time Trial, a kart garage and a Practice Coin shop.">
+<title>Pino Kart racing demo: Class English Battle</title>
+<meta name="claude:search" content="A 3D cartoon kart racing game prototype built with Three.js. New Class English Battle: the teacher\'s screen shows the battle arena and every student drives their own kart from their own device, answering English questions from their grade and units to win battle items, Solo or Red against Blue. Also the Class Game monster chase and race, Team and Solo English Battle, Classic Battle, English Challenge, Quick Race, 2 Players split screen, Grand Prix, Time Trial, a kart garage and a Practice Coin shop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -800,6 +800,46 @@ body.csopen #clStuFull,body.csopen #clPhone{display:none}
 #mpLevelRow{grid-column:1/-1}
 #mpNHSlot .enh{margin-top:4px}
 #mpNHSlot .nhunits{max-height:220px;overflow:auto}
+
+/* Class English Battle (phase 19) */
+.clset .clbnote{margin:4px 0 0;font-size:13px;color:#7a829b;font-weight:700}
+.clset .clnet{margin-top:8px;background:#f5f7ff;border-radius:14px;padding:8px 10px}
+.clset .clnet h3{margin:0 0 4px}
+.clset .clnet p{margin:0 0 6px;font-size:13px;font-weight:700}
+.clbar.team>div{transition:width .4s}
+.clbar.team{background:#3b82f6}
+.clStu .bpts{text-align:center;font-weight:800;font-size:15px;margin:-2px 0 8px}
+.clStu .bhp{color:#ff4f6d;font-size:18px;letter-spacing:1px}
+.clStu .bteam{color:#fff;border-radius:999px;padding:3px 10px}
+.clStu .bmid{text-align:center;font-weight:700}
+.clStu .bsay{min-height:1.3em;text-align:center;font-weight:800;margin:6px 0 0}
+.clStu .bq{border-radius:18px;padding:10px;background:#f5f7ff;box-shadow:inset 0 0 0 4px #38bdf8}
+.clStu .bq.t-purple{box-shadow:inset 0 0 0 4px #a855f7}
+.clStu .bq.t-gold{box-shadow:inset 0 0 0 4px #ffc531;background:#fffaf0}
+.clStu .bqbar{height:8px;border-radius:999px;background:#dfe4f2;overflow:hidden;margin:6px 0 2px}
+.clStu .bqbar i{display:block;height:100%;width:100%;background:#16a34a;transition:width .2s linear}
+.clStu .bqtime{text-align:right;font-size:12px;font-weight:800;color:#7a829b;min-height:1em}
+.clStu .bqbig{font-size:30px;text-align:center}
+.clStu .bqword{text-align:center;font-weight:800;font-size:20px}
+.clStu .bqsay{display:block;margin:6px auto;border-radius:999px;padding:6px 14px}
+.clStu .qopts button.sel{opacity:1;box-shadow:0 0 0 4px #1d2340}
+.clStu .bslots{display:flex;justify-content:center;gap:5px;margin:10px 0;flex-wrap:wrap}
+.clStu .bslot{width:34px;height:42px;border-radius:10px;background:#fff;box-shadow:inset 0 -3px 0 #c3cad9;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;text-transform:lowercase}
+.clStu .bslot.on{background:#fff4cf}.clStu .bslot.good{background:#dcfce7}.clStu .bslot.show{background:#fee2e2}
+.clStu .btiles{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.clStu .btile{width:48px;height:52px;font-size:24px;font-weight:800;border-radius:12px;background:#2f7bff;color:#fff}
+.clStu .btile:disabled{opacity:.3}
+.clStu .brw{display:grid;gap:8px;margin-top:8px}
+.clStu .brw button{display:flex;align-items:center;gap:10px;text-align:left;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 3px #38bdf8;padding:8px 10px;min-height:64px}
+.clStu .brw button.purple{box-shadow:inset 0 0 0 3px #a855f7}.clStu .brw button.gold{box-shadow:inset 0 0 0 3px #ffc531;background:#fffaf0}
+.clStu .brw button.on{background:#dcfce7}
+.clStu .brw button img{width:48px;height:48px;flex:none}
+.clStu .brw button b{display:block;font-size:17px}.clStu .brw button small{display:block;color:#5b637a}
+.clStu .baw,.clStu .bmiss{margin:6px 0;padding:0 0 0 18px;font-weight:700}
+.clStu .baw li.me{color:#16a34a}
+/* phase 19: 6-digit room codes */
+.clcode b{letter-spacing:3px}
+.clStu input.code{letter-spacing:3px}
 .ebq{display:block}
 .ebq .seg{margin-bottom:6px}
 .ebopts{grid-template-columns:repeat(2,1fr)}
@@ -1366,7 +1406,7 @@ window.__pinoStarted = true;
 const $ = id => document.getElementById(id);
 const CL = { on: false, role: null }; // the Class Game (phase 14): see CLASS GAME near the end
 const EB = { on: false, dur: 180, qt: 20, deck: [], crystals: [], card: null, goldT: 0, hud: '', hp: -1, hintT: 0, auto: null, result: null, run: null, built: false, world: null }; // English Battle (phase 17): see ENGLISH BATTLE near the end
-function EBX() { return EB.on && RM.kind === 'battle' && !!ARENA && mode === 'race' && (!MP.on || EB.mp) && !CL.on; } // EB.mp: 2 players started from the English Battle menu (phase 18)
+function EBX() { return EB.on && RM.kind === 'battle' && !!ARENA && mode === 'race' && (!MP.on || EB.mp) && (!CL.on || clebOn()); } // CL.on: the class battle (phase 19); EB.mp: 2 players started from the English Battle menu (phase 18)
 function ebMenuOn() { return EB.on && (!MP.on || EB.mp) && !CL.on; }
 const LISTENERS = []; // window/document listeners, removed again by PinoKart.exit()
 const on = (tg, ev, fn, o) => { tg.addEventListener(ev, fn, o); LISTENERS.push([tg, ev, fn, o]); };
@@ -6859,7 +6899,7 @@ const DIFF = {
 const race = { state: 'off', diff: 'normal', time: 0, cd: 0, lastN: 0, introT: 0, finishT: 0, camA: 0, pressAt: null, autoplay: false, order: [], lapTxt: '', firstDone: false, musicT: 0 };
 let devTool = false, aiRacers = [];
 const aiWorld = new THREE.Group(); itemWorld.add(aiWorld);
-function canUseItems(r) { if (CL.on) return !!(CL.h && CL.h.phase === 'race' && !(r && r.done)); return mode === 'drive' || (mode === 'race' && (race.state === 'racing' || race.state === 'finish' || race.state === 'results' || race.state === 'eres') && !(r && r.done)); }
+function canUseItems(r) { if (CL.on) return !!(CL.h && (CL.h.phase === 'race' || CL.h.phase === 'battle') && !(r && r.done)); return mode === 'drive' || (mode === 'race' && (race.state === 'racing' || race.state === 'finish' || race.state === 'results' || race.state === 'eres') && !(r && r.done)); }
 const DRIVE_STATES = new Set(['intro', 'countdown', 'racing', 'finish']); // the states where you can steer
 const steering = () => mode === 'drive' || (mode === 'race' && DRIVE_STATES.has(race.state));
 
@@ -7576,7 +7616,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.18.1-all-free',
+  version: '0.19.1-main-online',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -9792,6 +9832,7 @@ function endBattle(why) {
 /* ---------- HUD, minimap and results ---------- */
 const clockStr = s => { const c = Math.max(0, Math.ceil(s)); return Math.floor(c / 60) + ':' + String(c % 60).padStart(2, '0'); };
 function battleHud(force) {
+  if (CL.on) return; // the class battle has its own HUD on the teacher's screen
   if (EBX()) { ebHud(force); return; }
   const left = BATTLE_TIME - race.time, alive = BT.field.length ? battleAlive().length : 0, txt = clockStr(left) + '|' + alive;
   if (txt !== BT.hud || force) {
@@ -11323,6 +11364,158 @@ if (window.__pinoTest) Object.assign(window.__pinoTest, { MP, MP_ONLINE, MP_KEYS
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
 /* =========================================================
+   ONLINE CLASS ROOMS (Phase 19): the Class Game's network over Firebase Realtime Database
+   Off until a Firebase web config is given on purpose, either as
+     window.PINO_ONLINE = { firebase: { apiKey, authDomain, databaseURL, projectId, appId } }   (set before this page loads)
+   or in a file online-config.json next to this page: { "firebase": { ... } }, or the firebaseConfig snippet pasted as is from the Firebase console.
+   It uses its own app name ('pinokart-class'), signs in anonymously (each tab is its own guest) and only ever reads and
+   writes pkRooms/{6-digit room code}. A room is removed when the teacher closes it or loses the connection.
+   A room code can't be taken over while anything is left under it, and only students the teacher's screen let in
+   (m/{uid}) can read the room's messages to everyone.
+   No student data, NH Interactive data or other paths are read or written. database.rules.json (beside this build)
+   locks every other path. Which Firebase project it uses is the teacher's choice: nothing connects without a config.
+   Room layout (all messages are short JSON strings, the same messages as the page and tab links):
+     meta       { host: uid, at: server time, open: true }   the teacher's claim on the room code
+     m/{uid}    true: a student the teacher let in (set with the welcome, removed on bye, nope or closed)
+     u/{push}   { f: uid, m }  a student's message to the teacher (the teacher reads it, then removes it)
+     ul/{uid}/{id_t}           a student's latest steering or ping (only the newest one matters)
+     b/{push}   the teacher's messages to everyone (kept about 15 seconds)
+     l/{t}      the teacher's latest-only messages to everyone (beat, bar, map)
+     d/{uid}/{push}, dl/{uid}/{t}   the teacher's messages to one student (the student removes d/ ones after reading)
+   ========================================================= */
+const CL_FIRE = (() => {
+  const BASE = 'https://www.gstatic.com/firebasejs/10.14.1/', APP = 'pinokart-class';
+  const LATEST = new Set(['map', 'rs', 'me', 'bar', 'beat', 'bs', 'bmap']), UP_LATEST = new Set(['in', 'ping']);
+  const S = { cfg: undefined, cfgP: null, sdk: null, sdkP: null, app: null, auth: null, db: null, uid: null, why: 'Online play is off: no online settings were found.' };
+  const str = (v, n = 300) => typeof v === 'string' && v.length > 0 && v.length <= n;
+  function clean(fb, emu) { // only the fields the web SDK needs; anything odd turns online play off
+    if (!fb || typeof fb !== 'object' || !str(fb.apiKey, 120) || !str(fb.projectId, 80) || !/^[a-z0-9-]+$/.test(fb.projectId)) return null;
+    const out = { apiKey: fb.apiKey, projectId: fb.projectId };
+    for (const k of ['authDomain', 'databaseURL', 'appId', 'storageBucket', 'messagingSenderId']) if (str(fb[k], 200)) out[k] = fb[k];
+    if (!out.databaseURL || !/^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/.test(out.databaseURL)) return null;
+    const c = { fb: out, emu: null };
+    if (emu && typeof emu === 'object' && /^(127\.0\.0\.1|localhost)$/.test(String(emu.host)) && Number.isInteger(emu.dbPort) && Number.isInteger(emu.authPort)) c.emu = { host: emu.host, dbPort: emu.dbPort, authPort: emu.authPort };
+    return c;
+  }
+  function readCfg(t) { // the file may hold JSON, or the firebaseConfig snippet pasted straight from the Firebase console
+    if (typeof t !== 'string' || t.length > 4000) return null;
+    try { const j = JSON.parse(t); if (j && typeof j === 'object') return j.firebase ? j : (j.apiKey ? { firebase: j } : null); } catch (e) { }
+    const fb = {}, re = /\b(apiKey|authDomain|databaseURL|projectId|storageBucket|messagingSenderId|appId)\s*:\s*["']([^"'\n]{1,200})["']/g; let m;
+    while ((m = re.exec(t))) fb[m[1]] = m[2];
+    if (fb.apiKey && !fb.databaseURL && fb.projectId === 'pino-kart-class') fb.databaseURL = 'https://pino-kart-class-default-rtdb.asia-southeast1.firebasedatabase.app'; // the class project's own database
+    return fb.apiKey ? { firebase: fb } : null;
+  }
+  function config() { // resolves to the settings, or null (online play stays off)
+    if (S.cfg !== undefined) return Promise.resolve(S.cfg);
+    if (S.cfgP) return S.cfgP;
+    const w = typeof window !== 'undefined' ? window.PINO_ONLINE : null;
+    if (w && typeof w === 'object' && w.firebase) { S.cfg = clean(w.firebase, w.emulator); if (!S.cfg) S.why = 'The online settings on this page are not complete.'; return Promise.resolve(S.cfg); }
+    S.cfgP = (async () => {
+      try {
+        let r = null; // this page's own file first, then the class copy's (the main page shares it)
+        for (const p of ['online-config.json', 'class/online-config.json']) { try { r = await fetch(p, { cache: 'no-store' }); } catch (e) { r = null; } if (r && r.ok) break; r = null; }
+        if (!r) throw new Error('none');
+        const j = readCfg(await r.text()); S.cfg = j ? clean(j.firebase, j.emulator) : null; if (!S.cfg) S.why = 'online-config.json is not complete.';
+      } catch (e) { S.cfg = null; }
+      return S.cfg;
+    })();
+    return S.cfgP;
+  }
+  function sdk() { // the Firebase web SDK, loaded only when online play is used
+    if (S.sdk) return Promise.resolve(S.sdk);
+    if (!S.sdkP) S.sdkP = (async () => {
+      const inj = typeof window !== 'undefined' ? window.__pinoFirebaseSdk : null; // tests hand in the SDK
+      const [app, auth, db] = inj ? [inj.app, inj.auth, inj.db] : await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-database.js'].map(f => import(BASE + f)));
+      return (S.sdk = { app, auth, db });
+    })().catch(e => { S.sdkP = null; throw e; });
+    return S.sdkP;
+  }
+  async function connect() {
+    if (S.db && S.uid && S.auth.currentUser) return S;
+    const c = await config(); if (!c) throw new Error(S.why);
+    const { app, auth, db } = await sdk();
+    if (!S.app) {
+      S.app = app.getApps().find(a => a.name === APP) || app.initializeApp(c.fb, APP);
+      try { S.auth = auth.initializeAuth(S.app, { persistence: auth.inMemoryPersistence }); } catch (e) { S.auth = auth.getAuth(S.app); } // each tab is its own guest
+      S.db = db.getDatabase(S.app);
+      if (c.emu) { auth.connectAuthEmulator(S.auth, 'http://' + c.emu.host + ':' + c.emu.authPort, { disableWarnings: true }); db.connectDatabaseEmulator(S.db, c.emu.host, c.emu.dbPort); }
+    }
+    if (!S.auth.currentUser) await auth.signInAnonymously(S.auth);
+    S.uid = S.auth.currentUser.uid; return S;
+  }
+  const parse = (m, n = 6000) => { if (typeof m !== 'string' || m.length > n) return null; try { const o = JSON.parse(m); return o && typeof o === 'object' && typeof o.t === 'string' && typeof o.from === 'string' ? o : null; } catch (e) { return null; } };
+  const keyOk = k => /^[A-Za-z0-9_-]{1,40}$/.test(k);
+
+  // the teacher: claims the room code; resolves to null when another teacher holds it
+  async function host(room, onMsg) {
+    if (!/^\d{6}$/.test(room)) return null;
+    await connect(); const D = S.sdk.db, uid = S.uid, R = D.ref(S.db, 'pkRooms/' + room);
+    try { await D.set(D.child(R, 'meta'), { host: uid, at: D.serverTimestamp(), open: true }); } catch (e) { if (/permission/i.test(String(e && (e.code || e.message)))) return null; throw e; }
+    const od = D.onDisconnect(R); od.remove();
+    const q = [], uidOf = new Map(), offs = [], sent = []; let open = true;
+    const member = (u, on) => { if (open && u) D.set(D.child(R, 'm/' + u), on ? true : null).catch(() => { }); }; // who may read the room's messages to everyone
+    const take = (o, f) => { if (o.to !== 'host' || !keyOk(o.from)) return; const had = uidOf.get(o.from); if (had && had !== f) return; uidOf.set(o.from, f); if (o.t === 'bye') member(f, false); if (q.length < 2000) q.push(o); };
+    offs.push(D.onChildAdded(D.child(R, 'u'), snap => { const v = snap.val(); D.remove(snap.ref).catch(() => { }); if (v && typeof v.f === 'string') { const o = parse(v.m, 2000); if (o) take(o, v.f); } }));
+    const fromUl = snap => { const f = snap.key, v = snap.val(); if (!v || typeof v !== 'object') return; for (const k in v) { const o = parse(v[k], 300); if (o && UP_LATEST.has(o.t)) take(o, f); } };
+    offs.push(D.onChildAdded(D.child(R, 'ul'), fromUl), D.onChildChanged(D.child(R, 'ul'), fromUl));
+    let pruneT = 0;
+    const link = {
+      kind: 'fire', id: 'host', room,
+      send(to, msg) {
+        if (!open) return;
+        const m = JSON.stringify(Object.assign({}, msg, { from: 'host', to })), t = msg.t, late = LATEST.has(t);
+        if (to === '*') { if (late) D.set(D.child(R, 'l/' + t), m).catch(() => { }); else { const p = D.push(D.child(R, 'b'), m); p.catch(() => { }); sent.push([p.key, Date.now()]); } }
+        else { const u = uidOf.get(to); if (!u) return; if (t === 'welcome') member(u, true); else if (t === 'nope' || t === 'closed') member(u, false); if (late) D.set(D.child(R, 'dl/' + u + '/' + t), m).catch(() => { }); else D.push(D.child(R, 'd/' + u), m).catch(() => { }); }
+      },
+      pump() {
+        for (const o of q.splice(0)) onMsg(o, link);
+        const now = Date.now(); if (now - pruneT > 5000) { pruneT = now; const del = {}; while (sent.length && now - sent[0][1] > 15000) del[sent.shift()[0]] = null; if (Object.keys(del).length) D.update(D.child(R, 'b'), del).catch(() => { }); }
+      },
+      close() { if (!open) return; open = false; for (const f of offs) f(); od.cancel().catch(() => { }); D.remove(R).catch(() => { }); }
+    };
+    return link;
+  }
+  // a student: resolves to null when no teacher holds this room online
+  async function join(room, id, onMsg) {
+    if (!/^\d{6}$/.test(room) || !keyOk(id)) return null;
+    await connect(); const D = S.sdk.db, uid = S.uid, R = D.ref(S.db, 'pkRooms/' + room);
+    const meta = await D.get(D.child(R, 'meta')); if (!meta.exists()) return null;
+    const q = [], offs = []; let seq = 0, open = true;
+    const take = o => { if (o.from !== 'host' || (o.to !== id && o.to !== '*')) return; if (LATEST.has(o.t)) { const i = q.findIndex(x => x.t === o.t); if (i >= 0) q.splice(i, 1); } if (q.length < 600) q.push(o); };
+    const startKey = D.push(D.child(R, 'b')).key; // a key made now (nothing is written): only newer messages are read
+    const fromL = snap => { const o = parse(snap.val()); if (o) take(o); };
+    let all = null; // the room's messages to everyone: readable only once the teacher's screen has let this student in
+    const allOn = on => {
+      if (on && !all && open) all = [D.onChildAdded(D.query(D.child(R, 'b'), D.orderByKey(), D.startAt(startKey)), snap => { const o = parse(snap.val()); if (o) take(o); }, () => { }),
+        D.onChildAdded(D.child(R, 'l'), fromL, () => { }), D.onChildChanged(D.child(R, 'l'), fromL, () => { })];
+      else if (!on && all) { for (const f of all) f(); all = null; }
+    };
+    offs.push(D.onValue(D.child(R, 'm/' + uid), snap => allOn(snap.val() === true), () => allOn(false)), () => allOn(false));
+    offs.push(D.onChildAdded(D.child(R, 'dl/' + uid), fromL), D.onChildChanged(D.child(R, 'dl/' + uid), fromL));
+    offs.push(D.onChildAdded(D.child(R, 'd/' + uid), snap => { D.remove(snap.ref).catch(() => { }); const o = parse(snap.val()); if (o) take(o); }));
+    const bye = D.push(D.child(R, 'u')); const od = [D.onDisconnect(bye), D.onDisconnect(D.child(R, 'ul/' + uid))];
+    od[0].set({ f: uid, m: JSON.stringify({ t: 'bye', from: id, to: 'host' }) }).catch(() => { }); od[1].remove().catch(() => { });
+    const link = {
+      kind: 'fire', id, room,
+      send(to, msg) {
+        if (!open || to !== 'host') return;
+        const up = UP_LATEST.has(msg.t), m = JSON.stringify(Object.assign({}, msg, { from: id, to }, up ? { n: ++seq } : null)); // n: a new value each time, so the teacher hears a held button again
+        if (up) { if (m.length < 300) D.set(D.child(R, 'ul/' + uid + '/' + id + '_' + msg.t), m).catch(() => { }); }
+        else if (m.length < 2000) D.push(D.child(R, 'u'), { f: uid, m }).catch(() => { });
+      },
+      pump() { for (const o of q.splice(0)) onMsg(o, link); },
+      close() { if (!open) return; open = false; for (const f of offs) f(); for (const o of od) o.cancel().catch(() => { }); D.remove(D.child(R, 'ul/' + uid)).catch(() => { }); }
+    };
+    return link;
+  }
+  return Object.freeze({
+    kind: 'firebase', config, host, join,
+    get ready() { return !!S.cfg; }, get why() { return S.why; }, get uid() { return S.uid; },
+    _reset() { S.cfg = undefined; S.cfgP = null; } // tests
+  });
+})();
+
+/* =========================================================
    CLASS GAME (Phase 16, test version)
    A whole-class game in rounds, run from the teacher's big screen:
      1. lobby: students join with a room code; while they wait they can change their racer and kart
@@ -11347,7 +11540,7 @@ const CL_GAP = { start: 16, push: 9, wrong: 4, max: 30, close: 16, catch: 3, tir
 const CL_MAX = 40, CL_POINTS = [10, 8, 6, 5, 4, 3, 2], CL_BAR = { short: 3, normal: 5, long: 8 };
 const CL_NAMES = ['Aoi', 'Haruto', 'Yui', 'Sota', 'Hina', 'Riku', 'Mio', 'Yuto', 'Sakura', 'Kaito', 'Mei', 'Hayato', 'Rin', 'Itsuki', 'Koharu', 'Minato', 'Akari', 'Yamato', 'Tsumugi', 'Hinata',
   'Sora', 'Kanon', 'Asahi', 'Ema', 'Takumi', 'Yuna', 'Kota', 'Nanami', 'Ryota', 'Miyu', 'Shun', 'Hana', 'Daiki', 'Saki', 'Kenta', 'Airi', 'Yusei', 'Mana', 'Taiga', 'Rina'];
-const CL_PH = { lobby: 'Lobby', ready: 'Get ready!', chase: 'Escape the monster!', safe: 'Safe!', grid: 'Race time!', race: 'Race!', results: 'Results', final: 'Final results' };
+const CL_PH = { lobby: 'Lobby', ready: 'Get ready!', chase: 'Escape the monster!', safe: 'Safe!', grid: 'Race time!', race: 'Race!', results: 'Results', final: 'Final results', bready: 'Get ready!', battle: 'English Battle!' };
 const clId = () => 'u' + Math.random().toString(36).slice(2, 9);
 const clName = s => { const n = String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); return n || 'Racer'; };
 const clOrd = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -11358,7 +11551,7 @@ const CLASS_NET = (() => {
   const rooms = new Map(); // in-page bus: room -> Map(id -> endpoint)
   // frequent updates (the map, race place, the bars, the heartbeat) only matter as the latest one, so a queue that isn't
   // being read (a tab in the background) keeps one of each and never drops a message that matters, like the results
-  const LATEST = new Set(['map', 'rs', 'me', 'bar', 'beat']), latestKey = m => { const x = /^\{"t":"(\w+)"/.exec(m); return x && LATEST.has(x[1]) ? x[0] : null; };
+  const LATEST = new Set(['map', 'rs', 'me', 'bar', 'beat', 'bs', 'bmap']), latestKey = m => { const x = /^\{"t":"(\w+)"/.exec(m); return x && LATEST.has(x[1]) ? x[0] : null; };
   const parse = m => { if (typeof m !== 'string' || m.length > 6000) return null; try { const o = JSON.parse(m); return o && typeof o === 'object' && typeof o.t === 'string' ? o : null; } catch (e) { return null; } };
   function page(room, id, onMsg) { // messages are copied (JSON), queued and handed over on the next pump, like a real network
     let r = rooms.get(room); if (!r) rooms.set(room, r = new Map());
@@ -11386,12 +11579,12 @@ const CLASS_NET = (() => {
   function lobby(onRoom) { // hosts say which rooms are open, so a student tab can list them
     if (typeof BroadcastChannel !== 'function') return null;
     let ch; try { ch = new BroadcastChannel('pinokart-class-rooms'); } catch (e) { return null; }
-    ch.onmessage = e => { const o = parse(e.data); if (o && o.t === 'room' && /^\d{4}$/.test(o.room) && onRoom) onRoom(o); };
+    ch.onmessage = e => { const o = parse(e.data); if (o && o.t === 'room' && /^\d{6}$/.test(o.room) && onRoom) onRoom(o); };
     return { say(o) { try { ch.postMessage(JSON.stringify(o)); } catch (e) { } }, close() { ch.onmessage = null; try { ch.close(); } catch (e) { } } };
   }
   // The live version plugs in here: the same open(room, id, onMsg) -> { kind, id, send(to, msg), pump(), close() } shape over
   // Firebase (or NH Learn Live's server). It is a stub on purpose: connecting waits for the teacher's yes.
-  const firebase = Object.freeze({ kind: 'firebase', ready: false, why: 'Not connected in the test version.', open() { return null; } });
+  const firebase = CL_FIRE; // phase 19: the online room (only with online settings given on purpose)
   return Object.freeze({ page, tabs, lobby, firebase, kinds: Object.freeze(['page', 'tabs', 'firebase']), roomsOpen: () => rooms.size });
 })();
 
@@ -11405,7 +11598,7 @@ function showClassPick() {
   if (ARENA) leaveArena();
   if (CL.on) clOff(false);
   clearGhost(); RM.kind = 'quick'; RM.tt = null; RM.gp = null;
-  parkPlayer(); enterMenuState('class');
+  parkPlayer(); enterMenuState('class'); CL_FIRE.config().catch(() => {});
   CL.on = true; CL.role = 'pick'; clHideAll(); clHud0();
   $('clPick').hidden = false;
   setTimeout(() => { if (CL.role === 'pick') $('clHostBtn').focus({ preventScroll: true }); }, 50);
@@ -11487,7 +11680,7 @@ function clBuildKart(st) {
 }
 const clWant = st => { st.want = st.char + '|' + JSON.stringify(kartCfg(st.kart)); };
 function clDropKart(st) {
-  if (!st.r) return; const i = racers.indexOf(st.r); if (i >= 0 && st.r !== player) racers.splice(i, 1); st.inRace = false;
+  if (!st.r) return; if (CL.h && CL.h.eb) clebDrop(st); const i = racers.indexOf(st.r); if (i >= 0 && st.r !== player) racers.splice(i, 1); st.inRace = false;
   CL.world.remove(st.r.obj); for (const x of st.r.own) x.dispose(); st.r = null; }
 const CL_HEAD = new V3();
 function clPlace(st, u, lat, speed, dt) { // pose a student's kart at u metres along the track, lat to the side
@@ -11513,9 +11706,10 @@ function clLoadCfg() {
   if (p.units && typeof p.units === 'object') for (const b of NH_BOOKS) c.units[b] = clUnitList(p.units[b]);
   if (NH_KINDS[p.kind]) c.kind = p.kind;
   if ([1, 2, 3].includes(p.rounds)) c.rounds = p.rounds; if (CL_BAR[p.bar]) c.bar = p.bar; if ([1, 2].includes(p.laps)) c.laps = p.laps;
+  clebLoadCfg(c, p);
   return c;
 }
-function clSaveCfg() { const c = CL.h.cfg; setPref('classCfg', { level: c.level, book: c.book, units: { nh1: c.units.nh1.slice(), nh2: c.units.nh2.slice(), nh3: c.units.nh3.slice() }, kind: c.kind, rounds: c.rounds, bar: c.bar, laps: c.laps }); }
+function clSaveCfg() { const c = CL.h.cfg; setPref('classCfg', { level: c.level, book: c.book, units: { nh1: c.units.nh1.slice(), nh2: c.units.nh2.slice(), nh3: c.units.nh3.slice() }, kind: c.kind, rounds: c.rounds, bar: c.bar, laps: c.laps, ...clebSaveCfg(c) }); }
 function clQcfg() { // what the students' devices need to make the questions themselves
   const c = CL.h.cfg; if (c.level !== 'nh') return { level: c.level };
   if (!nhReady() || !NH.data[c.book]) return { level: 'jhs' };
@@ -11565,7 +11759,7 @@ function clUnits() { // one or more units (and extra readings) of the chosen gra
 function clHostStart() {
   if (!CL.on) showClassPick();
   if (CL.role === 'student') clStuOff();
-  const room = String(1000 + Math.floor(Math.random() * 9000));
+  const room = String(100000 + Math.floor(Math.random() * 900000)); // phase 19: 6-digit room codes, hard to guess online
   const H = CL.h = { room, cfg: clLoadCfg(), links: [], stus: new Map(), n: 0, phase: 'lobby', phT: 0, round: 0, bar: 0, need: 1, danger: 0, pu: 0, pv: 0, chaseT: 0, raceT: 0, firstFin: 0, finN: 0, beat: 0, say: 0, hud: 0, mon: null, bots: [], cam: { pos: new V3(), look: new V3(), view: 0, t: 0, shake: 0, a: 0 }, lobby: null, qcfg: null, dirty: true, banner: 0, resT: 0, lastRes: null, inRace: false, raceList: null, rsT: 0, mapT: 0, bmsg: 0, trk: null };
   CL.role = 'host';
   CL.world = new THREE.Group(); scene.add(CL.world);
@@ -11587,7 +11781,7 @@ function clHostStart() {
 }
 function clHostOff() {
   const H = CL.h; if (!H) return;
-  clRaceEnd(); SFX.music(false);
+  clebStop(); clRaceEnd(); SFX.music(false);
   clBroadcast({ t: 'closed' });
   for (const b of H.bots) b.link.close();
   for (const L of H.links) L.close(); if (H.lobby) H.lobby.close();
@@ -11611,7 +11805,7 @@ function clHostMsg(m, link) { // everything a student can send; checked, because
     let name = clName(m.name), base = name, k = 2; const taken = new Set(clStuList().map(s => s.name.toLowerCase()));
     while (taken.has(name.toLowerCase())) name = base.slice(0, 11) + ' ' + k++;
     st = { want: '', key, id: m.from, link, name, n: H.n++, char: CHAR_BY[m.char] ? m.char : DEFAULT_CHAR, kart: kartCfg(m.kart), ready: false, bot: !!m.bot && link.kind === 'page', lastT: t, ansT: -9,
-      right: 0, wrong: 0, help: 0, helpAll: 0, pts: 0, place: 0, heat: 0, lead: 0, lv: 0, roundOk: 0, crush: 0, inRace: false, ins: null, insT: -9, useT: -9, r: null, look: '', u: 0, off: 0, lat: 0, laneT: 0, spd: 0, turbo: 0, slow: 0, hop: 0, spin: 0, fin: 0, finT: 0, late: H.phase === 'race' || H.phase === 'grid', gone: false, loadT: -9, joinT: t };
+      right: 0, wrong: 0, help: 0, helpAll: 0, pts: 0, place: 0, heat: 0, lead: 0, lv: 0, roundOk: 0, crush: 0, inRace: false, ins: null, insT: -9, useT: -9, r: null, look: '', u: 0, off: 0, lat: 0, laneT: 0, spd: 0, turbo: 0, slow: 0, hop: 0, spin: 0, fin: 0, finT: 0, late: H.phase === 'race' || H.phase === 'grid', gone: false, loadT: -9, joinT: t, sp: m.sp === true };
     clWant(st); H.stus.set(key, st); H.dirty = true;
     clSendTo(st, { ...clPhaseMsg(), t: 'welcome', name, late: st.late });
     if (!st.bot) SFX.play('cljoin', .6);
@@ -11629,7 +11823,8 @@ function clHostMsg(m, link) { // everything a student can send; checked, because
   else if (m.t === 'in') { // steering from a student's device during the race (their kart drives itself otherwise)
     if (t - st.insT < .04) return; st.insT = t;
     st.ins = { s: Math.round(THREE.MathUtils.clamp(+m.s || 0, -1, 1)), d: m.d === true, t };
-  } else if (m.t === 'use') { if (H.phase === 'race' && st.inRace && st.r && t - st.useT > .3) { st.useT = t; useHeld(st.r); } }
+  } else if (m.t === 'bans' || m.t === 'bpick') clebMsg(st, m);
+  else if (m.t === 'use') { if ((H.phase === 'race' || H.phase === 'battle') && st.inRace && st.r && t - st.useT > .3) { st.useT = t; useHeld(st.r); } }
   else if (m.t === 'bye') { st.gone = true; clDropKart(st); H.stus.delete(key); H.dirty = true; }
 }
 function clAnswer(st, ok) { // questions only count in the chase
@@ -11653,6 +11848,7 @@ function clRenderLobby() {
     const i = document.createElement('i'); i.style.background = clPaintHex(st.kart); c.appendChild(i);
     c.appendChild(document.createTextNode(st.name));
     if (st.bot || st.link.kind === 'page') { const e = document.createElement('em'); e.textContent = st.bot ? 'test' : 'phone'; c.appendChild(e); }
+    clebChip(c, st);
     box.appendChild(c);
   }
   const ready = list.filter(s => s.ready).length;
@@ -11669,6 +11865,7 @@ function clSeg(title, opts, val, set) {
 }
 function clSetRender() {
   const H = CL.h, c = H.cfg, box = $('clSet'); box.innerHTML = '';
+  box.appendChild(clebGameRow());
   const q = clSeg('Questions', [['nh', 'NH Interactive'], ['es', 'Elementary'], ['jhs', 'Junior High']], c.level, v => { c.level = v; if (v === 'nh') clNhLoad(); });
   if (c.level === 'nh') {
     q.className = 'clwide';
@@ -11676,6 +11873,7 @@ function clSetRender() {
     q.appendChild(clUnits());
   }
   box.appendChild(q);
+  clebNetRow(box); if (clebSetRows(box)) return;
   box.appendChild(clSeg('Rounds', [[1, '1'], [2, '2'], [3, '3']], c.rounds, v => c.rounds = v));
   box.appendChild(clSeg('Safety bar', [['short', 'Short'], ['normal', 'Normal'], ['long', 'Long']], c.bar, v => c.bar = v));
   const lr = clSeg('Race', [[1, '1 lap'], [2, '2 laps']], c.laps, v => c.laps = v); box.appendChild(lr);
@@ -11741,7 +11939,7 @@ function clStartGame() {
   const H = CL.h; if (!H || H.phase !== 'lobby' || !clStuList().length) return;
   H.round = 0; for (const st of clStuList()) { st.pts = 0; st.helpAll = 0; st.right = 0; st.wrong = 0; }
   if (CL.phone && CL.phone.S) { /* the test phone stays open beside the game */ }
-  clNextRound();
+  if (H.cfg.game === 'battle') { if (!H.eb) clebStart(); } else clNextRound();
 }
 function clNextRound() {
   const H = CL.h; clRaceEnd(); H.round++;
@@ -11857,13 +12055,14 @@ function clRenderRes(last) {
 }
 function clToLobby() {
   const H = CL.h; if (!H) return;
-  clRaceEnd(); H.round = 0; H.mon.obj.visible = false; stopConfetti(); H.danger = 0;
+  clebStop(); clRaceEnd(); H.round = 0; H.mon.obj.visible = false; stopConfetti(); H.danger = 0;
   for (const st of clStuList()) { st.ready = false; st.late = false; st.place = 0; st.crush = 0; if (st.r) { st.r.obj.visible = true; st.r.body.scale.setScalar(1); } }
   for (const b of H.bots) b.readyAt = rr(.6, 3);
   clSetPhase('lobby'); clRenderLobby(); clSetRender();
 }
 function clEndNow() { // the teacher ends the game: show the standings so far
   const H = CL.h; if (!H) return;
+  if (H.eb) { if (H.phase === 'final') clToLobby(); else clebEnd('teacher'); return; }
   if (H.phase === 'final') { clToLobby(); return; }
   if (H.phase === 'lobby') return;
   if (!H.lastRes) H.lastRes = [];
@@ -11875,6 +12074,7 @@ function clEndNow() { // the teacher ends the game: show the standings so far
 }
 function clSkip() {
   const H = CL.h; if (!H) return;
+  if (H.eb) { if (H.phase === 'bready') H.phT = 99; else if (H.phase === 'battle') clebEnd('skip'); return; }
   if (H.phase === 'ready') { H.phT = 99; }
   else if (H.phase === 'chase') clSafe(false);
   else if (H.phase === 'safe') H.phT = 99;
@@ -11890,13 +12090,14 @@ function clHostUpdate(dt) {
   clBotsTick(dt); H.phT += dt;
   // a kart per frame at most, so a class joining at once doesn't stall the screen
   let built = 0; for (const st of list) if ((!st.r || (st.look !== st.want && !st.inRace)) && built++ < 1) clBuildKart(st); // a kart in the race keeps its look until the race ends
-  for (const st of list) if (!st.bot && st.link.kind === 'tabs' && t - st.lastT > 10 && !st.away) { st.away = true; H.dirty = true; }
+  for (const st of list) if (!st.bot && st.link.kind !== 'page' && t - st.lastT > 10 && !st.away) { st.away = true; H.dirty = true; }
   H.beat -= dt; if (H.beat <= 0) { H.beat = 2; clBroadcast({ t: 'beat', ph: H.phase }); }
   H.say -= dt; if (H.say <= 0 && H.lobby) { H.say = 1.5; H.lobby.say({ t: 'room', room: H.room, n: list.length, ph: H.phase }); }
   if (H.banner > 0) { H.banner -= dt; if (H.banner <= 0) $('clBanner').hidden = true; }
   const ph = H.phase;
   if (ph === 'lobby') clLobbyUpdate(dt, list);
   else if (ph === 'ready' || ph === 'chase' || ph === 'safe') clChaseUpdate(dt, list);
+  else if (ph === 'bready' || ph === 'battle' || (ph === 'final' && H.eb)) clebUpdate(dt, list);
   else if (ph === 'grid' || ph === 'race') clRaceUpdate(dt, list);
   else clResUpdate(dt, list);
   for (const st of list) { if (st.hop > 0) st.hop = Math.max(0, st.hop - dt); if (st.spin > 0) st.spin = Math.max(0, st.spin - dt); }
@@ -12015,6 +12216,7 @@ function clCamApply(dt) {
 function clHudUpdate(list) {
   const H = CL.h, ph = H.phase;
   if (ph === 'lobby' || ph === 'results' || ph === 'final') return;
+  if (H.eb) { clebHud(list); return; }
   $('clPh').textContent = CL_PH[ph]; $('clRnd').textContent = 'Round ' + H.round + ' of ' + H.cfg.rounds;
   const bar = $('clBar'), race = ph === 'grid' || ph === 'race';
   bar.classList.toggle('race', race);
@@ -12043,7 +12245,7 @@ function clJoinStart(room) { // this device becomes a student
   CL.role = 'student'; CL.home = { char: myCharId, kart: { ...myKart } };
   clHideAll(); clHud0();
   const S = CL.s = clStuNew($('clStuRoot'), false);
-  if (/^\d{4}$/.test(String(room || ''))) S.room = String(room);
+  if (/^\d{6}$/.test(String(room || ''))) S.room = String(room);
   S.rooms = CLASS_NET.lobby(o => { const had = S.found[o.room] && t - S.found[o.room].at < 5; S.found[o.room] = { n: o.n, at: t }; if (!had && S.scr === 'join') clStuRender(S, true); });
   $('clStuFull').hidden = false; clStuRender(S);
   return S;
@@ -12060,21 +12262,35 @@ function clStuOff() {
 }
 function clStuJoin(S) {
   const nm = S.root.querySelector('#' + (S.phone ? 'clpName' : 'clsName')), rm = S.root.querySelector('#' + (S.phone ? 'clpRoom' : 'clsRoom'));
-  const name = clName(nm ? nm.value : S.name), room = String(rm ? rm.value : S.room).replace(/\D/g, '').slice(0, 4);
+  const name = clName(nm ? nm.value : S.name), room = String(rm ? rm.value : S.room).replace(/\D/g, '').slice(0, 6);
   S.name = name; S.room = room;
-  if (room.length !== 4) { S.err = 'Type the 4-number room code from the big screen.'; clStuRender(S, true); return; }
+  if (room.length !== 6) { S.err = 'Type the 6-number room code from the big screen.'; clStuRender(S, true); return; }
   clStuLeave(S); S.err = '';
   const onMsg = m => clStuMsg(S, m);
   // a game on this page (the test phone, or a tab that also hosts) is on the page bus; another tab is reached by BroadcastChannel
+  if (!S.phone && !(CL.h && CL.h.room === room) && !CL_FIRE.ready && !S.cfgTried) { // the online settings may still be loading: wait for them once
+    S.cfgTried = true; S.scr = 'wait'; S.waitTxt = 'Joining room ' + room + '…'; clStuRender(S, true);
+    CL_FIRE.config().catch(() => null).then(() => { if (CL.s === S || (CL.phone && CL.phone.S === S)) clStuJoin(S); }); return;
+  }
+  S.netErr = '';
+  if (!S.phone && !(CL.h && CL.h.room === room) && CL_FIRE.ready) { clebJoinOnline(S, room, name, onMsg); return; } // phase 19: students on their own devices
   S.link = S.phone || (CL.h && CL.h.room === room) ? CLASS_NET.page(room, S.id, onMsg) : CLASS_NET.tabs(room, S.id, onMsg);
   if (!S.link) { S.err = 'This browser can\'t join from another tab. Try the test phone on the teacher\'s screen.'; clStuRender(S, true); return; }
-  S.hostT = t; S.joining = t; S.link.send('host', { t: 'join', name, char: S.char, kart: S.kart });
+  S.hostT = t; S.joining = t; S.link.send('host', { t: 'join', name, char: S.char, kart: S.kart, sp: !S.phone && enCanSpeak() });
   S.scr = 'wait'; S.waitTxt = 'Joining room ' + room + '…'; clStuRender(S, true);
 }
-function clStuLeave(S) { if (S.link) { S.link.send('host', { t: 'bye' }); S.link.close(); S.link = null; } S.q = null; }
+const CL_CLASS_PAGE = 'pinosensei.github.io/pino-kart-3d/';
+function clLostWhy(S) { // why the teacher's game stopped answering, in words a student can act on
+  if (S.joined) return 'Lost the teacher\'s game. Check the room code and join again.';
+  if (S.netErr) return S.netErr;
+  if (!CL_FIRE.ready) return 'No game answered on room ' + S.room + '. To join the big screen from this device, open ' + CL_CLASS_PAGE + ' and join there.';
+  return 'No game answered on room ' + S.room + '. Check the 6-number code on the big screen and join again.';
+}
+function clStuLeave(S) { S.joinN = (S.joinN || 0) + 1; S.joinP = false; if (S.link) { S.link.send('host', { t: 'bye' }); S.link.close(); S.link = null; } S.q = null; }
 function clStuMsg(S, m) {
   if (m.from !== 'host') return;
   S.hostT = t; S.lost = false;
+  if (clebStuMsg(S, m)) return;
   if (m.t === 'nope') { S.err = String(m.why || 'Could not join.').slice(0, 120); clStuLeave(S); S.scr = ''; S.ph = 'join'; clStuRender(S); return; }
   if (m.t === 'welcome') { S.joined = true; S.name = clName(m.name); SFX.play('cljoin', .5); }
   if (m.t === 'welcome' || m.t === 'phase') {
@@ -12085,12 +12301,13 @@ function clStuMsg(S, m) {
     if ((S.ph === 'chase' || S.ph === 'ready') && was !== 'chase' && was !== 'ready') { S.qitems = []; S.qi = 0; S.crushT = 0; S.q = null; S.fb = 0; S.g = 14; S.gc = false; } // a new chase: new questions
     if (S.ph !== 'chase') { S.q = null; S.fb = 0; S.crushT = 0; }
     if (S.ph === 'grid' && was !== 'grid') { S.rs = null; S.mapP = null; }
-    if (S.ph !== 'race') { S.inp.l = S.inp.r = S.inp.d = 0; }
+    if (S.ph !== 'race' && S.ph !== 'battle') { S.inp.l = S.inp.r = S.inp.d = 0; }
     if (clQcfgOk(m.q) && JSON.stringify(m.q) !== JSON.stringify(S.qcfg)) { S.qcfg = m.q; S.run = null; S.q = null; }
     if (S.qcfg && S.qcfg.level === 'nh' && !S.phone && S.ph === 'lobby') nhLoad(); // a student's own device reads NH Interactive too (read only), before the chase
     if ((S.ph === 'chase' || S.ph === 'race') && GAR.open) { garClose(false); toast('The game started!'); }
     if ((S.ph === 'chase' || S.ph === 'race') && CS.open) { csClose(); toast('The game started!'); }
     if (S.ph === 'ready' || S.ph === 'grid') S.bar = 0;
+    clebStuPhase(S, was);
     clStuRender(S); return;
   }
   if (m.t === 'bar') { S.bar = +m.f || 0; S.danger = +m.d || 0; clStuStrip(S); return; }
@@ -12140,13 +12357,14 @@ function clStuUpdate(S, dt) {
   if (S.link) S.link.pump();
   if (!S.link) return;
   S.ping -= dt; if (S.ping <= 0) { S.ping = 3; S.link.send('host', { t: 'ping' }); }
-  if (t - S.hostT > 9 && !S.lost) { S.lost = true; S.err = 'Lost the teacher\'s game. Check the room code and join again.'; clStuLeave(S); S.ph = 'join'; S.scr = ''; clStuRender(S); return; }
+  if (t - S.hostT > 9 && !S.lost) { S.lost = true; S.err = clLostWhy(S); clStuLeave(S); S.ph = 'join'; S.scr = ''; clStuRender(S); return; }
   if (S.joined && !S.phone) { // a tab: send the racer and kart picked in the 3D garage
     const lo = myCharId + '|' + JSON.stringify(myKart);
     if (lo !== S.sent && !GAR.open && !CS.open) { S.sent = lo; S.char = myCharId; S.kart = { ...myKart }; S.link.send('host', { t: 'loadout', char: S.char, kart: S.kart }); if (S.scr === 'lobby') clStuRender(S, true); }
   }
   if (S.crushT > 0) { S.crushT -= dt; if (S.crushT <= 0) clStuRender(S, true); }
-  if (S.ph === 'race' && S.joined && !S.late) clStuSendIn(S, dt);
+  if ((S.ph === 'race' || (S.ph === 'battle' && S.scr === 'bdrive')) && S.joined && !(S.late && S.ph === 'race')) clStuSendIn(S, dt);
+  clebStuTick(S, dt);
   if (S.fb > 0) { S.fb -= dt; if (S.fb <= 0) { S.q = null; clStuRender(S); } }
 }
 function clStuSendIn(S, dt) { // steering: send when it changes, and keep reminding the host while a button is held
@@ -12155,7 +12373,7 @@ function clStuSendIn(S, dt) { // steering: send when it changes, and keep remind
 }
 function clStuInput(S, s, d) { S.inp.l = s > 0 ? 1 : 0; S.inp.r = s < 0 ? 1 : 0; S.inp.d = d ? 1 : 0; } // for tests and keys
 function clStuUse(S) {
-  if (!S || !S.link || S.ph !== 'race') return false;
+  if (!S || !S.link || (S.ph !== 'race' && S.ph !== 'battle')) return false;
   S.link.send('host', { t: 'use' }); const b = S.root.querySelector('.use'); if (b && b.classList) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 150); }
   return true;
 }
@@ -12210,15 +12428,17 @@ function clStuRender(S, force) {
   const ph = S.ph;
   let scr = !S.link && !S.joined ? 'join' : !S.link ? 'join' : !S.joined ? 'wait' : ph === 'lobby' ? 'lobby' : ph === 'chase' && !S.late ? (S.crushT > 0 ? 'crush' : 'q') : (ph === 'race' || ph === 'grid') && !S.late ? 'drive' : ph === 'results' || ph === 'final' ? 'res' : 'wait';
   if (scr === 'join' && S.link) scr = 'wait';
+  { const b = clebScr(S); if (b) scr = b; }
   if (scr === 'q' && !S.q && S.fb <= 0) { S.q = clNextQ(S); if (S.q && !S.phone && S.q.sayFirst && S.q.type !== 'pic') setTimeout(() => { if (CL.s === S && S.q) enSay(S.q.sayFirst); }, 250); }
   if (scr === S.scr && scr !== 'q' && scr !== 'res' && scr !== 'wait' && !force) return;
   S.scr = scr; const R = S.root; R.innerHTML = '';
+  if (clebRender(S, scr)) return;
   const p = S.phone ? 'clp' : 'cls';
   if (scr === 'join') {
     R.append(clEl('h3', null, 'Join the class game'), clEl('p', null, 'Type your name and the room code on the big screen.'));
     const l1 = clEl('label', null, 'Your name'), i1 = clEl('input'); i1.id = p + 'Name'; i1.maxLength = 14; i1.autocomplete = 'off'; if (!S.name && S.phone) S.name = pick(CL_NAMES.slice(20)); i1.value = S.name; l1.htmlFor = i1.id;
-    const l2 = clEl('label', null, 'Room code'), i2 = clEl('input', 'code'); i2.id = p + 'Room'; i2.inputMode = 'numeric'; i2.maxLength = 4; i2.autocomplete = 'off'; i2.value = S.room; l2.htmlFor = i2.id;
-    i1.oninput = () => { S.name = i1.value; }; i2.oninput = () => { S.room = i2.value.replace(/\D/g, '').slice(0, 4); };
+    const l2 = clEl('label', null, 'Room code'), i2 = clEl('input', 'code'); i2.id = p + 'Room'; i2.inputMode = 'numeric'; i2.maxLength = 6; i2.autocomplete = 'off'; i2.value = S.room; l2.htmlFor = i2.id;
+    i1.oninput = () => { S.name = i1.value; }; i2.oninput = () => { S.room = i2.value.replace(/\D/g, '').slice(0, 6); };
     R.append(l1, i1, l2, i2);
     const open = Object.keys(S.found).filter(k => t - S.found[k].at < 5);
     if (!S.phone && open.length) { const rw = clEl('div', 'rooms'); rw.appendChild(clEl('span', null, 'Open rooms:')); for (const k of open) rw.appendChild(clBtn(k + ' (' + S.found[k].n + ')', () => { i2.value = k; S.room = k; })); R.appendChild(rw); }
@@ -12357,7 +12577,8 @@ $('clResEnd').onclick = () => { if (CL.h && CL.h.phase === 'final') clToLobby();
 on(window, 'keydown', e => {
   if (!CL.on || e.defaultPrevented || GAR.open || CS.open) return;
   if (e.code === 'Escape' && (CL.role === 'pick' || (CL.role === 'host' && CL.h && CL.h.phase === 'lobby'))) { clOff(true); e.preventDefault(); }
-  if (CL.role === 'student' && CL.s && CL.s.scr === 'drive' && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || ''))) {
+  if (CL.role === 'student' && CL.s && CL.s.scr === 'bq' && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || ''))) { if (clebKey(CL.s, e)) e.preventDefault(); }
+  if (CL.role === 'student' && CL.s && (CL.s.scr === 'drive' || CL.s.scr === 'bdrive') && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || ''))) {
     const k = CL_KEYS[e.code]; if (k) { CL.s.inp[k] = 1; e.preventDefault(); } else if (e.code === 'KeyE' && !e.repeat) { clStuUse(CL.s); e.preventDefault(); }
   }
 });
@@ -12398,17 +12619,17 @@ const EB_TEAM_KEY = 'ebteam.v1';
 const EB_TEAMS = [{ id: 'red', name: 'Red', col: '#ef4444' }, { id: 'blue', name: 'Blue', col: '#3b82f6' }];
 Object.assign(EB, { team: false, mp: false, mpWant: false, mates: 'same', layout: 'side', card2: null, run2: null, tp: [0, 0], winTeam: -1, padH: [{}, {}] });
 Object.defineProperty(EB, 'deck', { configurable: true, get: () => EB.run ? EB.run.bag : [], set: v => { if (EB.run) EB.run.bag = v; } }); // Player 1's question list
-const ebHuman = r => !!(r && (r.isPlayer || (r.human && MP.on && EB.mp))); // a person answers this kart's questions
+const ebHuman = r => !!(r && (r.isPlayer || (r.human && MP.on && EB.mp) || (r.cl && CL.on && !r.cl.bot))); // a person answers this kart's questions
 const ebSlot = r => r && r.human ? 1 : 0; // 0: Player 1 (or you), 1: Player 2
 const ebRacer = p => p ? MP.p2 : player;
 const ebCard = p => p ? EB.card2 : EB.card;
 function ebSetCard(p, c) { if (p) EB.card2 = c; else EB.card = c; }
 const ebE = (p, id) => $(p ? id + '2' : id); // Player 2's card has the same parts, with a 2 after each id
-const ebRunOf = r => r && r.human ? EB.run2 : EB.run;
+const ebRunOf = r => r && r.cl && CL.on ? (r.cl.eq ? r.cl.eq.run : null) : r && r.human ? EB.run2 : EB.run;
 const ebMate = (a, b) => !!(EB.team && a && b && a !== b && a.eb && b.eb && a.eb.team === b.eb.team); // no hits on your own team
 const ebWho = r => EB.mp ? (r.isPlayer ? 'Player 1' : r.human ? 'Player 2' : r.name) : r.isPlayer ? 'You' : r.name;
-function ebPop(r, msg, col) { if (r.human) { if (EB.mp) mpPop(r, msg, col); } else if (r.isPlayer) pop(msg, col); }
-function ebToast(r, msg) { if (r.isPlayer && !MP.split) toast(msg); }
+function ebPop(r, msg, col) { if (r.cl && CL.on) clebSay(r, msg, col); else if (r.human) { if (EB.mp) mpPop(r, msg, col); } else if (r.isPlayer) pop(msg, col); }
+function ebToast(r, msg) { if (r.cl && CL.on) clebSay(r, msg); else if (r.isPlayer && !MP.split) toast(msg); }
 // EB, EBX() and ebMenuOn() are declared near the top of the script, so hooks that run early can read them
 
 /* ---------- the six new items (only English Battle hands them out; Classic Battle and races never see them) ---------- */
@@ -12559,7 +12780,7 @@ function ebTouch(c, r) {
   r.s.speed = 0; r.s.boost = 0; endDrift(r, false);
   r.eb.ans = { tier: c.tier, at: race.time };
   ebBubble(r, c.tier);
-  if (ebHuman(r)) { if (!ebOpen(c.tier, ebSlot(r))) { r.eb.ans = null; ebBubble(r, null); } }
+  if (ebHuman(r)) { if (!(r.cl && CL.on ? clebAsk(r, c.tier) : ebOpen(c.tier, ebSlot(r)))) { r.eb.ans = null; ebBubble(r, null); } }
   else { const d = { blue: [2, 4.5], purple: [3, 6], gold: [4, 8] }[c.tier]; r.eb.ans.wait = rr(d[0], d[1]) * (race.diff === 'hard' ? .8 : race.diff === 'easy' ? 1.25 : 1); }
   logEvent({ type: 'crystal', who: r.name, tier: c.tier });
 }
@@ -12619,7 +12840,7 @@ function ebKO(r, by) {
   if (r.isPlayer) {
     pop('Knocked out!', '#ff5a36'); ebToast(r, (by ? by.name + ' took your last heart.' : 'Your last heart is gone.') + ' You come back in ' + EB_RESPAWN + ' seconds.');
     BT.spect = by && !by.bt.out ? by : null; camOverride = true; $('ihud').hidden = true;
-  } else if (ebHuman(r)) { ebPop(r, 'Knocked out! Back in ' + EB_RESPAWN, '#ff5a36'); MP.spect = by && !by.bt.out ? by : null; }
+  } else if (ebHuman(r)) { ebPop(r, 'Knocked out! Back in ' + EB_RESPAWN, '#ff5a36'); if (!CL.on) MP.spect = by && !by.bt.out ? by : null; }
   if (by && ebHuman(by)) { ebPop(by, 'Knock-out! +' + (EB_PTS.hit + EB_PTS.ko), '#22b35e'); ebToast(by, 'You knocked out ' + r.name + '!'); }
   logEvent({ type: 'out', who: r.name, by: by ? by.name : null, mode: 'ebattle' });
 }
@@ -12634,7 +12855,7 @@ function ebRespawn(r) {
   poseKart(r); if (!r.isPlayer) refreshBadge(r);
   ringAt(iv1.set(x, .2, z), EB.team ? EB_TEAMS[e.team].col : '#ffffff', 5, .45); sfxAt('land', pos, ebHuman(r) ? 1 : .5);
   if (r.isPlayer) { camOverride = false; $('ihud').hidden = false; refreshSlot(); pop('Back in!', '#22b35e'); }
-  else if (ebHuman(r)) { MP.spect = null; ebPop(r, 'Back in!', '#22b35e'); }
+  else if (ebHuman(r)) { if (!CL.on) MP.spect = null; ebPop(r, 'Back in!', '#22b35e'); }
 }
 
 /* ---------- teams: Red against Blue ---------- */
@@ -12649,8 +12870,11 @@ function ebTeams() { // from ebBegin: share the karts out, colour them and put e
   const f = BT.field, n = f.length, half = n / 2, size = [0, 0];
   for (const r of f) r.eb.team = -1;
   if (EB.team) {
+    if (CL.on) clebTeamPre(size); // the class battle: students keep the team the teacher's screen gave them
+    else {
     player.eb.team = 0; size[0]++;
     if (EB.mp && MP.p2 && MP.p2.eb) { const t = EB.mates === 'vs' ? 1 : 0; MP.p2.eb.team = t; size[t]++; }
+    }
     for (const r of f) if (r.eb.team < 0) { const t = size[0] < half ? 0 : 1; r.eb.team = t; size[t]++; }
     const A = ARENA, seen = [0, 0];
     for (const r of f) {
@@ -12760,7 +12984,7 @@ function ebUpdate(dt) {
   for (const c of EB.crystals) if (c.state === 'gone' && c.tier !== 'gold' && (c.back -= dt) <= 0) ebPlace(c);
   const gold = EB.crystals.find(c => c.tier === 'gold');
   if (gold && gold.state === 'gone' && race.state === 'racing' && race.time >= EB.goldT && EB.dur - race.time > 15) {
-    ebPlace(gold); pop('Golden crystal!', '#ffc531'); toast('A golden crystal appeared. Spell the word to win a golden item!'); SFX.play('eask', .8);
+    ebPlace(gold); if (CL.on) clebGold(); else { pop('Golden crystal!', '#ffc531'); toast('A golden crystal appeared. Spell the word to win a golden item!'); SFX.play('eask', .8); }
   }
   for (const r of BT.field) {
     const e = r.eb; if (!e) continue;
@@ -12785,7 +13009,7 @@ function ebUpdate(dt) {
         if (ebHuman(r) && race.time > (r.isPlayer ? EB.hintT : e.hintT)) {
           if (r.isPlayer) EB.hintT = race.time + 4; else e.hintT = race.time + 4;
           const m = e.cool > 0 ? 'Wait a moment before the next crystal' : 'Use your item first, then grab a crystal';
-          if (MP.split) ebPop(r, e.cool > 0 ? 'Wait a moment' : 'Use your item first', '#2f7bff'); else toast(m);
+          if (MP.split || (r.cl && CL.on)) ebPop(r, e.cool > 0 ? 'Wait a moment' : 'Use your item first', '#2f7bff'); else toast(m);
         }
         break;
       }
@@ -13308,6 +13532,657 @@ $('ebMate2').onclick = () => { EB.mates = 'vs'; ebRenderMenu(); };
 $('ebLside').onclick = () => { EB.layout = 'side'; ebRenderMenu(); };
 $('ebLstack').onclick = () => { EB.layout = 'stack'; ebRenderMenu(); };
 if (window.__pinoTest) Object.assign(window.__pinoTest, { EB, EBX, EB_TIER, EB_CRYSTAL, EB_PTS, EB_KEY, EB_TEAM_KEY, EB_TEAMS, showEBattleMenu, ebStats, ebTeamStats, ebQuestion, ebSpellWord, ebRewards, ebUse, ebHit, ebKO, ebRespawn, ebTouch, ebChoose, ebPick, ebTile, ebTypeLetter, ebAwards, ebRank, ebSafe, ebBusy, ebQHost, battleAlive, ebOpen, ebClose, ebDeck, ebUpdate, ebMate, ebHurtMate, ebStart, ebMpKey, ebMpInfo, ebMove, ebOk, ebUndo, ebRenderMenu });
+
+/* =========================================================
+   CLASS ENGLISH BATTLE (Phase 19): English Battle for the whole class
+   The teacher's big screen runs the battle on the game's own battle engine (the same crystals, hearts, items,
+   respawns and scoring as Solo and Team English Battle). Each student drives their own kart from their own device:
+   they steer, use items, and answer the crystal questions there. The teacher's screen makes every question and checks
+   every answer, so a device never sees the answer before it is chosen.
+   Test students and computer karts answer by themselves, as in the other battles.
+   Nothing here writes practice records, coins, unlocked items or saved karts, on the big screen or on a student's device.
+   Messages (the same links as the Class Game: this page, other tabs, or an online room):
+     teacher → everyone: barena (the arena and kart colours), bmap (karts and crystals, twice a second), bsay
+     teacher → a student: bs (hearts, points, place, item, time), bq (a question, without its answer), bfb (right or not),
+                          brw (three items to pick from), bdone, bsay, bres (their results)
+     a student → teacher: bans (an answer), bpick (an item), plus the Class Game's in (steering) and use (item)
+   ========================================================= */
+const CLEB_CPU = { off: 'None', easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+function clebOn() { return !!(CL.h && CL.h.eb); }
+const clebReal = r => !!(r && r.cl && !r.cl.bot); // a person on a device answers this kart's questions
+
+/* ---------- the teacher's settings ---------- */
+function clebLoadCfg(c, p) {
+  c.game = p.game === 'battle' ? 'battle' : 'chase';
+  c.btype = p.btype === 'team' ? 'team' : 'solo';
+  c.arena = ARENAS.some(a => a.id === p.arena) ? p.arena : ARENAS[0].id;
+  c.bmin = [3, 5, 7, 10].includes(p.bmin) ? p.bmin : 5;
+  c.bqt = [10, 20, 0].includes(p.bqt) ? p.bqt : 20;
+  c.bcpu = CLEB_CPU[p.bcpu] ? p.bcpu : 'normal';
+}
+function clebSaveCfg(c) { return { game: c.game, btype: c.btype, arena: c.arena, bmin: c.bmin, bqt: c.bqt, bcpu: c.bcpu }; }
+function clebGameRow() { return clSeg('Game', [['chase', 'Monster chase + race'], ['battle', 'English Battle']], CL.h.cfg.game, v => CL.h.cfg.game = v); }
+function clebSetRows(box) { // the battle's own settings; true: the chase's rows are not shown
+  const c = CL.h.cfg; if (c.game !== 'battle') return false;
+  box.appendChild(clSeg('Battle', [['solo', 'Solo'], ['team', 'Team: Red vs Blue']], c.btype, v => c.btype = v));
+  box.appendChild(clSeg('Time', [[3, '3 min'], [5, '5 min'], [7, '7 min'], [10, '10 min']], c.bmin, v => c.bmin = v));
+  box.appendChild(clSeg('Answer time', [[10, '10 s'], [20, '20 s'], [0, 'No limit']], c.bqt, v => c.bqt = v));
+  box.appendChild(clSeg('Computer karts', Object.entries(CLEB_CPU), c.bcpu, v => c.bcpu = v));
+  const a = clSeg('Arena', ARENAS.map(x => [x.id, x.name]), c.arena, v => c.arena = v); a.className = 'clwide'; box.appendChild(a);
+  const n = clEl('p', 'clwide clbnote', c.bcpu === 'off' ? 'Only the students (and test students) are in the battle.' : 'With fewer than 6 students, computer karts fill the arena up to 6.');
+  box.appendChild(n);
+  return true;
+}
+
+/* ---------- the online room: students on their own devices (only when online settings were given on purpose) ---------- */
+function clebNetRow(box) {
+  const H = CL.h, w = clEl('div', 'clwide clnet');
+  w.appendChild(clEl('h3', null, 'Students on other devices'));
+  if (H.fireCk === undefined) { // look once for online settings; nothing connects without them
+    H.fireCk = 'wait';
+    CL_FIRE.config().then(c => { if (CL.h !== H) return; H.fireCk = c ? 'yes' : 'no'; if (c && !H.fire && !H.netOff) clebOnline(true); else if (H.phase === 'lobby') clSetRender(); }).catch(() => { H.fireCk = 'no'; });
+  }
+  if (!CL_FIRE.ready) {
+    w.appendChild(clEl('p', 'clsrc', H.fireCk === 'wait' ? 'Checking for online settings…' : 'Online room: off (no online settings yet). Students join from tabs of this browser or the test phone.'));
+  } else {
+    const on = !!H.fire;
+    w.appendChild(clEl('p', 'clsrc', on ? 'Online room ' + H.room + ' is open. Students open ' + clebPageAddr() + ' on their device, pick Class Game → Join a game and type ' + H.room + '.'
+      : H.net === 'opening' ? 'Opening the online room…' : (H.netErr || 'The online room is closed. Students can still join from tabs of this browser.')));
+    if (H.net !== 'opening') { const b = clBtn(on ? 'Close online room' : 'Open online room', () => clebOnline(!on), 'clretry'); w.appendChild(b); }
+  }
+  box.appendChild(w);
+}
+function clebPageAddr() { try { return (location.host + location.pathname).replace(/index\.html$/, ''); } catch (e) { return 'the class page'; } }
+function clebOnline(on) {
+  const H = CL.h; if (!H) return;
+  if (!on) {
+    H.netOff = true;
+    if (H.fire) {
+      for (const st of clStuList()) if (st.link === H.fire) { clSendTo(st, { t: 'closed' }); st.gone = true; clDropKart(st); H.stus.delete(st.key); }
+      H.fire.close(); H.links = H.links.filter(l => l !== H.fire); H.fire = null; H.dirty = true;
+    }
+    H.net = 'off'; if (H.phase === 'lobby') { clSetRender(); clRenderLobby(); } return;
+  }
+  if (H.fire || H.net === 'opening') return;
+  H.netOff = false; H.net = 'opening'; H.netErr = ''; if (H.phase === 'lobby') clSetRender();
+  CL_FIRE.host(H.room, (m, link) => clHostMsg(m, link)).then(L => {
+    if (CL.h !== H) { if (L) L.close(); return; }
+    if (!L) { H.net = 'off'; H.netErr = 'Room ' + H.room + ' is in use online. Go back and host again for a new room code.'; }
+    else { H.fire = L; H.links.push(L); H.net = 'on'; }
+    if (H.phase === 'lobby') clSetRender();
+  }).catch(e => {
+    if (CL.h !== H) return;
+    H.net = 'off'; H.netErr = 'Could not open the online room (' + String(e && (e.code || e.message) || 'no connection').slice(0, 80) + ').';
+    if (H.phase === 'lobby') clSetRender();
+  });
+}
+function clebJoinOnline(S, room, name, onMsg) { // a student on another device: the online room first, then tabs of this browser
+  const n = S.joinN = (S.joinN || 0) + 1; S.joinP = true; S.err = '';
+  S.scr = 'wait'; S.waitTxt = 'Joining room ' + room + '…'; clStuRender(S, true);
+  const done = L => {
+    if (S.joinN !== n || S.link || !(CL.s === S || (CL.phone && CL.phone.S === S))) { if (L) L.close(); return; }
+    S.joinP = false;
+    if (!L) L = CLASS_NET.tabs(room, S.id, onMsg); // no online room with this code: perhaps it is a tab on this computer
+    if (!L) { S.err = 'No game with room ' + room + ' was found.'; S.scr = ''; clStuRender(S, true); return; }
+    S.link = L; S.hostT = t; S.joining = t; L.send('host', { t: 'join', name, char: S.char, kart: S.kart, sp: !S.phone && enCanSpeak() });
+    clStuRender(S, true);
+  };
+  S.netErr = '';
+  CL_FIRE.join(room, S.id, onMsg).then(done, e => { S.netErr = 'Couldn\'t reach the online room' + (e && e.code ? ' (' + String(e.code).slice(0, 60) + ')' : '') + '. Check the internet connection and join again.'; done(null); });
+}
+
+/* ---------- starting and stopping the battle (teacher) ---------- */
+function clebStart() {
+  const H = CL.h, A = ARENAS.find(a => a.id === H.cfg.arena) || ARENAS[0];
+  H.eb = { built: false, fill: [], cd: 0, bsT: 0, mapT: 0, camA: 0, beep: 0, dirty: false, save: null, awards: null, n0: clStuList().length };
+  for (const st of clStuList()) { st.pts = 0; st.right = 0; st.wrong = 0; }
+  showLoading('Building ' + A.name + '…', () => { if (CL.h === H && H.eb && !H.eb.built) clebBuild(A); });
+}
+function clebBuild(A) {
+  const H = CL.h, E = H.eb, c = H.cfg, list = clStuList();
+  E.save = { diff: race.diff, kind: RM.kind, on: EB.on, dur: EB.dur, qt: EB.qt, team: EB.team, mp: EB.mp, mates: EB.mates, run: EB.run, run2: EB.run2, auto: EB.auto, crystals: EB.crystals, sel: BT.sel, prevTrack: BT.prevTrack };
+  for (const x of EB.crystals) x.m.visible = x.ring.visible = false;
+  EB.crystals = [];
+  race.state = 'off'; BT.prevTrack = null;
+  buildArena(A); // the class track comes back when the battle ends
+  kart.visible = false; blob.visible = false; for (const m of [boxShell, boxCore, boxRing, coinMesh]) m.visible = false; itemWorld.visible = true;
+  EB.on = true; EB.dur = c.bmin * 60; EB.qt = c.bqt; EB.team = c.btype === 'team'; EB.mp = false; EB.auto = null;
+  if (H.mon && H.mon.obj) H.mon.obj.visible = false;
+  RM.kind = 'battle'; race.diff = c.bcpu === 'off' ? 'normal' : c.bcpu;
+  racers.length = 0;
+  for (const st of list) { if (!st.r) clBuildKart(st); }
+  const fillN = c.bcpu === 'off' ? 0 : Math.max(0, 6 - list.length);
+  for (let k = 0; k < fillN; k++) { const r = buildAIKart(AI_CHARS[k % AI_CHARS.length], k + 1); aiRacers.push(r); aiWorld.add(r.obj); E.fill.push(r); }
+  list.sort((a, b) => a.n - b.n).forEach((st, k) => { const r = st.r; r.cl = st; st.inRace = true; st.ins = null; st.useT = -9; st.bq = null; st.holdT = 0; st.team = k % 2; st.crush = 0; st.hop = st.spin = 0; r.body.scale.setScalar(1); r.obj.visible = true; racers.push(r); });
+  racers.push(...E.fill);
+  BT.field = racers.slice();
+  const n = racers.length;
+  racers.forEach((r, k) => {
+    const a = Math.PI / 2 + k * TAU / n, [x, z] = arenaSpot(Math.cos(a) * A.spawnR, Math.sin(a) * A.spawnR, 3);
+    battleReset(r, x, z, Math.atan2(-x, -z)); r.ai.start = 0; addBalloons(r, racerColor(r));
+  });
+  // more karts, more crystals: 8 blue and 3 purple for every 6 karts, and one golden crystal
+  const s = Math.max(1, n / 6), nb = Math.min(36, Math.round(EB_CRYSTAL.blue.n * s)), np = Math.min(20, Math.round(EB_CRYSTAL.purple.n * s));
+  for (let k = 0; k < nb; k++) EB.crystals.push(ebNewCrystal('blue'));
+  for (let k = 0; k < np; k++) EB.crystals.push(ebNewCrystal('purple'));
+  EB.crystals.push(ebNewCrystal('gold'));
+  E.crys = EB.crystals.slice();
+  ebBegin();
+  Object.assign(race, { time: 0, cd: 3, lastN: 0, introT: 0, finishT: 0, pressAt: null, lapTxt: '', firstDone: false, musicT: 0 });
+  Object.assign(BT, { spect: null, spectT: 0, endT: 0, beepN: 0, winner: null, cut: false, hud: '', bal: -1, due: [], result: null });
+  battleRank();
+  race.state = 'countdown'; E.built = true; E.cd = 0; E.camA = Math.PI / 2;
+  stopConfetti(); clSetPhase('bready');
+  clBanner(EB.team ? 'Team English Battle' : 'English Battle', EB.team ? 'Red against Blue. Answer to win items!' : 'Drive into crystals and answer to win items!', 2.4);
+  clBroadcast(clebArenaMsg());
+  logEvent({ type: 'classBattle', arena: A.id, team: EB.team, karts: n, students: list.length });
+}
+function clebArenaMsg() {
+  const A = ARENA, X = v => Math.round(500 + v / A.R * 480);
+  return { t: 'barena', name: A.name, obs: A.obs.slice(0, 20).map(o => [X(o[0]), X(o[1]), Math.round(o[2] / A.R * 480)]), team: !!EB.team, dur: EB.dur,
+    cols: BT.field.map(r => EB.team && r.eb && r.eb.team >= 0 ? EB_TEAMS[r.eb.team].col : racerColor(r)) };
+}
+function clebAdd(st) { // a student who joins during the battle drives in straight away
+  const H = CL.h, r = st.r; if (!r || BT.field.includes(r)) return;
+  r.cl = st; st.inRace = true; st.ins = null; st.useT = -9; st.bq = null; st.holdT = 0; st.crush = 0; st.hop = st.spin = 0; r.body.scale.setScalar(1); r.obj.visible = true;
+  const [x, z] = ebSpot(14, null); battleReset(r, x, z, Math.atan2(-x, -z)); r.ai.start = 0;
+  racers.push(r); BT.field.push(r);
+  r.eb = newEb(); ebBubble(r, null); r.eb.prot = EB_SPAWN_SAFE;
+  if (EB.team) { const sz = [0, 0]; for (const o of BT.field) if (o !== r && o.eb && o.eb.team >= 0) sz[o.eb.team]++; r.eb.team = st.team = sz[0] <= sz[1] ? 0 : 1; }
+  addBalloons(r, EB.team ? EB_TEAMS[r.eb.team].col : racerColor(r)); ebTeamRing(r);
+  battleRank(); H.eb.dirty = true;
+}
+function clebDrop(st) { // from clDropKart: a student left during the battle
+  const r = st.r; st.bq = null;
+  for (const L of [BT.field, BT.rank, racers, BT.due]) { const i = L.indexOf(r); if (i >= 0) L.splice(i, 1); }
+  const k = BAL.list.indexOf(r); if (k >= 0) { BAL.list.splice(k, 1); bWorld.remove(r.balG); r.balMat.dispose(); r.balG = null; r.balls = null; r.balMat = null; }
+  for (const o of live) if (!o.dead && o.target === r) popProj(o, '#ffffff');
+  if (CL.h.eb) CL.h.eb.dirty = true;
+}
+function clebStop() { // back to the lobby: the class track, the class karts and every battle setting as they were
+  const H = CL.h, E = H && H.eb; if (!E) return;
+  for (const st of H.stus.values()) {
+    st.bq = null; st.inRace = false; st.ins = null; st.holdT = 0;
+    const r = st.r; if (!r) continue;
+    clearRacerFx(r); r.item = null; r.uses = 0; r.pending = null; r.rolling = false; r.done = false; refreshBadge(r);
+    if (r.ebB) r.ebB.visible = false; if (r.ebT) r.ebT.visible = false; r.eb = null; r.obj.visible = true; r.obj.scale.setScalar(1); r.body.scale.setScalar(1);
+  }
+  if (E.built) {
+    for (const x of EB.crystals) ebWorld.remove(x.m, x.ring);
+    for (const o of live) release(o); live.length = 0; clearFx();
+    race.state = 'off'; MP.spect = null;
+    leaveArena(); // the arena goes, the computer karts and balloons with it, and the class track comes back
+    const S0 = E.save;
+    Object.assign(EB, { on: S0.on, dur: S0.dur, qt: S0.qt, team: S0.team, mp: S0.mp, mates: S0.mates, run: S0.run, run2: S0.run2, auto: S0.auto, crystals: S0.crystals, result: null });
+    RM.kind = S0.kind; race.diff = S0.diff; BT.sel = S0.sel; BT.prevTrack = S0.prevTrack;
+  }
+  ebWorld.visible = false; ebClose();
+  race.time = 0; race.state = 'off';
+  kart.visible = false; blob.visible = false; for (const m of [boxShell, boxCore, boxRing, coinMesh]) m.visible = false; itemWorld.visible = false;
+  racers.length = 0; racers.push(player);
+  $('clBarFill').style.background = ''; $('clBar').classList.remove('team');
+  H.eb = null;
+}
+
+/* ---------- one frame of the battle (teacher) ---------- */
+function clebUpdate(dt, list) {
+  const H = CL.h, E = H.eb; if (!E || !E.built) return;
+  if (H.phase === 'bready') {
+    const n = 3 - Math.floor(H.phT);
+    if (H.phT > .6 && n !== E.cd && n > 0) { E.cd = n; clBanner(String(n), null, .9); SFX.play('beep'); }
+    if (H.phT >= 3.6) { clSetPhase('battle'); race.state = 'racing'; race.time = 0; clBanner('GO!', 'Drive into a crystal to get a question', 1.4); SFX.play('go'); }
+  }
+  const racing = H.phase === 'battle' && race.state === 'racing';
+  if (racing) race.time += dt;
+  if (H.phase !== 'final') for (const st of list) if (!st.inRace && st.r && !st.gone) clebAdd(st);
+  for (const r of BT.field) {
+    if (r.bt.out) continue;
+    const c = r.ai.c, st = r.cl;
+    battleDrive(r, dt, c);
+    if (clebReal(r) && racing && !ebBusy(r)) { const I = st.ins; if (I && t - I.t < .7 && (I.s || I.d)) { c.steer = I.s; c.drift = I.d; c.gas = true; c.brake = false; } } // the student steers while a button is held
+    if (ebBusy(r)) ebHold(r, c);
+    stepKart(r, c, dt);
+    if (!clebReal(r)) battleItemThink(r, dt);
+    else if (racing && r.item && !r.rolling && !r.pending && !ebBusy(r)) { if ((st.holdT += dt) > 25) { st.holdT = 0; useHeld(r); } } // an item kept too long goes off by itself, so the next crystal can be taken
+    else st.holdT = 0;
+  }
+  for (const r of racers) tickFx(r, dt);
+  bumps(); updateLive(dt); updateShows(dt); updateBurst(dt);
+  bubbleMat.uniforms.tm.value = t; IMAT.rainbow.color.setHSL((t * .5) % 1, .9, .58); IMAT.rainbow.emissive.copy(IMAT.rainbow.color);
+  ebUpdate(dt);
+  battleRank(); // points change with every answer: places and team points stay current
+  flushOuts();
+  for (const r of BT.field) if (!r.bt.out) poseAI(r, dt);
+  for (const r of BT.field) syncBalloons(r, dt);
+  clebQTick();
+  if (E.dirty) { E.dirty = false; clBroadcast(clebArenaMsg()); }
+  if ((E.bsT -= dt) <= 0) { E.bsT = .25; clebSendBs(list); }
+  if ((E.mapT -= dt) <= 0) { E.mapT = .5; clebSendMap(); }
+  if (racing) {
+    const left = Math.ceil(EB.dur - race.time);
+    if (left === 60 && E.beep !== 60 && EB.dur > 90) { E.beep = 60; clBanner('1 minute left!', null, 1.6); }
+    if (left <= 10 && left > 0 && left !== E.beep) { E.beep = left; SFX.play('beep', .6); if (left <= 5) clBanner(String(left), null, .8); }
+    if (race.time >= EB.dur) clebEnd('time');
+  }
+  // the camera: the whole arena from above, slowly going round; at the end it circles the winner
+  E.camA += dt * .06;
+  const A = ARENA, w = H.phase === 'final' && BT.winner && !BT.winner.bt.out ? BT.winner : null;
+  if (w) { H.cam.a += dt * .3; const p = w.s.pos; H.cam.pos.set(p.x + Math.cos(H.cam.a) * 11, 5, p.z + Math.sin(H.cam.a) * 11); H.cam.look.copy(p).setY(1); CL.sunAt = CL.sunV.copy(p); }
+  else { const R = A.R * (BT.field.length > 16 ? 1.08 : .98); H.cam.pos.set(Math.cos(E.camA) * R, A.R * (BT.field.length > 16 ? .78 : .68), Math.sin(E.camA) * R); H.cam.look.set(0, 0, 0); CL.sunAt = CL.sunV.set(0, 0, 0); }
+}
+const clebX = v => Math.round(500 + v / ARENA.R * 480);
+function clebSendBs(list) { // each student's own numbers; sent only when something changed (or once a second for the clock)
+  const of = BT.field.length, left = Math.max(0, Math.ceil(EB.dur - (race.state === 'racing' ? race.time : 0)));
+  for (const st of list) {
+    if (st.bot || !st.inRace || !st.r || !st.r.eb) continue;
+    const r = st.r, e = r.eb, m = { t: 'bs', hp: e.hp, pts: e.pts, pl: r.bt.place, of, item: r.item || '', uses: r.uses | 0, roll: !!(r.rolling || r.pending), down: Math.ceil(Math.max(0, e.down)), busy: !!e.ans, frz: e.frozen > 0, cool: e.cool > 0, left, me: BT.field.indexOf(r), team: EB.team ? e.team : -1, tp: EB.team ? EB.tp.slice() : null };
+    const key = JSON.stringify(m); if (key === st.bsKey) continue;
+    st.bsKey = key; clSendTo(st, m);
+  }
+}
+function clebSendMap() {
+  clBroadcast({ t: 'bmap', p: BT.field.map(r => r.bt.out ? null : [clebX(r.s.pos.x), clebX(r.s.pos.z)]), c: EB.crystals.filter(c => c.state === 'up').slice(0, 60).map(c => [clebX(c.p.x), clebX(c.p.z), c.tier === 'gold' ? 2 : c.tier === 'purple' ? 1 : 0]) });
+}
+
+/* ---------- a student's question: made and checked on the teacher's screen ---------- */
+function clebAsk(r, tier) { // from ebTouch: true when the question went to the student's device
+  const H = CL.h, st = r.cl; if (!H || !H.eb || !st || !st.link || st.gone) return false;
+  const eq = st.eq && st.eq.qcfg === H.qcfg ? st.eq : (st.eq = { qcfg: H.qcfg, qpool: null, phone: !st.sp, run: null, nhFrom: null });
+  let q = null;
+  try {
+    q = clWithQ(eq, () => {
+      if (!eq.run || eq.nhFrom !== NH.from) { eq.run = ebDeck(); eq.run.qn = 0; eq.nhFrom = NH.from; if (eq.qcfg && eq.qcfg.level === 'nh') eq.qpool = NH.pool; }
+      let x = ebQuestion(tier, eq.run);
+      if (x && x.type === 'spell' && !x.ja && !x.pic && eq.phone) x = ebQuestion('purple', eq.run); // a device that can't speak gets no listen-and-spell
+      return x;
+    });
+  } catch (e) { q = null; }
+  if (!q) return false;
+  const lim = EB.qt ? EB.qt + (q.type === 'spell' ? 10 : 0) : 0, n = st.bqn = (st.bqn || 0) + 1;
+  st.bq = { n, r, q, tier, at: race.time, lim, phase: 'q', fbT: 0, ok: false, opts: null };
+  eq.run.qn++;
+  clSendTo(st, { t: 'bq', n, tier, lim, q: clebQMsg(q, eq.phone) });
+  logEvent({ type: 'question', pack: q.pid, item: q.k, kind: q.type, mode: 'classBattle', tier, who: r.name });
+  return true;
+}
+function clebQMsg(q, quiet) { // what the device shows: never the answer
+  const o = { type: q.type, label: String(q.label || 'Question').slice(0, 40), prompt: String(q.prompt || '').slice(0, 300) };
+  const pk = EN.byId[q.pid] || NH.byId[q.pid]; if (pk && pk.name) o.pack = String(pk.name).slice(0, 60);
+  if (q.pic) o.pic = String(q.pic).slice(0, 40);
+  if (q.big) o.big = String(q.big).slice(0, 80);
+  if (q.type === 'word' && q.word) o.word = String(q.word).slice(0, 60);
+  if (q.sayFirst && !quiet) o.say = String(q.sayFirst).slice(0, 200);
+  if (q.type === 'spell') { o.tiles = q.tiles.slice(0, 14); o.len = q.word.length; }
+  else o.opts = q.opts.slice(0, 4).map(x => x.pic ? { pic: String(x.pic).slice(0, 40) } : { t: String(x.t == null ? '' : x.t).slice(0, 120) });
+  return o;
+}
+function clebMsg(st, m) { // bans and bpick from a student's device
+  const B = st.bq; if (!clebOn() || !B || m.n !== B.n || st.r !== B.r || !B.r.eb || !B.r.eb.ans) return;
+  if (m.t === 'bans' && B.phase === 'q') {
+    const q = B.q; let ok;
+    if (q.type === 'spell') { if (typeof m.w !== 'string' || m.w.length > 20) return; ok = m.w.toLowerCase() === q.word; }
+    else { if (!Number.isInteger(m.i) || m.i < 0 || m.i >= q.opts.length) return; ok = m.i === q.ans; }
+    clebJudge(st, ok, false);
+  } else if (m.t === 'bpick' && B.phase === 'reward') {
+    if (Number.isInteger(m.i) && m.i >= 0 && m.i < B.opts.length) clebGive(st, B.opts[m.i]);
+  }
+}
+function clebJudge(st, ok, late) {
+  const B = st.bq, q = B.q;
+  ebAnswer(B.r, ok, q);
+  B.phase = 'fb'; B.ok = ok; B.fbT = race.time + (ok ? 1.2 : 2.8);
+  const fb = { t: 'bfb', n: B.n, ok, late: !!late, answer: String(q.answer || '').slice(0, 120), pts: EB_PTS.right };
+  if (q.type === 'spell') fb.word = q.word; else fb.ans = q.ans;
+  if (st.sp && q.sayAfter) fb.say = String(q.sayAfter).slice(0, 200);
+  if (q.en && q.ja) { fb.en = String(q.en).slice(0, 80); fb.ja = String(q.ja).slice(0, 80); }
+  if ((q.type === 'listen' || q.type === 'word') && q.answerPic) fb.pic = String(q.answerPic).slice(0, 40);
+  if (q.type === 'reply') fb.reply = true;
+  clSendTo(st, fb);
+}
+function clebGive(st, id) { const B = st.bq; st.bq = null; ebFinish(B.r, id); clSendTo(st, { t: 'bdone', n: B.n, item: id || '' }); }
+function clebQTick() { // time limits; a student who stops answering is never stuck in the bubble
+  for (const st of CL.h.stus.values()) {
+    const B = st.bq; if (!B) continue;
+    if (st.gone || st.r !== B.r || !B.r.eb || !B.r.eb.ans) { st.bq = null; if (!st.gone) clSendTo(st, { t: 'bdone', n: B.n, item: '' }); continue; }
+    if (B.phase === 'q') { if (race.time - B.at >= (B.lim || 60) + 1.5) clebJudge(st, false, true); }
+    else if (B.phase === 'fb') { if (race.time >= B.fbT) { if (B.ok) { B.phase = 'reward'; B.at = race.time; B.opts = ebRewards(B.r, B.tier); clSendTo(st, { t: 'brw', n: B.n, opts: B.opts }); } else clebGive(st, null); } }
+    else if (B.phase === 'reward' && race.time - B.at >= 10.5) clebGive(st, B.opts[0]);
+  }
+}
+function clebSay(r, msg, col) { // a short line on a student's device (hearts, blocks, knock-outs, hints)
+  const st = r && r.cl; if (!st || st.bot || !st.link) return;
+  clSendTo(st, { t: 'bsay', m: String(msg).slice(0, 120), c: /^#[0-9a-f]{3,8}$/i.test(String(col || '')) ? col : '' });
+}
+function clebGold() { clBanner('Golden crystal!', 'Spell the word to win a golden item', 1.8); SFX.play('eask', .8); clBroadcast({ t: 'bsay', m: 'A golden crystal appeared! Spell the word to win a golden item.', c: '#c98a00' }); }
+function clebTeamPre(size) { // from ebTeams: students keep the team the teacher's screen gave them; computer karts even it out
+  for (const r of BT.field) if (r.cl && r.eb) { const t0 = r.cl.team === 1 ? 1 : 0; r.eb.team = t0; size[t0]++; }
+}
+
+/* ---------- the end of the battle ---------- */
+function clebEnd(why) {
+  const H = CL.h, E = H.eb; if (!E || !E.built || H.phase === 'final') return;
+  for (const st of H.stus.values()) st.bq = null;
+  for (const r of BT.field) if (r.eb && r.eb.ans) { r.eb.ans = null; ebBubble(r, null); }
+  battleRank();
+  race.state = 'finish'; race.finishT = 0;
+  for (const r of BT.field) { r.done = true; r.place = r.bt.place; }
+  EB.winTeam = EB.team ? ebTeamLead() : -1;
+  const firsts = BT.rank.filter(r => r.bt.place === 1), pool = EB.team && EB.winTeam >= 0 ? BT.rank.filter(r => r.eb.team === EB.winTeam) : firsts;
+  BT.winner = pool.find(r => !r.bt.out) || pool[0] || null;
+  E.awards = ebAwards(); E.why = why;
+  for (const r of BT.field) if (!r.bt.out) charsOnFinish(r);
+  const list = clStuList();
+  for (const st of list) {
+    const r = st.r, e = r && r.eb; if (!e) { clSendTo(st, { t: 'bres', none: true }); continue; }
+    st.pts = e.pts; st.right = e.right; st.wrong = e.wrong;
+    const run = st.eq && st.eq.run, miss = [];
+    if (run) for (const x of run.missed) { if (miss.length >= 8) break; if (!miss.some(y => y.a === x.answer)) miss.push({ a: String(x.answer || '').slice(0, 80), j: String(x.ja || '').slice(0, 60), p: String(x.prompt || '').slice(0, 120) }); }
+    clSendTo(st, { t: 'bres', pl: r.bt.place, of: BT.field.length, pts: e.pts, right: e.right, wrong: e.wrong, ko: e.ko, att: e.att, blocks: e.blocks, helps: e.helps, outs: e.outs, team: EB.team ? e.team : -1, win: EB.winTeam, tp: EB.team ? EB.tp.slice() : null,
+      aw: E.awards.map(a => ({ i: a.icon, n: a.name, w: a.who, y: a.why, me: a.who === r.name })), miss });
+  }
+  clSetPhase('final'); clebRenderRes(); H.cam.a = 0; // after the results went out, so each device shows its own straight away
+  SFX.play('fanfare', .8); startConfetti(1);
+}
+function clebRenderRes() {
+  const H = CL.h, ol = $('clResList'); ol.innerHTML = '';
+  for (const r of BT.rank.slice(0, 40)) {
+    const li = document.createElement('li'), p = document.createElement('b'), i = document.createElement('i'), n = document.createElement('span'), a = document.createElement('b'), b = document.createElement('em');
+    p.textContent = clOrd(r.bt.place); i.style.background = EB.team && r.eb.team >= 0 ? EB_TEAMS[r.eb.team].col : racerColor(r);
+    n.textContent = r.name + (r.cl ? '' : ' (computer)'); a.textContent = r.eb.pts + ' pts'; b.textContent = r.eb.right + ' right · ' + r.eb.ko + ' KO';
+    li.append(p, i, n, a, b); ol.appendChild(li);
+  }
+  const w = EB.winTeam;
+  $('clResT').textContent = EB.team ? (w < 0 ? "It's a draw!" : EB_TEAMS[w].name + ' team wins!') : (BT.rank[0] ? BT.rank[0].name + ' wins!' : 'English Battle');
+  $('clResSub').textContent = (EB.team ? 'Red ' + EB.tp[0] + ' points, Blue ' + EB.tp[1] + ' points. ' : '') + 'Points: +10 right answer, +5 hit, +15 knock-out, +5 block' + (EB.team ? ', +5 helping a teammate.' : '.');
+  $('clResHelp').textContent = (H.eb.awards || []).map(a => a.icon + ' ' + a.name + ': ' + a.who).join('   ');
+  $('clResNext').hidden = true; $('clResEnd').textContent = 'Back to lobby';
+}
+function clebHud(list) { // the teacher's screen: clock, team points and the top ten
+  const H = CL.h, E = H.eb; if (!E || !E.built || (H.phase !== 'bready' && H.phase !== 'battle')) return;
+  const left = Math.max(0, EB.dur - (race.state === 'racing' ? race.time : 0));
+  $('clPh').textContent = CL_PH[H.phase] || ''; $('clRnd').textContent = clockStr(left) + ' left';
+  const bar = $('clBar'); bar.classList.remove('race'); bar.classList.toggle('team', !!EB.team);
+  if (EB.team) { const [a, b] = EB.tp, s = a + b; $('clBarFill').style.width = (s ? a / s * 100 : 50) + '%'; $('clBarFill').style.background = EB_TEAMS[0].col; $('clBarTxt').textContent = 'Red ' + a + ' · Blue ' + b; }
+  else { $('clBarFill').style.width = (left / EB.dur * 100) + '%'; $('clBarFill').style.background = ''; $('clBarTxt').textContent = BT.field.length + ' karts · ' + list.length + ' student' + (list.length === 1 ? '' : 's'); }
+  const ol = $('clList'); ol.innerHTML = '';
+  const h4 = document.createElement('h4'); h4.textContent = 'Points'; ol.appendChild(h4);
+  for (const r of BT.rank.slice(0, 10)) {
+    if (!r.eb) continue;
+    const li = document.createElement('li'), i = document.createElement('i'), n = document.createElement('span'), b = document.createElement('b');
+    i.style.background = EB.team && r.eb.team >= 0 ? EB_TEAMS[r.eb.team].col : racerColor(r); n.textContent = r.name;
+    b.textContent = r.eb.pts + (r.bt.out ? ' 💥' : r.eb.ans ? ' ❓' : ' ' + '♥'.repeat(Math.max(0, r.eb.hp)));
+    li.append(i, n, b); ol.appendChild(li);
+  }
+}
+function clebChip(c, st) { // the lobby: a student with a device that can speak gets listening questions
+  if (CL.h.cfg.game === 'battle' && !st.bot && !st.sp) { const e = document.createElement('em'); e.textContent = 'no sound'; e.title = 'This device can\'t speak, so it gets no listening questions'; c.appendChild(e); }
+}
+
+/* =========================================================
+   STUDENT: the battle on their own device
+   ========================================================= */
+const clebB = S => S.bt || (S.bt = { ar: null, st: null, map: null, q: null, say: '', sayT: 0, res: null, got: '' });
+function clebScr(S) {
+  if (S.joinP && !S.link) return 'wait';
+  if (!S.joined || !S.link) return null;
+  const ph = S.ph, B = S.bt;
+  if (ph === 'final' && B && B.res) return 'bres';
+  if (ph !== 'bready' && ph !== 'battle') return null;
+  if (!B || !B.ar || ph === 'bready') return 'bwait';
+  if (B.q) return 'bq';
+  if (B.st && B.st.down > 0) return 'bout';
+  return 'bdrive';
+}
+function clebStuPhase(S, was) {
+  const ph = S.ph, inB = ph === 'bready' || ph === 'battle';
+  if (ph === 'lobby' || (ph === 'bready' && was !== 'bready' && was !== 'battle')) S.bt = null;
+  if (inB && GAR.open) { garClose(false); toast('The battle started!'); }
+  if (inB && CS.open) { csClose(); toast('The battle started!'); }
+}
+const clebNum = (v, lo, hi) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, Math.round(+v))) : lo;
+const clebCol = c => /^#[0-9a-f]{3,8}$/i.test(String(c)) ? String(c) : '#888888';
+const clebTxt = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+function clebStuMsg(S, m) { // true: a battle message (handled here)
+  if (typeof m.t !== 'string' || m.t[0] !== 'b' || m.t === 'beat' || m.t === 'bar' || m.t === 'bye') return false;
+  const B = clebB(S);
+  if (m.t === 'barena') {
+    if (!Array.isArray(m.cols) || m.cols.length > 80 || !Array.isArray(m.obs) || m.obs.length > 20) return true;
+    B.ar = { name: clebTxt(m.name, 40), team: !!m.team, dur: clebNum(m.dur, 0, 3600), cols: m.cols.map(clebCol), obs: m.obs.filter(o => Array.isArray(o) && o.every(Number.isFinite)).map(o => [o[0], o[1], o[2]]) };
+    clStuRender(S, S.scr !== 'bq'); return true;
+  }
+  if (m.t === 'bs') {
+    B.st = { hp: clebNum(m.hp, 0, 9), pts: clebNum(m.pts, 0, 1e5), pl: clebNum(m.pl, 0, 99), of: clebNum(m.of, 0, 99), item: ITEM[m.item] ? m.item : '', uses: clebNum(m.uses, 0, 9), roll: !!m.roll, down: clebNum(m.down, 0, 9), busy: !!m.busy, frz: !!m.frz, cool: !!m.cool, left: clebNum(m.left, 0, 3600), me: clebNum(m.me, -1, 99), team: clebNum(m.team, -1, 1), tp: Array.isArray(m.tp) ? [clebNum(m.tp[0], 0, 1e6), clebNum(m.tp[1], 0, 1e6)] : null };
+    if (clebScr(S) !== S.scr) clStuRender(S); else clebStuDrive(S);
+    return true;
+  }
+  if (m.t === 'bmap') {
+    if (!Array.isArray(m.p) || m.p.length > 80 || !Array.isArray(m.c) || m.c.length > 80) return true;
+    B.map = { p: m.p.map(q => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]) ? [q[0], q[1]] : null), c: m.c.filter(q => Array.isArray(q) && q.every(Number.isFinite)).map(q => [q[0], q[1], q[2] | 0]) };
+    clebStuMap(S); return true;
+  }
+  if (m.t === 'bq') {
+    const q = m.q; if (!q || typeof q !== 'object' || !Number.isInteger(m.n)) return true;
+    const spell = q.type === 'spell', opts = Array.isArray(q.opts) ? q.opts.slice(0, 4).map(o => o && o.pic ? { pic: clebTxt(o.pic, 40) } : { t: clebTxt(o && o.t, 120) }) : [];
+    if (spell ? !(Array.isArray(q.tiles) && q.tiles.length <= 14 && q.tiles.every(x => typeof x === 'string' && /^[a-z]$/.test(x)) && Number.isInteger(q.len) && q.len > 0 && q.len <= 12) : opts.length < 2) return true;
+    B.q = { n: m.n, tier: EB_CRYSTAL[m.tier] ? m.tier : 'blue', lim: clebNum(m.lim, 0, 60), at: t, sent: false, pick: -1, typed: [], fb: null, rw: null, picked: -1,
+      q: { type: clebTxt(q.type, 12), label: clebTxt(q.label, 40), pack: clebTxt(q.pack, 60), prompt: clebTxt(q.prompt, 300), pic: clebTxt(q.pic, 40), big: clebTxt(q.big, 80), word: clebTxt(q.word, 60), say: clebTxt(q.say, 200), tiles: spell ? q.tiles.slice() : null, len: spell ? q.len : 0, opts } };
+    S.inp.l = S.inp.r = S.inp.d = 0;
+    if (!S.phone) SFX.play('eask', .6);
+    if (B.q.q.say && !S.phone && enCanSpeak()) setTimeout(() => { if (S.bt && S.bt.q && S.bt.q.n === m.n) enSay(S.bt.q.q.say); }, 250);
+    clStuRender(S, true); return true;
+  }
+  if (m.t === 'bfb') {
+    const Q = B.q; if (!Q || Q.n !== m.n) return true;
+    Q.fb = { ok: !!m.ok, late: !!m.late, ans: Number.isInteger(m.ans) ? m.ans : -1, word: clebTxt(m.word, 20), answer: clebTxt(m.answer, 120), en: clebTxt(m.en, 80), ja: clebTxt(m.ja, 80), pic: clebTxt(m.pic, 40), reply: !!m.reply, pts: clebNum(m.pts, 0, 99) };
+    if (!S.phone) { SFX.play(Q.fb.ok ? 'eright' : 'ewrong', .7); if (typeof m.say === 'string' && m.say) enSay(m.say.slice(0, 200)); }
+    clStuRender(S, true); return true;
+  }
+  if (m.t === 'brw') {
+    const Q = B.q; if (!Q || Q.n !== m.n || !Array.isArray(m.opts)) return true;
+    Q.rw = m.opts.slice(0, 3).filter(id => ITEM[id]); Q.at = t; Q.picked = -1;
+    if (!Q.rw.length) Q.rw = null; clStuRender(S, true); return true;
+  }
+  if (m.t === 'bdone') {
+    const Q = B.q; if (!Q || Q.n !== m.n) return true;
+    B.q = null; if (ITEM[m.item]) { B.say = 'You got ' + ebName(m.item) + '! Tap Use item.'; B.sayT = 4; B.sayC = '#16a34a'; }
+    clStuRender(S, true); return true;
+  }
+  if (m.t === 'bsay') { B.say = clebTxt(m.m, 120); B.sayC = /^#[0-9a-f]{3,8}$/i.test(String(m.c || '')) ? m.c : ''; B.sayT = 4; const el = S.root.querySelector('.bsay'); if (el) clebSayEl(S, el); return true; }
+  if (m.t === 'bres') { B.res = m.none ? { none: true } : m; B.q = null; if (S.ph === 'final') clStuRender(S, true); return true; }
+  return false;
+}
+function clebStuTick(S, dt) {
+  const B = S.bt; if (!B) return;
+  if (B.sayT > 0 && (B.sayT -= dt) <= 0) { B.say = ''; const el = S.root.querySelector('.bsay'); if (el) clebSayEl(S, el); }
+  const Q = B.q; if (!Q || S.scr !== 'bq') return;
+  const lim = Q.rw ? 10 : Q.fb ? 0 : Q.lim, left = lim ? Math.max(0, lim - (t - Q.at)) : 0, bar = S.root.querySelector('.bqbar i'), tm = S.root.querySelector('.bqtime');
+  if (bar && bar.style) bar.style.width = lim ? (left / lim * 100).toFixed(1) + '%' : '0%';
+  if (tm) tm.textContent = lim ? Math.ceil(left) + ' s' : '';
+}
+function clebSayEl(S, el) { const B = S.bt; el.textContent = B && B.say ? B.say : ''; if (el.style) el.style.color = B && B.sayC ? B.sayC : ''; }
+
+/* ---------- answering on the device ---------- */
+function clebStuAns(S, i) {
+  const Q = S.bt && S.bt.q; if (!Q || Q.fb || Q.rw || Q.sent || !S.link || Q.q.type === 'spell' || !(i >= 0 && i < Q.q.opts.length)) return false;
+  Q.sent = true; Q.pick = i; S.link.send('host', { t: 'bans', n: Q.n, i }); clStuRender(S, true); return true;
+}
+function clebStuTile(S, k) {
+  const Q = S.bt && S.bt.q; if (!Q || Q.fb || Q.rw || Q.sent || Q.q.type !== 'spell' || !S.link) return false;
+  if (!(k >= 0 && k < Q.q.tiles.length) || Q.typed.includes(k) || Q.typed.length >= Q.q.len) return false;
+  Q.typed.push(k); if (!S.phone) SFX.play('tick', .4);
+  if (Q.typed.length === Q.q.len) { Q.sent = true; S.link.send('host', { t: 'bans', n: Q.n, w: Q.typed.map(x => Q.q.tiles[x]).join('') }); }
+  clStuRender(S, true); return true;
+}
+function clebStuUndo(S) { const Q = S.bt && S.bt.q; if (!Q || Q.sent || !Q.typed.length) return false; Q.typed.pop(); clStuRender(S, true); return true; }
+function clebStuLetter(S, l) { const Q = S.bt && S.bt.q; if (!Q || Q.q.type !== 'spell') return false; const k = Q.q.tiles.findIndex((x, j) => x === l && !Q.typed.includes(j)); return k >= 0 && clebStuTile(S, k); }
+function clebStuPick(S, i) {
+  const Q = S.bt && S.bt.q; if (!Q || !Q.rw || Q.picked >= 0 || !S.link || !(i >= 0 && i < Q.rw.length)) return false;
+  Q.picked = i; S.link.send('host', { t: 'bpick', n: Q.n, i }); clStuRender(S, true); return true;
+}
+function clebKey(S, e) { // keys while a question card is up on a tab: 1 to 4 answer, letters spell, Backspace undoes
+  const Q = S.bt && S.bt.q; if (!Q || e.repeat) return false;
+  const d = /^(Digit|Numpad)([1-4])$/.exec(e.code), n = d ? +d[2] - 1 : -1;
+  if (Q.rw) return n >= 0 && clebStuPick(S, n);
+  if (Q.fb || Q.sent) return false;
+  if (Q.q.type === 'spell') { if (e.code === 'Backspace') return clebStuUndo(S); const l = /^Key([A-Z])$/.exec(e.code); return !!l && clebStuLetter(S, l[1].toLowerCase()); }
+  return n >= 0 && clebStuAns(S, n);
+}
+
+/* ---------- the device's battle screens ---------- */
+function clebStripTxt(S) {
+  const st = S.bt && S.bt.st; if (!st) return 'Get ready';
+  return clockStr(st.left) + (st.pl ? ' · ' + clOrd(st.pl) + ' of ' + st.of : '');
+}
+function clebHearts(st) { return st ? '♥'.repeat(st.hp) + '♡'.repeat(Math.max(0, EB_HEARTS - st.hp)) : ''; }
+function clebStuDrive(S) { // updated in place, so held buttons stay held
+  const R = S.root, B = S.bt, st = B && B.st; if (!st) return;
+  if (S.scr === 'bout') { const b = R.querySelector('.big b'); if (b) b.textContent = 'Back in ' + Math.max(1, st.down); return; }
+  if (S.scr !== 'bdrive') return;
+  const em = R.querySelector('.strip em'), hp = R.querySelector('.bhp'), pt = R.querySelector('.bpts');
+  if (em) em.textContent = clebStripTxt(S);
+  if (hp) hp.textContent = clebHearts(st);
+  if (pt) pt.textContent = st.pts + ' pts' + (st.tp ? ' · Red ' + st.tp[0] + ' / Blue ' + st.tp[1] : '');
+  const box = R.querySelector('.item'), id = st.item;
+  if (box) {
+    const img = box.querySelector('.ic'), nm = box.querySelector('.nm'), sb = box.querySelector('.sb');
+    if (img) { img.hidden = !id || st.roll; if (id && img.src !== ITEM[id].icon) img.src = ITEM[id].icon; }
+    if (nm) nm.textContent = st.roll ? 'Getting it…' : id ? ebName(id) + (st.uses > 1 ? ' ×' + st.uses : '') : st.frz ? 'Frozen!' : 'No item';
+    if (sb) sb.textContent = st.roll ? '' : id ? ebDesc(id) : st.cool ? 'Wait a moment' : 'Drive into a crystal';
+    if (box.classList) box.classList.toggle('has', !!id && !st.roll);
+  }
+  const ub = R.querySelector('.use'); if (ub) ub.disabled = !id || st.roll || S.ph !== 'battle';
+  clebStuMap(S);
+}
+function clebStuMap(S) {
+  if (S.scr !== 'bdrive') return;
+  const cv = S.root.querySelector('.map'), B = S.bt; if (!cv || !cv.getContext || !B || !B.ar) return;
+  const g = cv.getContext('2d'), w = cv.width || 220, k = (w - 8) / 1000, X = v => 4 + v * k; if (!g) return;
+  g.clearRect(0, 0, w, w);
+  g.beginPath(); g.arc(X(500), X(500), 480 * k, 0, TAU); g.fillStyle = '#eef1f6'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#c3cad9'; g.stroke();
+  for (const o of B.ar.obs) { g.beginPath(); g.arc(X(o[0]), X(o[1]), Math.max(2, o[2] * k), 0, TAU); g.fillStyle = '#b8bfd0'; g.fill(); }
+  const M = B.map; if (!M) return;
+  const tc = ['#38bdf8', '#a855f7', '#ffc531'];
+  for (const c of M.c) { g.beginPath(); const s = c[2] === 2 ? 6 : 4; g.moveTo(X(c[0]), X(c[1]) - s); g.lineTo(X(c[0]) + s, X(c[1])); g.lineTo(X(c[0]), X(c[1]) + s); g.lineTo(X(c[0]) - s, X(c[1])); g.closePath(); g.fillStyle = tc[c[2]] || tc[0]; g.fill(); }
+  const me = B.st ? B.st.me : -1;
+  const dot = (p, col, big) => { g.beginPath(); g.arc(X(p[0]), X(p[1]), big ? 8 : 4.5, 0, TAU); g.fillStyle = col; g.fill(); g.lineWidth = big ? 3 : 1.5; g.strokeStyle = big ? '#1d2340' : '#ffffff'; g.stroke(); };
+  M.p.forEach((p, i) => { if (p && i !== me) dot(p, B.ar.cols[i] || '#888888', false); });
+  if (M.p[me]) dot(M.p[me], B.ar.cols[me] || '#ff5a36', true);
+}
+function clebPad(S) { // hold buttons: steer and drift (the kart drives itself)
+  const pad = clEl('div', 'pad');
+  const hold = (txt, key, cls, label) => {
+    const b = clBtn(txt, null, cls); b.setAttribute('aria-label', label);
+    const set = v => e => { S.inp[key] = v; if (b.classList) b.classList.toggle('on', !!v); if (e && e.cancelable) e.preventDefault(); };
+    b.onpointerdown = e => { try { b.setPointerCapture(e.pointerId); } catch (x) { } set(1)(e); };
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = set(0); b.oncontextmenu = e => e.preventDefault();
+    return b;
+  };
+  pad.append(hold('◀', 'l', 'lt', 'Steer left'), hold('Drift', 'd', 'dr', 'Drift'), hold('▶', 'r', 'rt', 'Steer right'));
+  return pad;
+}
+function clebTeamTag(S) { const B = S.bt, st = B && B.st; if (!B || !B.ar || !B.ar.team || !st || st.team < 0) return null; const T = EB_TEAMS[st.team], e = clEl('span', 'bteam', T.name + ' team'); if (e.style) e.style.background = T.col; return e; }
+function clebRender(S, scr) { // true: one of the battle screens was drawn
+  const R = S.root, B = S.bt, ph = S.ph;
+  if (scr === 'bwait') {
+    const big = clEl('div', 'big'); big.append(clEl('i', null, '⚔️'), clEl('b', null, ph === 'bready' ? 'English Battle starts soon!' : 'Joining the battle…')); R.appendChild(big);
+    const tg = clebTeamTag(S); if (tg) { const p = clEl('p', 'bmid'); p.appendChild(tg); R.appendChild(p); }
+    R.appendChild(clEl('p', null, 'Your kart drives itself. Steer it into a crystal, answer the question, and pick an item. You have 3 hearts, and you come back 5 seconds after a knock-out.'));
+    R.appendChild(clEl('p', 'hint', 'Points: +10 right answer, +5 hit, +15 knock-out, +5 block' + (B && B.ar && B.ar.team ? ', +5 helping a teammate.' : '.')));
+    const bs = clEl('div', 'btns'); bs.appendChild(clBtn('Leave', () => clStuQuit(S))); R.appendChild(bs);
+    return true;
+  }
+  if (scr === 'bout') {
+    const big = clEl('div', 'big crush'); big.append(clEl('i', null, '💥'), clEl('b', null, 'Back in ' + Math.max(1, B.st ? B.st.down : 5))); R.appendChild(big);
+    R.append(clEl('p', null, 'Knocked out! You come back with 3 hearts and a moment of protection.'));
+    const sy = clEl('p', 'bsay'); clebSayEl(S, sy); R.appendChild(sy);
+    return true;
+  }
+  if (scr === 'bdrive') {
+    const strip = clEl('div', 'strip'), tg = clebTeamTag(S);
+    strip.append(tg || clEl('span', null, 'Battle!'), clEl('b', 'bhp', clebHearts(B.st)), clEl('em', null, clebStripTxt(S))); R.appendChild(strip);
+    R.appendChild(clEl('div', 'bpts', B.st ? B.st.pts + ' pts' : ''));
+    const top = clEl('div', 'drv'), cv = clEl('canvas', 'map'), box = clEl('div', 'item'), img = clEl('img', 'ic');
+    cv.width = cv.height = 220; cv.setAttribute('aria-label', 'Map of the arena: your kart is the big dot, crystals are diamonds'); img.alt = ''; img.hidden = true;
+    box.append(img, clEl('b', 'nm', 'No item'), clEl('small', 'sb', 'Drive into a crystal')); top.append(cv, box); R.appendChild(top);
+    const use = clBtn('Use item', () => clStuUse(S), 'use'); use.disabled = true;
+    const sy = clEl('p', 'bsay'); clebSayEl(S, sy);
+    R.append(clebPad(S), use, sy, clEl('p', 'hint', S.phone ? 'Hold ◀ or ▶ to steer to a crystal (◆ on the map). Drift slides round corners.' : 'Steer with ◀ ▶ or the arrow keys, drift with Drift or Shift, and use items with Use item or E.'));
+    const bs = clEl('div', 'btns'); bs.appendChild(clBtn('Leave', () => clStuQuit(S))); R.appendChild(bs);
+    clebStuDrive(S); return true;
+  }
+  if (scr === 'bq') {
+    const Q = B.q, q = Q.q, card = clEl('div', 'bq t-' + Q.tier);
+    card.appendChild(clEl('div', 'qlabel', EB_CRYSTAL[Q.tier].name + ' crystal · ' + (Q.rw ? 'Pick one item' : q.label + (q.pack ? ' · ' + q.pack : ''))));
+    const tb = clEl('div', 'bqbar'), ti = clEl('i'); tb.appendChild(ti); card.append(tb, clEl('div', 'bqtime', ''));
+    if (Q.rw) {
+      card.appendChild(clEl('div', 'qprompt', Q.picked >= 0 ? 'Here it comes!' : 'Right! Choose your item.'));
+      const box = clEl('div', 'brw');
+      Q.rw.forEach((id, i) => {
+        const b = clBtn('', () => clebStuPick(S, i), 'ebi' + (EB_TIER.gold.includes(id) ? ' gold' : EB_TIER.purple.includes(id) ? ' purple' : '') + (Q.picked === i ? ' on' : ''));
+        const im = clEl('img'); im.src = ITEM[id].icon; im.alt = ''; const tx = clEl('span'); tx.append(clEl('b', null, ebName(id)), clEl('small', null, ebDesc(id)));
+        b.append(im, tx); b.setAttribute('aria-label', (i + 1) + ': ' + ebName(id) + '. ' + ebDesc(id)); if (Q.picked >= 0) b.disabled = true; box.appendChild(b);
+      });
+      card.appendChild(box);
+      card.appendChild(clEl('p', 'hint', S.phone ? 'Tap an item. You are safe in the bubble.' : 'Press 1, 2 or 3, or tap an item. You are safe in the bubble.'));
+      R.appendChild(card); clebStuTick(S, 0); return true;
+    }
+    const F = Q.fb;
+    if (q.type === 'fill' && F) card.appendChild(clEl('div', 'qprompt', q.prompt.replace('___', F.answer)));
+    else card.appendChild(clEl('div', 'qprompt', q.prompt));
+    if (F && F.pic) { const pc = clEl('div', 'qpic'); pc.appendChild(enPicEl(F.pic)); pc.appendChild(clEl('div', 'bqword', F.answer)); card.appendChild(pc); }
+    else if (q.pic) { const pc = clEl('div', 'qpic'); pc.appendChild(enPicEl(q.pic)); card.appendChild(pc); }
+    else if (q.type === 'word' && q.word) card.appendChild(clEl('div', 'qprompt bqbig', q.word));
+    else if (q.big) card.appendChild(clEl('div', 'qprompt bqbig', q.big));
+    if (q.say && !S.phone && enCanSpeak()) card.appendChild(clBtn('🔊 Hear it again', () => enSay(q.say), 'bqsay'));
+    if (q.type === 'spell') {
+      const slots = clEl('div', 'bslots'), word = F ? F.word : '';
+      for (let k = 0; k < q.len; k++) slots.appendChild(clEl('span', 'bslot' + (F ? (F.ok ? ' good' : ' show') : k < Q.typed.length ? ' on' : ''), F ? (word[k] || '') : Q.typed[k] != null ? q.tiles[Q.typed[k]] : ''));
+      card.appendChild(slots);
+      const tiles = clEl('div', 'btiles');
+      q.tiles.forEach((l, i) => { const b = clBtn(l, () => clebStuTile(S, i), 'btile'); b.disabled = !!F || Q.sent || Q.typed.includes(i); b.setAttribute('aria-label', 'Letter ' + l); tiles.appendChild(b); });
+      card.appendChild(tiles);
+      if (!F && !Q.sent) { const bs = clEl('div', 'btns'); bs.appendChild(clBtn('Undo', () => clebStuUndo(S))); card.appendChild(bs); }
+    } else {
+      const opts = clEl('div', 'qopts');
+      q.opts.forEach((o, k) => {
+        const b = clBtn(o.t != null && !o.pic ? o.t : '', () => clebStuAns(S, k), o.pic ? 'pic' : '');
+        if (o.pic) { b.appendChild(enPicEl(o.pic)); b.setAttribute('aria-label', 'Picture ' + (k + 1)); }
+        if (F || Q.sent) { b.disabled = true; if (F && k === F.ans) b.classList.add('right'); else if (k === Q.pick) b.classList.add(F ? 'wrong' : 'sel'); }
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+    }
+    const fb = clEl('div', 'fb' + (F ? (F.ok ? ' ok' : ' no') : ''));
+    if (F) fb.textContent = F.ok ? EN_PRAISE[Math.floor(Math.random() * EN_PRAISE.length)] + ' +' + F.pts + ' points' : (F.late ? 'Time is up. ' : 'Nice try! ') + (F.reply ? 'The best answer is “' : 'The answer is “') + F.answer + '”.';
+    else if (Q.sent) fb.textContent = 'Checking…';
+    card.appendChild(fb);
+    if (F && F.en && F.ja) card.appendChild(clEl('p', 'bmid', F.en + ' = ' + F.ja));
+    card.appendChild(clEl('p', 'hint', F ? (F.ok ? 'Now pick your item.' : 'No item this time. Keep going!') : q.type === 'spell' ? (S.phone ? 'Tap the letters in order.' : 'Type the word or tap the letters.') : (S.phone ? 'Tap an answer.' : 'Press 1 to ' + q.opts.length + ', or tap an answer.') + ' You are safe in the bubble.'));
+    R.appendChild(card); clebStuTick(S, 0);
+    if (!F && !Q.sent && !S.phone) setTimeout(() => { const b = R.querySelector('.qopts button, .btiles button'); if (b && S.scr === 'bq') b.focus({ preventScroll: true }); }, 20);
+    return true;
+  }
+  if (scr === 'bres') {
+    const y = B.res, big = clEl('div', 'big');
+    if (y.none) { big.append(clEl('i', null, '🏁'), clEl('b', null, 'The battle is over')); R.appendChild(big); }
+    else {
+      const team = y.team >= 0 && y.tp, won = team ? y.win === y.team : y.pl === 1, draw = team && y.win < 0;
+      big.append(clEl('i', null, won ? '🏆' : draw ? '🤝' : '⭐'), clEl('b', null, team ? (draw ? "It's a draw!" : won ? 'Your team wins!' : EB_TEAMS[y.win] ? EB_TEAMS[y.win].name + ' team wins' : 'Battle over') : clOrd(clebNum(y.pl, 1, 99)) + ' of ' + clebNum(y.of, 1, 99)));
+      R.appendChild(big);
+      if (team) R.appendChild(clEl('p', 'bmid', 'Red ' + clebNum(y.tp[0], 0, 1e6) + ' · Blue ' + clebNum(y.tp[1], 0, 1e6) + ' points. You were on ' + EB_TEAMS[y.team].name + '.'));
+      R.appendChild(clEl('p', null, clebNum(y.pts, 0, 1e5) + ' points: ' + clebNum(y.right, 0, 999) + ' right, ' + clebNum(y.wrong, 0, 999) + ' wrong, ' + clebNum(y.att, 0, 999) + ' hits, ' + clebNum(y.ko, 0, 999) + ' knock-outs, ' + clebNum(y.blocks, 0, 999) + ' blocks' + (team ? ', ' + clebNum(y.helps, 0, 999) + ' helps.' : '.')));
+      const aw = Array.isArray(y.aw) ? y.aw.slice(0, 6) : [];
+      if (aw.length) { const ul = clEl('ul', 'baw'); for (const a of aw) { const li = clEl('li', a.me ? 'me' : '', clebTxt(a.i, 4) + ' ' + clebTxt(a.n, 30) + ': ' + clebTxt(a.w, 20) + ' (' + clebTxt(a.y, 40) + ')'); ul.appendChild(li); } R.appendChild(ul); }
+      const miss = Array.isArray(y.miss) ? y.miss.slice(0, 8) : [];
+      if (miss.length) { R.appendChild(clEl('p', 'bmid', 'Words to practise:')); const ul = clEl('ul', 'bmiss'); for (const x of miss) ul.appendChild(clEl('li', null, clebTxt(x.a, 80) + (x.j ? ' (' + clebTxt(x.j, 60) + ')' : ''))); R.appendChild(ul); }
+    }
+    R.appendChild(clEl('p', null, 'Thanks for playing!'));
+    const bs = clEl('div', 'btns'); bs.appendChild(clBtn('Leave', () => clStuQuit(S))); R.appendChild(bs);
+    return true;
+  }
+  return false;
+}
+if (window.__pinoTest) Object.assign(window.__pinoTest, { clebOn, clebStart, clebStop, clebEnd, clebAsk, clebMsg, clebStuMsg, clebScr, clebOnline, CL_FIRE, CLEB_CPU });
 
 let frames = 0, fpsT = 0, autoT = 0, autoFrames = 0, autoDone = false;
 function frame() {

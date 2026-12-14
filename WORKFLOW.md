@@ -655,3 +655,15 @@ Moe tried Solo English Battle and said "Start Team Battle". This builds Phase 2 
 **To bring the prices back**
 - Set `allFree: false` in `SHOP_CONFIG` in `index.html`, or revert this commit. Players keep whatever they equipped only if they own it; items they never bought go back to the free starter set when the shop checks what is equipped.
 - The file as it was before this change is kept in the prototype folder as `v20-shop-free/index-before-free.html`.
+
+## Main page gets the online class room (Dec 15)
+
+**What changed**
+- Moe asked for the online Class English Battle on the main page too, so students can join from pinosensei.github.io/pino-kart-3d/ and from NH Interactive's Pino Kart button (which opens this page).
+- `index.html` is now the class battle build (v19, with the join fix) plus the main page's own changes: the free shop (`allFree: true`) and NH Interactive's `?mode=2p` launch link. `PinoKart.version` is `0.19.1-main-online`. Every other mode, the garage, coins and saved karts are unchanged.
+- The online settings are read from `online-config.json` beside the page, and if that is missing, from `class/online-config.json`. So the main page shares the class copy's settings file; no second copy of the key was added.
+- The host screen no longer says "not the main Pino Kart page".
+- Tested on a Firebase test server: a host on the main page saw students who joined from the main page (fast and slow loading, joining at once or after typing) and from the class page. Class, English Battle and Team Battle tests pass.
+
+**To undo**
+- Revert this commit. The main page as it was is also kept in the prototype folder as `v21-main-online/index-before-online.html`. The class page (`class/`) is unchanged.
