@@ -503,6 +503,18 @@ em.r-common{color:#56607e}em.r-rare{color:#2f7bff}em.r-epic{color:#8a4dff}em.r-l
 .istat .eq b{font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
 .istat .eq small{font-size:13px;color:#56607e}
 .istat .eq.up{background:#d4f6dc}
+.istat .eq.rq .ei{background:#2f7bff}
+.rqwarn{position:fixed;top:190px;left:50%;transform:translateX(-50%);z-index:7;pointer-events:none;display:flex;align-items:center;gap:12px;padding:10px 22px;border-radius:22px;background:#2f7bff;color:#fff;font-weight:800;font-size:26px;box-shadow:0 8px 24px rgba(20,40,90,.35);white-space:nowrap;animation:rqpulse .5s ease-in-out infinite alternate}
+.rqwarn b{display:inline-block;min-width:1.1em;text-align:center;font-size:40px;line-height:1;background:#fff;color:#2f7bff;border-radius:14px;padding:4px 8px}
+@keyframes rqpulse{to{transform:translateX(-50%) scale(1.06)}}
+@media (max-width:600px){.rqwarn{font-size:20px;top:150px;padding:8px 14px}.rqwarn b{font-size:30px}}
+.trk .rqico{width:104px;height:65px;flex:none;display:flex;align-items:center;justify-content:center;font-size:38px;background:#e6f0ff;border-radius:10px}
+.trk.rqrow b{font-size:17px}
+.panel p.rqres{margin:8px 0 0;text-align:center;font-weight:700;font-size:16px;background:#eef5ff;border-radius:14px;padding:8px 12px;color:#1d3f8f}
+.panel p.rqres small{display:block;font-weight:600;font-size:13px;color:#56607e;margin-top:2px}
+#rqMenu{z-index:9}
+#rqMenu .rqlv{margin:12px 0}
+#rqMenu .rqinfo{margin:8px 0 0;text-align:center;font-size:14px;color:#56607e}
 .eopts{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:12px}
 .eopts h3,.eh{margin:0 0 6px;font-size:15px;color:#56607e}
 .eh{margin-top:12px}
@@ -971,7 +983,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
 </div>
 <div class="ihud" id="ihud" hidden>
   <div class="slot empty" id="slot" aria-label="Item slot"><img id="slotImg" alt=""><b id="slotN" hidden></b><span class="key">E</span></div>
-  <div class="istat"><div class="pill" id="slotName" aria-live="polite">No item</div><div class="pill place" id="placeBox"><b id="place">1st</b><small id="placeOf">of 1</small></div><div class="pill bals" id="balBox" hidden><span id="balIcons" aria-hidden="true"></span><small id="balTxt"></small></div><div class="pill eq" id="eBox" hidden><span class="ei" aria-hidden="true">ABC</span><b id="eScore">0/0</b><small>right</small></div><div class="pill coins" id="coinBox" title="Race coins"><img id="coinIco" alt="Coins"><b id="coins">0</b></div><div class="pill gptag" id="gpTag" hidden></div></div>
+  <div class="istat"><div class="pill" id="slotName" aria-live="polite">No item</div><div class="pill place" id="placeBox"><b id="place">1st</b><small id="placeOf">of 1</small></div><div class="pill bals" id="balBox" hidden><span id="balIcons" aria-hidden="true"></span><small id="balTxt"></small></div><div class="pill eq" id="eBox" hidden><span class="ei" aria-hidden="true">ABC</span><b id="eScore">0/0</b><small>right</small></div><div class="pill eq rq" id="rqBox" hidden><span class="ei" aria-hidden="true">ABC</span><b id="rqScore">0/5</b><small>English</small></div><div class="pill coins" id="coinBox" title="Race coins"><img id="coinIco" alt="Coins"><b id="coins">0</b></div><div class="pill gptag" id="gpTag" hidden></div></div>
 </div>
 <div class="dock">
   <button type="button" class="dockgar pill" id="dockGarage" title="Open the kart garage (K)"><canvas id="dockKartPic" width="80" height="80" aria-hidden="true"></canvas>Customize your kart</button>
@@ -991,12 +1003,14 @@ body.mp2 .ebitems .ebitem{min-height:88px}
 </div>
 <canvas class="mini pill" id="mini" width="300" height="300" aria-label="Minimap of the track and all racers" hidden></canvas>
 <div class="count" id="count" aria-live="assertive"></div>
+<div class="rqwarn" id="rqWarn" role="status" aria-live="assertive" hidden><span>📝 English question in</span><b id="rqWarnN">3</b></div>
 <canvas class="confetti" id="confetti" hidden></canvas>
 <div class="panel" id="raceMenu" role="dialog" aria-labelledby="rmTitle" hidden>
   <h2 id="rmTitle">Race</h2><p id="rmDesc">Three laps around the circuit against seven racers. You start at the back of the grid.</p>
   <div class="trk" id="rmTrack"><canvas id="rmThumb" width="208" height="130" aria-hidden="true"></canvas><div><b id="rmTName">Pino Circuit</b><small id="rmTInfo"></small></div><button type="button" id="rmTBtn">Change track</button></div>
   <div class="trk cpick"><canvas id="rmCharPic" width="130" height="130" aria-hidden="true"></canvas><div><b id="rmCharName"></b><small id="rmCharTag"></small></div><button type="button" id="rmCharBtn">Change racer</button></div>
   <div class="trk cpick"><canvas id="rmKartPic" width="130" height="130" aria-hidden="true"></canvas><div><b id="rmKartName"></b><small id="rmKartTag"></small></div><button type="button" id="rmKartBtn">Change kart</button></div>
+  <div class="trk rqrow" id="rqRowR"><span class="rqico" aria-hidden="true">📝</span><div><b>English questions</b><small id="rqSumR"></small></div><button type="button" id="rqBtnR">Change</button></div>
   <div class="seg" id="diffSeg" role="radiogroup" aria-label="Difficulty">
     <button type="button" role="radio" data-d="easy">Easy<small>Friendly racers for beginners</small></button>
     <button type="button" role="radio" data-d="normal">Normal<small>A fair, close race</small></button>
@@ -1013,7 +1027,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <div class="row"><button type="button" class="go" id="tmGo">Next: choose difficulty</button><button type="button" id="tmBack">Back</button></div>
 </div>
 <div class="panel" id="results" role="dialog" aria-labelledby="resTitle" hidden>
-  <h2 id="resTitle">Results</h2><p id="resSub"></p>
+  <h2 id="resTitle">Results</h2><p id="resSub"></p><p class="rqres" id="rqRes" hidden></p>
   <ol class="res" id="resList"></ol>
   <p class="tip" id="resBest"></p>
   <p class="note">Practice race: coins are kept on this device only and are not saved to student accounts.</p>
@@ -1032,6 +1046,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <h2 id="cmTitle">Grand Prix</h2><p>Four races in a row against seven racers. Score points in every race. The best total wins the cup.</p>
   <div class="resume" id="gpResume" hidden><span id="gpResTxt"></span><button type="button" class="go" id="gpCont">Continue</button><button type="button" id="gpDrop">Start over</button></div>
   <div class="cgrid" id="cGrid" role="radiogroup" aria-label="Cups"></div>
+  <div class="trk rqrow" id="rqRowC"><span class="rqico" aria-hidden="true">📝</span><div><b>English questions</b><small id="rqSumC"></small></div><button type="button" id="rqBtnC">Change</button></div>
   <div class="seg" id="cupDiff" role="radiogroup" aria-label="Difficulty">
     <button type="button" role="radio" data-d="easy">Easy<small>Friendly racers for beginners</small></button>
     <button type="button" role="radio" data-d="normal">Normal<small>A fair, close race</small></button>
@@ -1059,6 +1074,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <h2 id="ttmTitle">Time Trial</h2><p>Three laps on your own. Beat your record and race your ghost.</p>
   <div class="trk"><canvas id="ttThumb" width="208" height="130" aria-hidden="true"></canvas><div><b id="ttTName"></b><small id="ttTInfo"></small></div><button type="button" id="ttTBtn">Change track</button></div>
   <div class="trk cpick"><canvas id="ttKartPic" width="130" height="130" aria-hidden="true"></canvas><div><b id="ttKartName"></b><small id="ttKartTag"></small></div><button type="button" id="ttKartBtn">Change kart</button></div>
+  <div class="trk rqrow" id="rqRowT"><span class="rqico" aria-hidden="true">📝</span><div><b>English questions</b><small id="rqSumT"></small></div><button type="button" id="rqBtnT">Change</button></div>
   <div class="ttrec" id="ttRec"></div>
   <label class="dev" id="ttGhostRow"><input type="checkbox" id="ttGhostChk" checked> Race against my ghost (G)</label>
   <ul class="rules"><li>3 laps</li><li>3 Nitro Bottles</li><li>No item boxes</li><li>No other racers</li><li>Backspace restarts</li></ul>
@@ -1148,6 +1164,17 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <p class="note" id="erRec"></p>
   <div class="row"><button type="button" class="go" id="eAgain">Race Again</button><button type="button" id="eSet">Change settings</button><button type="button" id="eModes">All modes</button></div>
   <p class="note">Practice record: saved on this device only. Answers give no Practice Coins; road coins are banked as in a Quick Race.</p>
+</div>
+<div class="panel wide" id="rqMenu" role="dialog" aria-labelledby="rqTitle" hidden>
+  <h2 id="rqTitle">English questions</h2><p id="rqLead">Every race asks 5 English questions. The first comes after 20 seconds. A hit from a rocket or a shot asks one more. The race waits while you answer.</p>
+  <div class="seg rqlv" role="radiogroup" aria-label="Level">
+    <button type="button" role="radio" id="rqLnh">NH Interactive<small>Grade 7–9, by unit</small></button>
+    <button type="button" role="radio" id="rqLes">Elementary<small>Words and pictures</small></button>
+    <button type="button" role="radio" id="rqLjhs">Junior High<small>Grammar and sentences</small></button>
+  </div>
+  <div id="rqNHSlot"></div>
+  <p class="rqinfo" id="rqInfo"></p>
+  <div class="row"><button type="button" class="go" id="rqDone">Done</button><button type="button" id="rqBack" hidden>Back</button></div>
 </div>
 <div class="eask" id="eAsk" hidden>
   <div class="ecard" id="eCard" role="dialog" aria-modal="true" aria-labelledby="eaQ" aria-describedby="eaFb" tabindex="-1">
@@ -3759,9 +3786,10 @@ function twinkle(g, x, y, s, col = '#ffc531') { g.beginPath(); g.moveTo(x, y - s
 function blobPath(g, pts) { const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; g.beginPath(); g.moveTo(...mid(pts[n - 1], pts[0])); for (let k = 0; k < n; k++) { const m = mid(pts[k], pts[(k + 1) % n]); g.quadraticCurveTo(pts[k][0], pts[k][1], m[0], m[1]); } g.closePath(); }
 function drop(g, x, y, s) { g.beginPath(); g.moveTo(x, y - s * 1.6); g.bezierCurveTo(x + s * .4, y - s * .9, x + s, y - s * .3, x + s, y + s * .1); g.arc(x, y + s * .1, s, 0, Math.PI); g.bezierCurveTo(x - s, y - s * .3, x - s * .4, y - s * .9, x, y - s * 1.6); g.closePath(); }
 
-/* ---------- the 14 items ---------- */
+/* ---------- the 15 items (Dash added in phase 24) ---------- */
 const ITEM_LIST = [
   { id: 'nitro', name: 'Nitro Bottle', col: '#1b9ad6', desc: 'A quick speed boost' },
+  { id: 'dash', name: 'Dash', col: '#0891b2', desc: 'Super speed for 4 seconds' },
   { id: 'ball', name: 'Bouncing Ball', col: '#ff4fa3', desc: 'Bounces off the fences' },
   { id: 'rocket', name: 'Homing Rocket', col: '#ff4136', desc: 'Chases the kart ahead' },
   { id: 'missile', name: 'Leader Missile', col: '#2f7bff', desc: 'Flies to first place' },
@@ -3778,11 +3806,18 @@ const ITEM_LIST = [
 ];
 const ITEM = Object.fromEntries(ITEM_LIST.map(it => [it.id, it]));
 // chance of each item for [1st place, middle, last place]: karts at the back get the stronger items
-const ODDS = { coin: [4, 1, 0], oil: [4, 2, 1], ball: [4, 3, 1], shock: [3, 2, 1], nitro: [1, 3, 3], fire: [1, 3, 2], rocket: [0, 3, 2], paint: [0, 2, 2], bomb: [1, 2, 1], ghost: [1, 2, 1], thunder: [0, 1, 2], missile: [0, 1, 2], rainbow: [0, 1, 3], rocketmode: [0, 0, 3] };
+const ODDS = { dash: [1, 2, 2], coin: [4, 1, 0], oil: [4, 2, 1], ball: [4, 3, 1], shock: [3, 2, 1], nitro: [1, 3, 3], fire: [1, 3, 2], rocket: [0, 3, 2], paint: [0, 2, 2], bomb: [1, 2, 1], ghost: [1, 2, 1], thunder: [0, 1, 2], missile: [0, 1, 2], rainbow: [0, 1, 3], rocketmode: [0, 0, 3] };
 const PAINT_COLS = ['#22c55e', '#ff4fa3', '#2fb8ff', '#ffd23f', '#8a4dff'];
 
 /* ---------- item icons (drawn in code, 128 x 128) ---------- */
 const ICON = {
+  dash(g) { // two speed arrows with wind lines
+    g.lineCap = 'round'; g.strokeStyle = '#7fdcf0'; g.lineWidth = 7;
+    for (const [y, x0, x1] of [[34, 8, 34], [64, 4, 30], [94, 8, 34]]) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+    for (const [x, c] of [[40, lin(g, 40, 0, 90, 0, ['#38d4ee', '#0891b2'])], [72, lin(g, 72, 0, 122, 0, ['#ffe27a', '#ffb31a'])]]) {
+      poly(g, [[x, 20], [x + 26, 20], [x + 52, 64], [x + 26, 108], [x, 108], [x + 26, 64]]); fs(g, c, 5);
+    }
+  },
   nitro(g) {
     rp(g, 51, 8, 26, 16, 5); fs(g, '#ff7a2e');
     rp(g, 55, 22, 18, 16, 4); fs(g, '#bfefff');
@@ -3955,6 +3990,13 @@ const IMAT = {
   oilPool: std('#ffffff', { map: oilTex, roughness: .06, metalness: .25, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })
 };
 const IM = {
+  dash() { // two arrows, like the icon
+    const g = new THREE.Group();
+    for (const [z, mat] of [[-.22, IMAT.cyan], [.22, IMAT.yellow]]) for (const s of [-1, 1]) {
+      part(g, new RoundedBoxGeometry(.62, .2, .2, 2, .06), mat, [s * .2, .55, z], [0, s * -.95, 0]);
+    }
+    return bake(g);
+  },
   nitro() {
     const g = new THREE.Group();
     part(g, new THREE.LatheGeometry(v2([[.001, .04], [.3, .04], [.31, .1], [.31, .56], [.001, .56]]), 20), IMAT.liquid);
@@ -6523,6 +6565,7 @@ function hitRacer(r, kind, from, label) {
   if (r.isPlayer) { toast(from && from !== r ? from.name + (label ? "'s " + label : '') + ' hit you!' : 'Oops! ' + (label ? 'Your own ' + label + '!' : '')); shake = Math.max(shake, kind === 'boom' ? .5 : .2); }
   else if (from && from.isPlayer) toast('You hit ' + r.name + (label ? ' with ' + label : '') + '!');
   logEvent({ type: 'hit', who: r.name, kind, by: from ? from.name : null, item: label || null });
+  if (r.isPlayer) rqOnHit(r, from, label); else if (CL.on && CL.h) clHitOut(r, kind, from, label); // Class Game: tell the student's tablet
   if (ARENA && mode === 'race' && RM.kind === 'battle') battleHit(r, kind, from, label);
   charHit(r);
   return 'hit';
@@ -6695,6 +6738,9 @@ function useItem(r, id) {
     case 'nitro':
       r.s.boost = Math.max(r.s.boost, 1.6); r.s.boostLvl = 4; r.s.speed = Math.max(r.s.speed + 3, Math.min(r.s.speed + 8, MAXS));
       sfxAt('nitro', pos); ringAt(pos, '#2fb8ff', 4, .4); break;
+    case 'dash': // Moe: E (the item key) dashes for 4 seconds
+      r.s.boost = Math.max(r.s.boost, 4); r.s.boostLvl = 4; r.s.speed = Math.max(r.s.speed + 3, Math.min(r.s.speed + 10, MAXS));
+      sfxAt('nitro', pos); ringAt(pos, '#0891b2', 5, .45); break;
     case 'ball': {
       const o = spawn('ball', r); o.p.copy(pos).addScaledVector(fwdOf(r, iv1), 2.8).setY(0);
       fwdOf(r, o.v).multiplyScalar(44 + Math.max(0, r.s.speed) * .6); o.ph = 0; o.bounces = 0; o.m.position.copy(o.p); sfxAt('launch', pos); break;
@@ -7014,6 +7060,7 @@ function resetRacer(r, u, lat) {
   if (!r.isPlayer) refreshBadge(r);
 }
 function setupGrid() {
+  rqStop();
   if (ARENA) leaveArena();
   if (RM.kind === 'tt') { setupSolo(); return; } // Time Trial: no racers are loaded at all
   buildRacers();
@@ -7196,6 +7243,7 @@ function aiItemThink(r, dt) {
   switch (r.item) {
     case 'coin': go = true; break;
     case 'nitro': go = Math.abs(trackPlan().k1[(s.idx + 15) % N]) < .012 && s.speed > 14 && !s.drift; break;
+    case 'dash': go = (Math.abs(trackPlan().k1[(s.idx + 15) % N]) < .01 && Math.abs(trackPlan().k1[(s.idx + 40) % N]) < .014 && s.speed > 12 && !s.drift) || a.itemT > 12; break;
     case 'ball': case 'fire': go = gapA > 4 && gapA < 40 && aimed(r, ahead, .22); break;
     case 'rocket': go = gapA < 150; break;
     case 'missile': go = r.place > 1; break;
@@ -7254,12 +7302,14 @@ function onFinish(r) {
 }
 function showResults() {
   if (MP.on) { mpResults(); return; }
+  if (rqHold()) return; // English questions still owed after the finish line
   if (RM.kind === 'tt') { ttResults(); return; }
   if (RM.kind === 'english') { enResults(); return; }
   race.state = 'results'; raceUI('results'); rankRacers();
   const avg = r => Math.max(12, r.s.prog / Math.max(1, race.time));
   const rows = racers.map(r => ({ r, time: r.done ? r.finish : race.time + Math.max(0, RACE_LAPS * LEN - r.s.prog) / avg(r), est: !r.done })).sort((a, b) => a.time - b.time);
   const mine = rows.findIndex(x => x.r === player) + 1;
+  rqResults();
   if (RM.kind === 'gp' && RM.gp) { gpRaceDone(rows, mine); return; }
   bankCoins(player.coins); // practice coins: this device only
   $('resTitle').textContent = mine === 1 ? 'You won!' : 'You finished ' + ord(mine) + '!';
@@ -7286,6 +7336,7 @@ function startGo() {
     r.ai.start = rr(.05, .35) * (race.diff === 'easy' ? 1.6 : 1);
     if (Math.random() < df.perfect * (.7 + .3 * r.ch.drift)) { startBoost(r, 1.25, 0); r.ai.start = 0; }
   }
+  rqBegin(); // solo races: this race's English questions
 }
 onGasKey = () => { if (mode === 'race' && (race.state === 'intro' || race.state === 'countdown')) race.pressAt = race.state === 'intro' ? 9 : race.cd; };
 
@@ -7600,8 +7651,8 @@ document.querySelectorAll('.seg button[data-d]').forEach(b => b.onclick = () => 
 setDiff('normal');
 $('rmTip').textContent = 'Tip: hold ' + (isTouch ? 'Go' : 'the Up arrow') + ' just as the 1 appears for a perfect-start turbo. Too early and the engine stalls.';
 $('devItems').onchange = e => { devTool = e.target.checked; $('itemsBtn').hidden = mode === 'race' && !devTool; };
-$('startRace').onclick = () => beginRace();
-$('againBtn').onclick = () => beginRace();
+$('startRace').onclick = () => rqGate(beginRace, 'Start race');
+$('againBtn').onclick = () => rqGate(beginRace, 'Race again');
 $('menuBtn').onclick = () => showMenu();
 
 /* ---------- adaptive quality: in Fast mode the picture resolution drops a little if the frame rate does ---------- */
@@ -7654,7 +7705,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.19.2-class-spectate',
+  version: '0.20.0-class-race-questions',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -7746,6 +7797,9 @@ const PinoKartAPI = Object.freeze({
   },
   get englishPacks() { return enPacks().map(p => Object.freeze({ id: p.id, name: p.name, level: p.level, kind: enKindOf(p), questions: enList(p).length, custom: !!p.custom })); },
   addQuestionPack: pack => enAddPack(pack),
+  // phase 24: English questions in solo races (Quick Race, Grand Prix, Time Trial); on unless the dashboard turns them off
+  get raceQuestions() { return Object.freeze({ on: RQ.on, perRace: RQ_N, firstAfter: RQ_FIRST, level: rqLevel() }); },
+  setRaceQuestions: on => { RQ.on = !!on; if (!RQ.on) rqStop(); rqUI(race.state); return RQ.on; },
   get englishResult() { return EN.result || null; },
   get classGame() { return clState(); }, // the Class Game test: role, room, phase, round, students, safety bar
   get newHorizon() { return nhInfo(); }, // where the New Horizon words came from, the books and units, and the current choice
@@ -8379,6 +8433,7 @@ function ttResults() {
   $('ttrLaps').innerHTML = res.laps.map((lt, k) => '<li class="' + (lt === res.best ? 'me' : '') + '"><b>Lap ' + (k + 1) + '</b><i style="background:' + (lt === res.best ? '#ffc531' : '#cfd6e6') + '"></i><span>' + (lt === res.best ? 'Best lap' : '') + '</span><span>' + fmt2(lt) + '</span><small>' + (res.rec.bestLap === r3(lt) && res.newLap ? 'Lap record' : '') + '</small></li>').join('');
   $('ttrNote').textContent = res.newRec ? (res.ghostSaved ? 'Ghost saved: next time you race this run.' : 'The ghost could not be saved because this browser is out of storage space.') : 'Your record run is still the ghost to beat.';
   Host.call('reportRaceResult', Object.freeze({ practice: true, mode: 'timeTrial', track: TR.id, time: +res.total.toFixed(3), bestLap: +res.best.toFixed(3), laps: RACE_LAPS, record: res.newRec }));
+  rqResults();
   setTimeout(() => { if (race.state === 'ttres') $('ttAgain').focus({ preventScroll: true }); }, 50);
 }
 function ttHud(force) {
@@ -8405,6 +8460,7 @@ function ttRestart() {
   beginRace(); startCountdown(); toast('Restarted');
 }
 function modeLeave() { // leaving race mode: release everything the modes made
+  rqStop(); if (RQ) RQ.pick = false;
   endPodium(); clearGhost(); RM.kind = 'quick'; RM.gp = null; RM.tt = null; RM.loading = false;
   for (const id of ['modeMenu', 'cupMenu', 'gpPanel', 'gpIntro', 'podiumPanel', 'ttMenu', 'ttRes', 'ttBox', 'ghostBtn', 'restartBtn', 'ttDelta', 'gpTag']) $(id).hidden = true;
   for (const id of ['bMenu', 'bRes', 'bBox', 'balBox', 'eMenu', 'eRes', 'eBox']) $(id).hidden = true; enDrop(); EN.run = null; mpLeave(); $('lapBox').hidden = false; leaveArena();
@@ -8429,11 +8485,13 @@ function modeUI(st) {
   if (tt && driving) { $('ghostBtn').textContent = 'Ghost: ' + (prefs().ghost ? 'On' : 'Off'); ttHud(true); }
   battleUI(st);
   enUI(st);
+  rqUI(st);
   mpUI(st);
   worldVis(st !== 'podium');
 }
 function modeUpdate(dt, st) {
   if (mpUpdate(dt, st)) return true;
+  if (rqUpdate(dt, st)) return true; // solo races: English questions
   if (RM.kind === 'english' && enUpdate(dt, st)) return true;
   if (RM.kind === 'battle' && battleUpdate(dt, st)) return true; // returns true when the mode code handled this frame
   if (MENU_STATES.has(st)) { menuCam(dt); updateBurst(dt); engines(); updateConfetti(dt); if (GHOST) GHOST.obj.visible = prefs().ghost; return true; }
@@ -8463,25 +8521,25 @@ $('mmClear').onclick = () => {
   if (!clearArmed) { clearArmed = 1; $('mmClear').textContent = 'Press again to clear coins, trophies, cup progress and records'; return; }
   PracticeStore.clear(); renderModes(); shopCoinsChanged(); toast('Practice data cleared on this device. Your shop items are kept.');
 };
-$('cupGo').onclick = () => startCup(RM.cupSel, race.diff);
+$('cupGo').onclick = () => rqGate(() => startCup(RM.cupSel, race.diff), 'Start cup');
 $('cupBack').onclick = () => showModes();
-$('gpCont').onclick = () => resumeCup();
+$('gpCont').onclick = () => rqGate(() => resumeCup(), 'Continue cup');
 $('gpDrop').onclick = () => { PracticeStore.drop('gp.v1'); renderCups(); toast('Saved cup cleared'); };
 $('gcPts').textContent = 'Points for 1st to 8th: ' + CUP_POINTS.join(', ') + '. Ties are decided by race wins, then better finishes, then total race time.';
 $('giSkip').onclick = () => skipFly();
 for (const b of document.querySelectorAll('#gpTabs button')) b.onclick = () => { if (RM.gp) { RM.gp.view = b.dataset.v; renderGP(); } };
 $('gpNext').onclick = () => gpNext();
 $('gpLeave').onclick = () => showModes();
-$('ppAgain').onclick = () => { const g = RM.gp; endPodium(); startCup(g.cup, g.diff); };
+$('ppAgain').onclick = () => rqGate(() => { const g = RM.gp; endPodium(); startCup(g.cup, g.diff); }, 'Start cup');
 $('ppCups').onclick = () => showCups();
 $('ppModes').onclick = () => showModes();
-$('ttStart').onclick = () => beginRace();
+$('ttStart').onclick = () => rqGate(beginRace, 'Start');
 $('ttTBtn').onclick = () => openTracksFrom('tt', 'ttmenu');
 $('ttBack').onclick = () => showModes();
 $('ttGhostChk').onchange = e => toggleGhost(e.target.checked);
 $('ghostBtn').onclick = () => { toggleGhost(); canvas.focus({ preventScroll: true }); };
 $('restartBtn').onclick = () => { ttRestart(); canvas.focus({ preventScroll: true }); };
-$('ttAgain').onclick = () => beginRace();
+$('ttAgain').onclick = () => rqGate(beginRace, 'Try again');
 $('ttTrack').onclick = () => openTracksFrom('tt', 'ttres');
 $('ttModes').onclick = () => showModes();
 $('rmBack').onclick = () => showModes();
@@ -9653,7 +9711,7 @@ function battleRank() {
 const battleAlive = () => BT.field.filter(r => !r.bt.out && !(EBX() && ebAnswering(r))); // English Battle: a kart in its answer bubble is left alone
 function battleOdds(r) { // arena items: attacks and defence; no Thunder, Rocket Mode or coins
   const n = BT.field.length, rank = r.bt ? r.bt.place : 1, f = n > 1 ? Math.min(1, (rank - 1) / (n - 1)) : .5;
-  const W = { nitro: [10, 6], ball: [16, 12], rocket: [10, 12], missile: [2, 6], oil: [12, 8], rainbow: [2, 6], thunder: [0, 0], bomb: [8, 10], rocketmode: [0, 0], paint: [4, 3], ghost: [4, 6], fire: [8, 10], shock: [8, 10], coin: [0, 0] };
+  const W = { dash: [8, 6], nitro: [10, 6], ball: [16, 12], rocket: [10, 12], missile: [2, 6], oil: [12, 8], rainbow: [2, 6], thunder: [0, 0], bomb: [8, 10], rocketmode: [0, 0], paint: [4, 3], ghost: [4, 6], fire: [8, 10], shock: [8, 10], coin: [0, 0] };
   return ITEM_LIST.map(it => { const w = W[it.id] || [0, 0]; return w[0] * (1 - f) + w[1] * f; });
 }
 function battleTarget(r, id) { // rockets chase the nearest kart in front (or the nearest), missiles the one with most balloons
@@ -9762,7 +9820,7 @@ function battleItemThink(r, dt) {
     case 'oil': go = foes.some(x => dOf(x) < 15 && behind(x)) || a.itemT > 12; break;
     case 'paint': go = battleAhead(r, 45).length > 0; break;
     case 'rainbow': go = nd < 22; break;
-    case 'nitro': go = (r.bb.foe && aimed(r, r.bb.foe, .25) && s.speed > 12) || a.itemT > 8; break;
+    case 'nitro': case 'dash': go = (r.bb.foe && aimed(r, r.bb.foe, .25) && s.speed > 12) || a.itemT > 8; break;
     case 'ghost': go = threatened(r) || foes.some(x => x.item && !x.rolling) || a.itemT > 12; break;
     case 'shock': go = threatened(r) || a.itemT > 20; break;
     default: go = true;
@@ -10465,7 +10523,7 @@ function nhHome(mp) { // the picker lives in English Challenge, and moves into t
   const el = $('eNH'), slot = $('mpNHSlot'), home = $('eVoiceRow').parentNode || $('eMenu'); // eVoiceRow moves with the picker into English Battle
   if (mp) { if (el.parentNode !== slot) slot.appendChild(el); } else if (el.parentNode !== home) home.insertBefore(el, $('eVoiceRow'));
 }
-const nhRerender = () => race.state === 'mmenu' ? nhMpNote() : race.state === 'bmenu' && ebMenuOn() ? ebRenderMenu() : renderEnglishMenu();
+const nhRerender = () => RQ && RQ.pick ? rqRenderPick() : race.state === 'mmenu' ? nhMpNote() : race.state === 'bmenu' && ebMenuOn() ? ebRenderMenu() : renderEnglishMenu();
 for (const b of NH_BOOKS) $('nhB' + b).onclick = () => nhBook(b);
 for (const k in NH_KINDS) $('nhK' + k).onclick = () => nhKind(k);
 $('nhAll').onclick = () => nhAll(true);
@@ -10652,12 +10710,14 @@ function enChoose(i, force) {
   $('eaGo').hidden = false; $('eaGo').textContent = ok ? 'Go!' : 'Keep racing';
   $('eaSay').hidden = !enSpeechOK(); $('eaShow').hidden = true;
   SFX.play(ok ? 'eright' : 'ewrong'); enSay(q.sayAfter); enHud(ok);
+  if (RQ && RQ.ask) rqFb(ok);
   logEvent({ type: 'answer', pack: q.pid, right: ok });
   setTimeout(() => { if (EN.fb) $('eaGo').focus({ preventScroll: true }); }, 0);
   return true;
 }
 function enResume() { // close the card and carry on racing
   const fb = EN.fb; if (!EN.ask || !fb) return;
+  if (RQ && RQ.ask) { rqResume(); return; } // a solo race question
   EN.ask = null; EN.fb = null; $('eAsk').hidden = true;
   const who = EN.who || player; // two players: the one who answered gets the turbo
   if (mode === 'race' && (race.state === 'racing' || (MP.on && race.state === 'finish')) && !who.done) {
@@ -10809,7 +10869,9 @@ function enUI(st) {
   const en = RM.kind === 'english' && mode === 'race', driving = DRIVE_STATES.has(st);
   $('eMenu').hidden = st !== 'emenu' || trackUI.open; $('eRes').hidden = st !== 'eres';
   $('eBox').hidden = !(en && driving);
-  if (EN.ask && !(en && (st === 'racing' || (MP.on && st === 'finish')))) enDrop();
+  const rq = RQ && RQ.ask && (RQ.ask.cls ? !!RQ.ask.cls.drv : mode === 'race' && (st === 'racing' || st === 'finish'));
+  if (EN.ask && !rq && !(en && (st === 'racing' || (MP.on && st === 'finish')))) enDrop();
+  if (RQ && RQ.ask && !EN.ask) rqCardGone();
 }
 $('eStart').onclick = () => startEnglishRace();
 $('eBack').onclick = () => showModes();
@@ -10830,6 +10892,211 @@ $('eTopics').addEventListener('keydown', e => {
 });
 
 if (window.__pinoTest) Object.assign(window.__pinoTest, { EN, enPacks, enCheckPack, enAddPack, newEnRun, enMake, enNext, enAsk, enBox, enChoose, enResume, enDrop, enStrongItem, enStats, enStars, saveEnglish, enResults, showEnglishMenu, renderEnglishMenu, startEnglishRace, enSetLevel, enSetTopic, enSay, EN_PACK_DATA });
+
+/* =========================================================
+   ENGLISH QUESTIONS IN SOLO RACES (phase 24)
+   Quick Race, Grand Prix and Time Trial ask RQ_N questions in every race. The first comes at
+   RQ_FIRST seconds after a RQ_WARN-second warning; the others when the race is RQ_AT of the way
+   round (at least RQ_GAP seconds apart). Any still owed are asked just after the finish line.
+   A hit by another racer's rocket or shot asks one question after the spin; a wrong answer asks one more.
+   The English Challenge card is reused: the race waits while it is up.
+   ========================================================= */
+var RQ = { on: true, run: null, ask: null, pick: false, from: null, wn: 0, go: null, goLabel: '' };
+const RQ_N = 5, RQ_FIRST = 20, RQ_WARN = 3, RQ_GAP = 12, RQ_AT = [.32, .52, .72, .88], RQ_HIT_COOL = 6;
+const RQ_HITS = new Set(['Homing Rocket', 'Leader Missile', 'Bouncing Ball', 'Fireball', 'Time Bomb', 'Rocket Mode']);
+const RQ_KINDS = new Set(['quick', 'gp', 'tt']), RQ_RES = new Set(['results', 'gpres', 'ttres', 'podium']);
+const rqEligible = () => !!RQ && RQ.on && mode === 'race' && RQ_KINDS.has(RM.kind) && !MP.on && !CL.on && !ARENA;
+function rqLevel() { // the saved choice, else the last English Challenge level, else NH Interactive
+  const p = prefs().rq, l = p && EN_LEVELS[p.level] ? p.level : null, nh = nhReady();
+  if (l) return l === 'nh' && !nh ? 'es' : l;
+  const s = enStats(); if (s.last && EN_LEVELS[s.last.level] && (s.last.level !== 'nh' || nh)) return s.last.level;
+  return nh ? 'nh' : 'es';
+}
+function rqSummary() {
+  const l = rqLevel();
+  if (l === 'nh') { nhLoadSel(); nhFixSel(); return 'NH Interactive · ' + nhTopicName(nhTopic()) + ' · 5 per race'; }
+  return EN_LEVELS[l] + ' · all topics · 5 per race';
+}
+function rqBegin() { // startGo: a new set of questions for this race
+  if (!RQ) return; rqStop();
+  if (!rqEligible()) return;
+  enPacks(); const lv = rqLevel(), keep = [EN.level, EN.topic];
+  EN.level = lv; if (lv !== 'nh') EN.topic = 'all';
+  let run; try { run = newEnRun(); } finally { EN.level = keep[0]; EN.topic = keep[1]; }
+  if (!run.bag.length) return;
+  RQ.run = Object.assign(run, { kind: RM.kind, planned: 0, rightP: 0, hits: 0, hitRight: 0, warnT: 0, gapT: 0, cool: 0, hit: null, reported: false });
+  rqHud();
+}
+function rqStop() { // setupGrid, leaving the mode, or turned off: drop this race's questions
+  if (!RQ) return;
+  if (RQ.ask && !RQ.ask.cls) { RQ.ask = null; enDrop(); if (RM.kind !== 'english') EN.run = null; }
+  RQ.run = null; rqWarn(0);
+}
+function rqCardGone() { RQ.ask = null; if (RM.kind !== 'english') EN.run = null; } // the card was closed another way
+function rqWarn(n) {
+  if (!RQ || n === RQ.wn) return; RQ.wn = n;
+  $('rqWarn').hidden = !n; if (!n) return;
+  $('rqWarnN').textContent = n; SFX.play('beep');
+}
+function rqDue(run) {
+  if (race.time < run.cool) return false;
+  if (!run.planned) return race.time >= RQ_FIRST;
+  return race.time >= run.gapT && player.s.prog >= RQ_AT[run.planned - 1] * RACE_LAPS * LEN;
+}
+function rqUpdate(dt, st) { // called by modeUpdate; true means the race waits this frame
+  if (!RQ) return false;
+  if (RQ.ask && !RQ.ask.cls) {
+    if (!EN.ask) { rqCardGone(); return false; }
+    enAskFrame(dt); return true;
+  }
+  const run = RQ.run; if (!run || mode !== 'race' || (st !== 'racing' && st !== 'finish')) return false;
+  if (st === 'racing' && !player.done) {
+    if (run.hit) {
+      if (player.fx.spin > 0) return false; // the question comes once the spin has stopped
+      if ((run.hit.t -= dt) > 0) return false;
+      const n = run.hit.n; run.hit = null;
+      return rqAsk(n === 1 ? 'hit' : 'hit2');
+    }
+    if (run.warnT > 0) {
+      if ((run.warnT -= dt) > 0) { rqWarn(Math.ceil(run.warnT)); return false; }
+      run.warnT = 0; rqWarn(0); return rqAsk('plan');
+    }
+    if (run.planned < RQ_N && rqDue(run)) { run.warnT = RQ_WARN; rqWarn(RQ_WARN); }
+    return false;
+  }
+  if (run.warnT > 0) { run.warnT = 0; rqWarn(0); }
+  run.hit = null;
+  if (st === 'finish' && run.planned < RQ_N && race.finishT > 1.2) return rqAsk('end');
+  return false;
+}
+function rqHold() { // showResults waits while a question is up or still owed
+  const run = RQ && RQ.run;
+  return !!run && rqEligible() && (!!RQ.ask || run.planned < RQ_N) && race.state === 'finish';
+}
+function rqAsk(src) {
+  const run = RQ.run, keep = EN.level;
+  EN.run = run; EN.level = run.level;
+  let ok = false; try { ok = enAsk(src === 'hit' || src === 'hit2' ? 'rqhit' : 'rq'); } finally { EN.level = keep; }
+  if (!ok) { if (RM.kind !== 'english') EN.run = null; return false; }
+  RQ.ask = { src, ok: null };
+  if (src === 'plan' || src === 'end') run.planned++; else run.hits++;
+  $('eaNum').textContent = src === 'hit' ? '💥 Hit! Answer to get going' : src === 'hit2' ? 'One more question' : (src === 'end' ? 'Finish line · ' : '') + 'Question ' + run.planned + ' of ' + RQ_N;
+  rqHud(); return true;
+}
+const rqTurbo = a => a.cls ? !!a.cls.drv && a.cls.ph === 'race' && !player.done : !!RQ.run && RQ.run.kind !== 'tt' && a.src !== 'end' && race.state === 'racing' && !player.done;
+function rqFb(ok) { // enChoose: after an answer
+  const a = RQ.ask, run = RQ.run; if (!a) return;
+  a.ok = ok;
+  if (ok && run && !a.cls) { if (a.src === 'hit' || a.src === 'hit2') run.hitRight++; else run.rightP++; }
+  let fb = $('eaFb').textContent;
+  if (ok && !rqTurbo(a)) fb = fb.replace(/ Turbo!$/, '');
+  else if (ok && (a.src === 'hit' || a.src === 'hit2')) fb = fb.replace(/ Turbo!$/, ' Turbo to get back in the race!');
+  if (!ok && a.src === 'hit') { fb += ' One more question!'; $('eaGo').textContent = 'Next question'; }
+  $('eaFb').textContent = fb; rqHud(ok);
+}
+function rqResume() { // enResume: close the card and carry on
+  const a = RQ.ask, run = RQ.run, fb = EN.fb;
+  EN.ask = null; EN.fb = null; $('eAsk').hidden = true;
+  RQ.ask = null; if (RM.kind !== 'english') EN.run = null;
+  if (a && a.cls) { // Class Game: this student's kart on their own tablet
+    const S = a.cls;
+    if (fb && fb.ok && rqTurbo(a)) { startBoost(player, LVL_BOOST[1], 1); SFX.play('boost'); }
+    if (fb && !fb.ok && a.src === 'hit' && S.drv && S.ph === 'race' && !player.done) S.hq = { t: .35, n: 2 }; else S.hqCool = t + RQ_HIT_COOL;
+  } else if (run && a) {
+    if (a.src === 'plan') run.gapT = race.time + RQ_GAP;
+    else if (a.src === 'hit' || a.src === 'hit2') { run.cool = race.time + RQ_HIT_COOL; run.gapT = Math.max(run.gapT, race.time + RQ_HIT_COOL); }
+    if (fb && fb.ok && rqTurbo(a)) { const lvl = run.streak >= 3 && run.streak % 3 === 0 ? 2 : 1; startBoost(player, LVL_BOOST[lvl], lvl); SFX.play('boost'); }
+    if (fb && !fb.ok && a.src === 'hit' && race.state === 'racing' && !player.done) run.hit = { t: .35, n: 2 };
+  }
+  rqHud(); canvas.focus({ preventScroll: true });
+}
+function rqOnHit(r, from, label) { // hitRacer: another racer's rocket or shot hit you
+  const run = RQ && RQ.run;
+  if (!run || !rqEligible() || !RQ_HITS.has(label) || !from || from === r || r.done || race.state !== 'racing') return;
+  if (run.hit || RQ.ask || race.time < run.cool) return;
+  run.hit = { t: .2, n: 1 };
+  if (run.warnT > 0) { run.warnT = 0; rqWarn(0); } // the planned question waits until after this one
+}
+function rqHud(up) {
+  const run = RQ && RQ.run; if (!run) return;
+  $('rqScore').textContent = run.planned + '/' + RQ_N;
+  const b = $('rqBox'); if (up) { b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); } else if (up === false) b.classList.remove('up');
+}
+function rqResults() { // the results panels: how the English questions went (this device only)
+  const el = $('rqRes'), run = RQ && RQ.run; if (!el) return;
+  if (!run || !run.asked) { el.hidden = true; return; }
+  const host = RM.kind === 'tt' ? $('ttrCmp') : RM.kind === 'gp' && RM.gp ? $('gpProg') : $('resSub'), par = host && host.parentNode;
+  if (par && par.insertBefore) par.insertBefore(el, RM.kind === 'gp' && RM.gp ? host : host.nextSibling || null);
+  el.textContent = '📝 English: ' + run.rightP + ' of ' + run.planned + ' right';
+  const miss = [...new Set(run.missed.map(m => m.en || m.answer).filter(Boolean))].slice(0, 3);
+  const sub = (run.hits ? 'Hit questions: ' + run.hitRight + ' of ' + run.hits + ' right' : '') + (miss.length ? (run.hits ? ' · ' : '') + 'Practice: ' + miss.join(', ') : '');
+  if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
+  el.hidden = false;
+  if (!run.reported) {
+    run.reported = true;
+    Host.call('reportLearning', Object.freeze({ practice: true, mode: 'raceQuestions', race: run.kind, level: run.level, topic: run.topic, asked: run.asked, right: run.right, planned: run.planned, hitQuestions: run.hits, bestStreak: run.best, answers: Object.freeze(run.log.slice()) }));
+  }
+}
+function rqUI(st) { // modeUI: HUD pill, menu rows, picker
+  if (!RQ) return;
+  const driving = DRIVE_STATES.has(st);
+  if (RQ.run && !driving && !RQ_RES.has(st)) rqStop(); // back in a menu: this race's questions are over
+  $('rqBox').hidden = !(RQ.run && driving && st !== 'finish');
+  if (!driving || st === 'finish') rqWarn(0);
+  if (!RQ_RES.has(st)) $('rqRes').hidden = true;
+  const menu = { menu: 'R', cups: 'C', ttmenu: 'T' }[st];
+  for (const k of ['R', 'C', 'T']) $('rqRow' + k).hidden = !RQ.on;
+  if (menu && RQ.on) $('rqSum' + menu).textContent = rqSummary();
+  if (RQ.pick && (!RQ_PANEL[st] || st !== RQ.from || trackUI.open || (!menu && !RQ.go))) rqPickClose(true);
+  $('rqMenu').hidden = !RQ.pick;
+  if (RQ.pick) $(RQ_PANEL[st]).hidden = true;
+}
+const RQ_PANEL = { menu: 'raceMenu', cups: 'cupMenu', ttmenu: 'ttMenu', results: 'results', ttres: 'ttRes', podium: 'podiumPanel' };
+function rqGate(fn, label) { // Moe: before every solo race the student picks the grade and units the questions come from
+  if (!RQ.on || MP.on || CL.on || !RQ_KINDS.has(RM.kind) || !RQ_PANEL[race.state] || RQ.pick) { fn(); return; }
+  RQ.go = fn; RQ.goLabel = label || 'Start race'; rqPickOpen(true);
+}
+function rqPickOpen(start) {
+  if (!RQ.on || !RQ_PANEL[race.state] || (!start && !{ menu: 1, cups: 1, ttmenu: 1 }[race.state])) return;
+  if (!start) RQ.go = null;
+  RQ.pick = true; RQ.from = race.state;
+  $('rqTitle').textContent = RQ.go ? 'Before you race: pick your English' : 'English questions';
+  $('rqLead').textContent = (RQ.go ? 'Choose your grade and units. ' : '') + 'Every race asks 5 English questions. The first comes after 20 seconds. A hit from a rocket or a shot asks one more. The race waits while you answer.';
+  $('rqBack').hidden = !RQ.go;
+  rqRenderPick(); raceUI(race.state);
+  setTimeout(() => { if (RQ.pick) $('rqDone').focus({ preventScroll: true }); }, 50);
+}
+function rqPickClose(quiet) {
+  if (!RQ.pick) return;
+  const back = RQ.go; RQ.go = null;
+  RQ.pick = false; $('rqMenu').hidden = true; $('eNH').hidden = true; nhHome(false);
+  if (quiet) return;
+  raceUI(race.state); if (race.state === 'podium') $('podiumPanel').hidden = false;
+  const b = $((back ? { menu: 'startRace', cups: 'cupGo', ttmenu: 'ttStart', results: 'againBtn', ttres: 'ttAgain', podium: 'ppAgain' } : { menu: 'rqBtnR', cups: 'rqBtnC', ttmenu: 'rqBtnT' })[race.state]); if (b) setTimeout(() => b.focus({ preventScroll: true }), 50);
+}
+function rqRenderPick() {
+  const l = rqLevel(), nh = nhReady();
+  for (const x of ['nh', 'es', 'jhs']) { const b = $('rqL' + x), on = x === l; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }
+  $('rqLnh').disabled = !nh;
+  const el = $('eNH'), slot = $('rqNHSlot'); let ok = true;
+  if (l === 'nh') { if (el.parentNode !== slot) slot.appendChild(el); el.hidden = false; const pk = nhPicker(); ok = !!pk && pk.sel.length > 0 && pk.words.size >= 4; }
+  else el.hidden = true;
+  const done = $('rqDone'); done.disabled = !ok; done.textContent = ok ? (RQ.go ? RQ.goLabel : 'Done') : 'Pick more words';
+  $('rqInfo').textContent = l === 'nh' ? 'The same grade and units as English Challenge.' : l === 'es' ? 'Words and pictures from every Elementary topic.' : 'Grammar and sentences from every Junior High topic.';
+}
+function rqSetLevel(l) { if (!EN_LEVELS[l] || (l === 'nh' && !nhReady())) return; setPref('rq', { level: l }); rqRenderPick(); }
+for (const k of ['R', 'C', 'T']) $('rqBtn' + k).onclick = () => rqPickOpen();
+$('rqLnh').onclick = () => rqSetLevel('nh');
+$('rqLes').onclick = () => rqSetLevel('es');
+$('rqLjhs').onclick = () => rqSetLevel('jhs');
+$('rqDone').onclick = () => {
+  if ($('rqDone').disabled) return;
+  const go = RQ.go; if (!go) { rqPickClose(); return; }
+  RQ.go = null; rqPickClose(true); go();
+};
+$('rqBack').onclick = () => rqPickClose();
+on(window, 'keydown', e => { if (RQ.pick && e.code === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); rqPickClose(); } }, true);
+if (window.__pinoTest) Object.assign(window.__pinoTest, { RQ, RQ_N, rqLevel, rqSummary, rqBegin, rqStop, rqUpdate, rqAsk, rqOnHit, rqResults, rqPickOpen, rqPickClose, rqSetLevel, rqHold, rqGate, RQ_PANEL });
 
 /* =========================================================
    LOCAL MULTIPLAYER (phase 12): two players on one device, split screen
@@ -11857,7 +12124,10 @@ function clHostMsg(m, link) { // everything a student can send; checked, because
     st.ins = { s: Math.round(THREE.MathUtils.clamp(+m.s || 0, -1, 1)), d: m.d === true, t };
   } else if (m.t === 'pos') clPosIn(st, m);
   else if (m.t === 'bans' || m.t === 'bpick') clebMsg(st, m);
-  else if (m.t === 'use') { if ((H.phase === 'race' || H.phase === 'battle') && st.inRace && st.r && t - st.useT > .3) { st.useT = t; useHeld(st.r); } }
+  else if (m.t === 'use') { if ((H.phase === 'race' || H.phase === 'battle') && st.inRace && st.r && t - st.useT > .3) {
+    const tab = H.phase === 'race' && !!st.pos && t - st.pos.t < 1.5; // a tablet drives this kart: only its rockets and shots are fired here
+    if (!tab || CL_ATK.has(m.it)) { st.useT = t; if (tab) { st.r.item = m.it; st.r.uses = 1; st.r.rolling = false; st.r.pending = null; } useHeld(st.r); }
+  } }
   else if (m.t === 'bye') { st.gone = true; clDropKart(st); H.stus.delete(key); H.dirty = true; }
 }
 function clAnswer(st, ok) { // questions only count in the chase
@@ -12766,6 +13036,7 @@ function clTabMsg(S, m) {
     S.tlk = Array.isArray(m.lk) ? m.lk.slice(0, CL_MAX).map(x => typeof x === 'string' && x.length < 80 ? x : '') : null;
     return false; // the map still reads it
   }
+  if (m.t === 'hit') { if (!S.phone) clHitIn(S, m); return true; }
   if (m.t === 'go') {
     if (S.phone) return true;
     if (S.ph === 'grid' || S.ph === 'race') clTabStart(S, m); else S.goMsg = m; // the phase message can arrive just after this one
@@ -12803,8 +13074,46 @@ function clTabStart(S, m) {
   clStuRender(S, true);
   return true;
 }
+/* ---------- Class Game (Dec 15, Moe): a student hit by a classmate's rocket or shot answers a question on their tablet ---------- */
+const CL_ATK = new Set(['ball', 'rocket', 'missile', 'bomb', 'rocketmode', 'fire']); // items that can hit a classmate
+function clHitOut(r, kind, from, label) { // the big screen: a rocket or shot hit a student who drives on their own tablet
+  const H = CL.h; if (!H || CL.role !== 'host' || H.phase !== 'race' || !H.raceList || !RQ_HITS.has(label) || !from || from === r || r.done) return;
+  const st = H.raceList.find(x => x.r === r); if (!st || st.bot || !st.pos || t - st.pos.t > 1.5) return;
+  clSendTo(st, { t: 'hit', kind: kind === 'boom' ? 'boom' : 'spin', it: label, by: from.name });
+}
+function clHitIn(S, m) { // the student's tablet: the big screen says another kart hit this one
+  if (!S.drv || S.ph !== 'race' || player.done || !RQ_HITS.has(m.it)) return;
+  if (hitRacer(player, m.kind === 'boom' ? 'boom' : 'spin', { name: clName(m.by) }, m.it) !== 'hit') return; // a shield still blocks it
+  if (RQ.ask || S.hq || t < (S.hqCool || 0)) return;
+  S.hq = { t: .2, n: 1 };
+}
+function clHitQTick(S, dt) { // clTabDrive: true while a hit question holds this student's kart
+  const a = RQ.ask;
+  if (a && a.cls === S) { if (!EN.ask) { rqCardGone(); return false; } enAskFrame(dt); return true; }
+  const h = S.hq; if (!h || a) return false;
+  if (S.ph !== 'race' || player.done) { S.hq = null; return false; }
+  if (player.fx.spin > 0) return false; // the question comes once the spin has stopped
+  if ((h.t -= dt) > 0) return false;
+  S.hq = null; return clHitAsk(S, h.n);
+}
+function clHitAsk(S, n) { // the class's own questions (the teacher's level, grade and units), made on this tablet
+  const ok = clWithQ(S, () => {
+    if (!S.hrun || !S.hrun.bag.length || S.hnh !== NH.from) { S.hrun = newEnRun(); S.hnh = NH.from; S.hpool = NH.pool; }
+    else if (S.hpool) NH.pool = S.hpool;
+    EN.run = S.hrun; return enAsk('rqhit');
+  });
+  if (!ok) { if (RM.kind !== 'english') EN.run = null; S.hqCool = t + RQ_HIT_COOL; return false; }
+  RQ.ask = { src: n === 1 ? 'hit' : 'hit2', cls: S, ok: null };
+  $('eaNum').textContent = n === 1 ? '💥 Hit! Answer to get going' : 'One more question';
+  return true;
+}
+function clHitQEnd(S) { // the race ended or the student left: close the card
+  if (!S) return; S.hq = null;
+  if (RQ.ask && RQ.ask.cls === S) { RQ.ask = null; enDrop(); if (RM.kind !== 'english') EN.run = null; }
+}
+if (window.__pinoTest) Object.assign(window.__pinoTest, { CL_ATK, clHitOut, clHitIn, clHitQTick, clHitAsk, clHitQEnd });
 function clTabStop(S) {
-  const D = S && S.drv; if (!D) return; S.drv = null;
+  const D = S && S.drv; if (!D) return; clHitQEnd(S); S.drv = null;
   for (const g of D.gh.values()) { D.gw.remove(g.r.obj); for (const x of g.r.own) x.dispose(); } D.gh.clear(); scene.remove(D.gw);
   for (const o of live) release(o); live.length = 0; clearFx();
   clearRacerFx(player); player.item = null; player.uses = 0; player.pending = null;
@@ -12819,7 +13128,8 @@ function clTabDrive(S, dt) { // one frame of the student's own race
   if (player.done) aiControl(player, dt, c); // finished: the kart rolls on by itself
   else if (racing) { c.steer = (S.inp.l ? 1 : 0) - (S.inp.r ? 1 : 0); c.gas = true; c.brake = false; c.drift = !!S.inp.d; }
   else { c.steer = 0; c.gas = c.brake = c.drift = false; }
-  stepKart(player, c, dt);
+  if (clHitQTick(S, dt)) { player.s.speed = 0; c.steer = 0; c.gas = c.drift = false; } // a hit question: the kart waits for the answer
+  else stepKart(player, c, dt);
   if (racing) { checkLaps(player); if (player.done && !D.fin) { D.fin = true; SFX.play('finish', .8); startConfetti(.5); clTabSend(S); } }
   if (S.rs && S.rs.place > 0) player.place = S.rs.place; // item luck follows the place in the class race
   for (const r of racers) tickFx(r, dt);
@@ -12835,7 +13145,7 @@ function clTabSend(S) { // where this kart is, for the big screen (about 5 times
   const D = S.drv; D.sendT = .2; if (!S.link) return;
   S.link.send('host', { t: 'pos', u: +player.s.prog.toFixed(1), l: +racerLat(player).toFixed(2), sp: +Math.max(0, player.s.speed).toFixed(1), it: player.item && !player.rolling ? player.item : '', f: player.done ? 1 : 0 });
 }
-function clTabUse(S) { const ok = useHeld(player); const b = S.root.querySelector('.use'); if (b && b.classList) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 150); } clTabHud(S); return ok; }
+function clTabUse(S) { const it = player.item, ok = useHeld(player); if (ok && CL_ATK.has(it) && S.link) S.link.send('host', { t: 'use', it }); /* the big screen fires it at classmates */ const b = S.root.querySelector('.use'); if (b && b.classList) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 150); } clTabHud(S); return ok; }
 
 /* ---------- classmates on the tablet: the nearest 7, posed from the big screen's updates ---------- */
 function clTabGhosts(S, dt) {

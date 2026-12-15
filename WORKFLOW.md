@@ -741,3 +741,16 @@ Moe asked to click a student's name on the teacher's screen during a race and wa
 - Tested: an in-page test (`t-spec23.mjs`, 38 checks, both pages, including 40 racers) and on a Firebase test server with the teacher's screen and two student tablets (one on each page): both tablets drove their own karts, the teacher watched each one in Above and Top views, and both stayed in the room to the results. Earlier class tests give the same results as before apart from the version name.
 - Not tested: a real browser and real screens (no browser with 3D here), so how each view looks on the big screen is still to be seen.
 - Undo: revert this commit. Backups: `v23-spectate/` in the prototype folder (the new pages and the pages from before).
+
+## English questions in solo races, hit questions, grade and unit picker, Dash (Dec 15)
+
+Teachers saw students racing a lot, so Moe asked for English questions in solo races, a question after a hit, a grade and unit choice before every solo race, and a Dash power-up.
+
+- Before every Quick Race, Grand Prix cup, Time Trial and their "again" buttons, a picker opens to choose the grade and units (NH Interactive, same choice as English Challenge; Elementary and Junior High are also offered). It remembers the last choice. Back cancels.
+- Each solo race asks 5 questions: a 3-2-1 "English question in" warning starts at 20 s, the first question comes at about 23 s, the rest at 32/52/72/88% of the race (at least 12 s apart); any left are asked just after the finish. The race waits while the card is up. Right answer: turbo (none in Time Trial or after the finish). The results show "English: X of 5 right"; reported once as practice (`reportLearning`, mode `raceQuestions`). `PinoKart.setRaceQuestions(false)` turns it off.
+- A hit from another kart's Homing Rocket, Leader Missile, Bouncing Ball, Fireball, Time Bomb or Rocket Mode asks 1 question; a wrong answer asks 1 more. Oil, paint, thunder and rainbow don't ask. 6 s before another hit can ask.
+- Class Game race: a tablet student's attack items are now also fired from their kart on the teacher's screen, so they can hit classmates. A hit on a tablet-driven kart is sent to that tablet (`{t:'hit'}` message, no rules change), which spins the kart and asks a question from the class's question settings; the kart waits, wrong asks 1 more, right gives a turbo. Phones and test students get no hit questions.
+- New item Dash (15 items now): E or the item button gives 4 s of full speed. In races and Classic Battle; computer racers use it.
+- Built by `patch24-race-questions.py` (main) and `patch-cls.py` (class page) in the prototype folder `v24-race-questions/`. `PinoKart.version` is `0.20.0-race-questions` / `0.20.0-class-race-questions`.
+- Tested in-page (`t-rq24.mjs`, `t-rq24-class.mjs` host and tablet, `t-dash24.mjs`, both pages); older tests give the same results apart from the version name. Not tested on real tablets, in a live Firebase room, or with sound.
+- Undo: revert this commit. Backups: `v24-race-questions/` (pages before and after).
