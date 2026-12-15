@@ -714,3 +714,16 @@ Moe tried Solo English Battle and said "Start Team Battle". This builds Phase 2 
 
 **To undo**
 - Revert this commit. The page before this change is kept in the prototype folder as `v22-menu-polish/index-before-menupolish.html`.
+
+## Students drive their own kart on their tablet (Dec 15)
+
+After the monster chase in the online class room, each student's tablet now shows the race in 3D from behind their own kart. The kart speeds up by itself, and the student steers with the left and right buttons, drifts, and uses items with the Use button (keys A/D or arrows, Space to drift, E to use also work).
+
+- Each tablet sends its kart's place on the track about 5 times a second (`pos`, kept as the newest message only). The teacher's screen moves that student's kart there and sets the places from it. If a tablet goes quiet for 1.5 seconds, the computer drives that kart until the tablet comes back.
+- The teacher's screen sends everyone a short list of all karts (`gp`, newest only), so each tablet shows its 7 nearest classmates on the track. Tablets build classmates' karts slowly (one every quarter second) and keep at most 10, so old tablets stay smooth.
+- Items work on your own kart (boosts, shields). Items you throw don't hit classmates yet.
+- Tablets switch graphics to the fast setting during the race and back afterwards.
+- The teacher's screen still chooses the track and laps. The phone-sized test mode and tablets that still have the old page open keep the old controller.
+- New code lives in `src/tdrive.js` of the prototype's work folder; the hooks are in `patch19.py` and `assemble19.py`. No Firebase rules change was needed.
+- Tested on the Firebase test server with two student tablets and five computer racers: both tablets drove, the teacher's screen followed them, and both stayed joined to the results. Not tested on real school tablets or with 40 tablets on school Wi-Fi.
+- Undo: revert this commit. Backups: `v19-class-battle/index-before-tablet.html`, `v21-main-online/index-before-tablet.html`, and the whole phase in `v22-tablet-race/`.

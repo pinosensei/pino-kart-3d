@@ -840,6 +840,30 @@ body.csopen #clStuFull,body.csopen #clPhone{display:none}
 /* phase 19: 6-digit room codes */
 .clcode b{letter-spacing:3px}
 .clStu input.code{letter-spacing:3px}
+/* the tablet race (Dec 15): the 3D race fills the student's screen, the buttons sit at the edges */
+#clStuFull.tdr{left:0;right:0;top:0;bottom:0;transform:none;width:auto;max-height:none;background:none;box-shadow:none;border-radius:0;overflow:hidden;pointer-events:none}
+#clStuFull.tdr .clStu{background:none;padding:0;border-radius:0;overflow:hidden;height:100%;position:relative}
+.tdr button{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none}
+.tdr .tdTop{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));display:flex;align-items:flex-start;gap:10px}
+.tdr .map{width:110px;height:110px;flex:none;background:rgba(255,255,255,.72);border-radius:16px}
+.tdr .tdTx{font-style:normal;font-weight:900;font-size:19px;background:rgba(29,35,64,.84);color:#fff;border-radius:999px;padding:7px 14px;white-space:nowrap}
+.tdr .tdItem{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.9);border-radius:16px;padding:6px 12px;font-size:15px;min-height:40px}
+.tdr .tdItem .ic{width:40px;height:40px}
+.tdr .tdItem.has{box-shadow:0 0 0 3px #ffc531}
+.tdr .tdLeave{background:rgba(255,255,255,.9);min-height:40px;padding:0 14px}
+.tdr .tdCd{position:absolute;left:0;right:0;top:28%;text-align:center;font-size:110px;font-weight:900;color:#fff;text-shadow:0 6px 0 rgba(29,35,64,.45)}
+.tdr .tdHint{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 128px);transform:translateX(-50%);width:min(520px,88vw)}
+.tdr .tdHint .hint{background:rgba(255,255,255,.94);border-radius:16px;padding:8px 48px 8px 12px;margin:0;color:var(--ink);pointer-events:auto}
+.tdr .tdHint .hx{pointer-events:auto}
+.tdr .tdL,.tdr .tdR{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}
+.tdr .tdL{left:max(16px,env(safe-area-inset-left))}
+.tdr .tdR{right:max(16px,env(safe-area-inset-right))}
+.tdr .tdL button{width:100px;height:100px;border-radius:50%;font-size:40px;background:rgba(255,255,255,.9);color:var(--ink)}
+.tdr .tdR .dr{width:112px;height:112px;border-radius:50%;font-size:21px;font-weight:900;background:rgba(255,197,49,.94);color:var(--ink)}
+.tdr .tdR .use{width:96px;height:96px;border-radius:50%;font-size:16px;font-weight:900;background:rgba(47,123,255,.94);color:#fff}
+.tdr .tdR .use:disabled{opacity:.4}
+.tdr button.on{transform:scale(.93);filter:brightness(.9)}
+@media (max-width:620px){.tdr .map{width:84px;height:84px}.tdr .tdTx{font-size:15px}.tdr .tdL button,.tdr .tdR .use{width:80px;height:80px}.tdr .tdR .dr{width:88px;height:88px}.tdr .tdItem b{display:none}}
 .ebq{display:block}
 .ebq .seg{margin-bottom:6px}
 .ebopts{grid-template-columns:repeat(2,1fr)}
@@ -6785,7 +6809,7 @@ function refreshSlot() {
 function refreshBadge(r) { r.badge.visible = !!r.item; if (r.item) r.badge.material.map = ITEM[r.item].tex; }
 function oddsFor(r) {
   if (ARENA) return battleOdds(r);
-  const n = racers.length;
+  const n = CL.on && !CL.h && CL.s && CL.s.drv && CL.s.rs && CL.s.rs.of > 1 ? CL.s.rs.of : racers.length; // a tablet in the class race: item luck by the class place
   let f = n > 1 ? (r.place - 1) / (n - 1) : .5;            // 0 = leading, 1 = last
   if (n > 1) { const gap = progressOf(leaderOther(r) || r) - progressOf(r); if (gap > 120) f = Math.min(1, f + Math.min(.3, (gap - 120) / 400)); }
   const a = f < .5 ? 0 : 1, w = f < .5 ? f * 2 : (f - .5) * 2;
@@ -6937,7 +6961,7 @@ const DIFF = {
 const race = { state: 'off', diff: 'normal', time: 0, cd: 0, lastN: 0, introT: 0, finishT: 0, camA: 0, pressAt: null, autoplay: false, order: [], lapTxt: '', firstDone: false, musicT: 0 };
 let devTool = false, aiRacers = [];
 const aiWorld = new THREE.Group(); itemWorld.add(aiWorld);
-function canUseItems(r) { if (CL.on) return !!(CL.h && (CL.h.phase === 'race' || CL.h.phase === 'battle') && !(r && r.done)); return mode === 'drive' || (mode === 'race' && (race.state === 'racing' || race.state === 'finish' || race.state === 'results' || race.state === 'eres') && !(r && r.done)); }
+function canUseItems(r) { if (CL.on) return CL.h ? !!((CL.h.phase === 'race' || CL.h.phase === 'battle') && !(r && r.done)) : !!(CL.s && CL.s.drv && CL.s.ph === 'race' && !(r && r.done)); return mode === 'drive' || (mode === 'race' && (race.state === 'racing' || race.state === 'finish' || race.state === 'results' || race.state === 'eres') && !(r && r.done)); }
 const DRIVE_STATES = new Set(['intro', 'countdown', 'racing', 'finish']); // the states where you can steer
 const steering = () => mode === 'drive' || (mode === 'race' && DRIVE_STATES.has(race.state));
 
@@ -7222,10 +7246,11 @@ function checkLaps(r) {
     if (r.cp > 0 && r.cp % CP === 0) {
       const lap = r.cp / CP, lt = race.time - r.lapT0; r.lapTimes.push(lt); r.lapT0 = race.time;
       if (r.isPlayer && !race.autoplay && RM.kind !== 'tt' && saveBest(TR.id, lt)) r.newBest = true; // Time Trial laps have their own records
-      if (lap >= (CL.on && CL.h ? CL.h.cfg.laps : RACE_LAPS)) { const over = (r.s.prog - RACE_LAPS * LEN) / Math.max(4, r.s.speed); r.finish = Math.max(.1, race.time - over); r.done = true; onFinish(r); return; }
+      const LAPS = CL.on ? clLaps() : RACE_LAPS;
+      if (lap >= LAPS) { const over = (r.s.prog - LAPS * LEN) / Math.max(4, r.s.speed); r.finish = Math.max(.1, race.time - over); r.done = true; onFinish(r); return; }
       if (r.human) mpLap(r, lap);
       if (r.isPlayer) {
-        if (lap === RACE_LAPS - 1) { pop('Final lap!', '#ff4fa3'); SFX.play('finalLap'); $('lapBox').classList.add('final'); }
+        if (lap === LAPS - 1) { pop('Final lap!', '#ff4fa3'); SFX.play('finalLap'); $('lapBox').classList.add('final'); }
         else SFX.play('lap');
         toast('Lap ' + lap + ': ' + fmt(lt));
       }
@@ -11423,7 +11448,7 @@ const clock = new THREE.Clock();
    ========================================================= */
 const CL_FIRE = (() => {
   const BASE = 'https://www.gstatic.com/firebasejs/10.14.1/', APP = 'pinokart-class';
-  const LATEST = new Set(['map', 'rs', 'me', 'bar', 'beat', 'bs', 'bmap']), UP_LATEST = new Set(['in', 'ping']);
+  const LATEST = new Set(['map', 'rs', 'me', 'bar', 'beat', 'bs', 'bmap', 'gp']), UP_LATEST = new Set(['in', 'ping', 'pos']); // gp, pos: the tablet race (Dec 15)
   const S = { cfg: undefined, cfgP: null, sdk: null, sdkP: null, app: null, auth: null, db: null, uid: null, why: 'Online play is off: no online settings were found.' };
   const str = (v, n = 300) => typeof v === 'string' && v.length > 0 && v.length <= n;
   function clean(fb, emu) { // only the fields the web SDK needs; anything odd turns online play off
@@ -11589,7 +11614,7 @@ const CLASS_NET = (() => {
   const rooms = new Map(); // in-page bus: room -> Map(id -> endpoint)
   // frequent updates (the map, race place, the bars, the heartbeat) only matter as the latest one, so a queue that isn't
   // being read (a tab in the background) keeps one of each and never drops a message that matters, like the results
-  const LATEST = new Set(['map', 'rs', 'me', 'bar', 'beat', 'bs', 'bmap']), latestKey = m => { const x = /^\{"t":"(\w+)"/.exec(m); return x && LATEST.has(x[1]) ? x[0] : null; };
+  const LATEST = new Set(['map', 'rs', 'me', 'bar', 'beat', 'bs', 'bmap', 'gp']), latestKey = m => { const x = /^\{"t":"(\w+)"/.exec(m); return x && LATEST.has(x[1]) ? x[0] : null; };
   const parse = m => { if (typeof m !== 'string' || m.length > 6000) return null; try { const o = JSON.parse(m); return o && typeof o === 'object' && typeof o.t === 'string' ? o : null; } catch (e) { return null; } };
   function page(room, id, onMsg) { // messages are copied (JSON), queued and handed over on the next pump, like a real network
     let r = rooms.get(room); if (!r) rooms.set(room, r = new Map());
@@ -11861,7 +11886,8 @@ function clHostMsg(m, link) { // everything a student can send; checked, because
   else if (m.t === 'in') { // steering from a student's device during the race (their kart drives itself otherwise)
     if (t - st.insT < .04) return; st.insT = t;
     st.ins = { s: Math.round(THREE.MathUtils.clamp(+m.s || 0, -1, 1)), d: m.d === true, t };
-  } else if (m.t === 'bans' || m.t === 'bpick') clebMsg(st, m);
+  } else if (m.t === 'pos') clPosIn(st, m);
+  else if (m.t === 'bans' || m.t === 'bpick') clebMsg(st, m);
   else if (m.t === 'use') { if ((H.phase === 'race' || H.phase === 'battle') && st.inRace && st.r && t - st.useT > .3) { st.useT = t; useHeld(st.r); } }
   else if (m.t === 'bye') { st.gone = true; clDropKart(st); H.stus.delete(key); H.dirty = true; }
 }
@@ -12036,7 +12062,7 @@ function clGrid() { // a normal race on the real kart engine; the most helpful i
   for (const m of [boxShell, boxCore, boxRing]) m.visible = true; itemWorld.visible = true;
   race.time = 0; H.raceT = 0; H.firstFin = 0; H.finN = 0; H.cd = CL_GRID; H.mon.obj.visible = false; stopConfetti();
   clSetPhase('grid'); clBanner(String(CL_GRID), 'Look at the big screen! Steer from your tablet.', .9); SFX.play('beep'); clBroadcast({ t: 'beat', ph: 'grid', cd: CL_GRID });
-  H.trk = clTrackMsg(); clBroadcast(H.trk);
+  H.trk = clTrackMsg(); clBroadcast(H.trk); clTabGo(list);
 }
 function clOnFinish(r) { // the game's lap counter calls this when a student's kart finishes
   const H = CL.h, st = r.cl; if (!H || !st || st.fin) return;
@@ -12062,7 +12088,7 @@ function clTrackMsg() { // a small outline of the track for the students' maps (
   H.mapK = { k, x0, z0, ox, oz };
   const pts = [], step = Math.max(1, Math.floor(P.length / 90));
   for (let i = 0; i < P.length; i += step) pts.push(Math.round((P[i].x - x0) * k + ox), Math.round((P[i].z - z0) * k + oz));
-  return { t: 'trk', pts, cols: H.raceList.map(st => clPaintHex(st.kart)) };
+  return { t: 'trk', pts, cols: H.raceList.map(st => clPaintHex(st.kart)), nm: H.raceList.map(st => st.name), lk: H.raceList.map(clLook) };
 }
 function clRaceOver() {
   const H = CL.h, list = clStuList().filter(s => s.inRace && s.r);
@@ -12207,6 +12233,7 @@ function clRaceUpdate(dt, list) { // a normal race: every kart on the game's own
   const act = list.filter(s => s.inRace && s.r);
   for (const st of list) if (!st.inRace && st.r) st.r.obj.visible = false; // joined during the race: waits for the next chase
   for (const st of act) {
+    if (clSelfDrive(st, dt, racing)) continue; // the student's tablet drives this kart
     const r = st.r, c = r.ai.c;
     if (racing) {
       aiControl(r, dt, c);
@@ -12224,7 +12251,7 @@ function clRaceUpdate(dt, list) { // a normal race: every kart on the game's own
   for (const st of act) { const r = st.r; poseAI(r, dt); st.place = act.length > 1 ? r.place : 1; if (!r.done && (!lead || r.s.prog > lead.r.s.prog)) lead = st; }
   if (H.mapT === undefined || (H.mapT -= dt) <= 0) {
     H.mapT = .2; if (H.mapK && H.raceList) { const M = H.mapK; clBroadcast({ t: 'map', p: H.raceList.map(st => st.inRace && st.r ? [Math.round((st.r.s.pos.x - M.x0) * M.k + M.ox), Math.round((st.r.s.pos.z - M.z0) * M.k + M.oz)] : null) }); }
-    drawMini();
+    drawMini(); clGpSend();
   }
   if ((H.rsT -= dt) <= 0) {
     H.rsT = 1 / 6;
@@ -12325,11 +12352,12 @@ function clLostWhy(S) { // why the teacher's game stopped answering, in words a 
   if (!CL_FIRE.ready) return 'No game answered on room ' + S.room + '. To join the big screen from this device, open ' + CL_CLASS_PAGE + ' and join there.';
   return 'No game answered on room ' + S.room + '. Check the 6-number code on the big screen and join again.';
 }
-function clStuLeave(S) { S.joinN = (S.joinN || 0) + 1; S.joinP = false; if (S.link) { S.link.send('host', { t: 'bye' }); S.link.close(); S.link = null; } S.q = null; }
+function clStuLeave(S) { clTabStop(S); S.joinN = (S.joinN || 0) + 1; S.joinP = false; if (S.link) { S.link.send('host', { t: 'bye' }); S.link.close(); S.link = null; } S.q = null; }
 function clStuMsg(S, m) {
   if (m.from !== 'host') return;
   S.hostT = t; S.lost = false;
   if (m.t === 'beat' && m.ph === 'grid' && m.cd > 0) { S.cd = Math.min(60, m.cd | 0); clStuDrive(S); }
+  if (clTabMsg(S, m)) return;
   if (clebStuMsg(S, m)) return;
   if (m.t === 'nope') { S.err = String(m.why || 'Could not join.').slice(0, 120); clStuLeave(S); S.scr = ''; S.ph = 'join'; clStuRender(S); return; }
   if (m.t === 'welcome') { S.joined = true; S.name = clName(m.name); SFX.play('cljoin', .5); }
@@ -12348,6 +12376,7 @@ function clStuMsg(S, m) {
     if ((S.ph === 'chase' || S.ph === 'race') && CS.open) { csClose(); toast('The game started!'); }
     if (S.ph === 'ready' || S.ph === 'grid') S.bar = 0;
     clebStuPhase(S, was);
+    clTabPhase(S, was);
     clStuRender(S); return;
   }
   if (m.t === 'bar') { S.bar = +m.f || 0; S.danger = +m.d || 0; clStuStrip(S); return; }
@@ -12403,7 +12432,7 @@ function clStuUpdate(S, dt) {
     if (lo !== S.sent && !GAR.open && !CS.open) { S.sent = lo; S.char = myCharId; S.kart = { ...myKart }; S.link.send('host', { t: 'loadout', char: S.char, kart: S.kart }); if (S.scr === 'lobby') clStuRender(S, true); }
   }
   if (S.crushT > 0) { S.crushT -= dt; if (S.crushT <= 0) clStuRender(S, true); }
-  if ((S.ph === 'race' || (S.ph === 'battle' && S.scr === 'bdrive')) && S.joined && !(S.late && S.ph === 'race')) clStuSendIn(S, dt);
+  if (!S.drv && (S.ph === 'race' || (S.ph === 'battle' && S.scr === 'bdrive')) && S.joined && !(S.late && S.ph === 'race')) clStuSendIn(S, dt);
   clebStuTick(S, dt);
   if (S.fb > 0) { S.fb -= dt; if (S.fb <= 0) { S.q = null; clStuRender(S); } }
 }
@@ -12414,11 +12443,13 @@ function clStuSendIn(S, dt) { // steering: send when it changes, and keep remind
 function clStuInput(S, s, d) { S.inp.l = s > 0 ? 1 : 0; S.inp.r = s < 0 ? 1 : 0; S.inp.d = d ? 1 : 0; } // for tests and keys
 function clStuUse(S) {
   if (!S || !S.link || (S.ph !== 'race' && S.ph !== 'battle')) return false;
+  if (S.drv) return clTabUse(S);
   S.link.send('host', { t: 'use' }); const b = S.root.querySelector('.use'); if (b && b.classList) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 150); }
   return true;
 }
 function clStuCam(dt) { // a student tab: the camera circles your own kart on the grid
   const S = CL.s; if (!S) return;
+  if (S.drv) { clTabDrive(S, dt); return; }
   S.camA = (S.camA || 0) + dt * .25; fwd.set(Math.sin(K.heading), 0, Math.cos(K.heading));
   camera.position.set(K.pos.x + Math.cos(S.camA) * 6.5, 2.6, K.pos.z + Math.sin(S.camA) * 6.5); camera.lookAt(K.pos.x, .9, K.pos.z);
   updateConfetti(dt);
@@ -12444,6 +12475,7 @@ function clHint(S, txt) { // driving tips with a close button; once closed they 
 }
 function clDriveTxt(S) { const r = S.rs; if (S.ph === 'grid') return S.cd > 0 ? 'Race starts in ' + S.cd : 'Starting soon'; if (!r || !r.place) return 'Racing'; return (r.fin ? 'Finished ' : 'Lap ' + r.lap + ' of ' + r.laps + ', ') + clOrd(r.place) + ' of ' + r.of; }
 function clStuDrive(S) { // the race controller: place, lap, item and the map (updated in place, so held buttons stay held)
+  if (S.scr === 'tdrive') { clTabHud(S); return; }
   if (S.scr !== 'drive') return;
   const R = S.root, rs = S.rs || {}, em = R.querySelector('.strip em'); if (em) em.textContent = clDriveTxt(S);
   const box = R.querySelector('.item'), id = ITEM[rs.item] ? rs.item : '';
@@ -12458,7 +12490,7 @@ function clStuDrive(S) { // the race controller: place, lap, item and the map (u
   clStuMap(S);
 }
 function clStuMap(S) {
-  if (S.scr !== 'drive') return;
+  if (S.scr !== 'drive' && S.scr !== 'tdrive') return;
   const cv = S.root.querySelector('.map'); if (!cv || !cv.getContext) return;
   const g = cv.getContext('2d'), w = cv.width || 220, k = (w - 24) / 1000; if (!g) return;
   g.clearRect(0, 0, w, w);
@@ -12472,12 +12504,13 @@ function clStuMap(S) {
 }
 function clStuRender(S, force) {
   const ph = S.ph;
-  let scr = !S.link && !S.joined ? 'join' : !S.link ? 'join' : !S.joined ? 'wait' : ph === 'lobby' ? 'lobby' : ph === 'chase' && !S.late ? (S.crushT > 0 ? 'crush' : 'q') : (ph === 'race' || ph === 'grid') && !S.late ? 'drive' : ph === 'results' || ph === 'final' ? 'res' : 'wait';
+  let scr = !S.link && !S.joined ? 'join' : !S.link ? 'join' : !S.joined ? 'wait' : ph === 'lobby' ? 'lobby' : ph === 'chase' && !S.late ? (S.crushT > 0 ? 'crush' : 'q') : (ph === 'race' || ph === 'grid') && !S.late ? (S.drv ? 'tdrive' : 'drive') : ph === 'results' || ph === 'final' ? 'res' : 'wait';
   if (scr === 'join' && S.link) scr = 'wait';
   { const b = clebScr(S); if (b) scr = b; }
   if (scr === 'q' && !S.q && S.fb <= 0) { S.q = clNextQ(S); if (S.q && !S.phone && S.q.sayFirst && S.q.type !== 'pic') setTimeout(() => { if (CL.s === S && S.q) enSay(S.q.sayFirst); }, 250); }
   if (scr === S.scr && scr !== 'q' && scr !== 'res' && scr !== 'wait' && !force) return;
   S.scr = scr; const R = S.root; R.innerHTML = '';
+  if (!S.phone) clTabCls(scr === 'tdrive');
   if (clebRender(S, scr)) return;
   const p = S.phone ? 'clp' : 'cls';
   if (scr === 'join') {
@@ -12523,6 +12556,7 @@ function clStuRender(S, force) {
     R.append(clEl('p', null, 'The monster caught the whole class.'), clEl('p', null, 'Everyone starts again from question 1. Answer together to escape!'));
     return;
   }
+  if (scr === 'tdrive') { clTabRender(S); return; }
   if (scr === 'drive') {
     const strip = clEl('div', 'strip'); strip.append(clEl('span', null, ph === 'grid' ? 'Get ready' : 'Race!'), clEl('em', null, clDriveTxt(S))); R.appendChild(strip);
     const top = clEl('div', 'drv'), cv = clEl('canvas', 'map'), box = clEl('div', 'item'), img = clEl('img', 'ic');
@@ -12625,7 +12659,7 @@ on(window, 'keydown', e => {
   if (!CL.on || e.defaultPrevented || GAR.open || CS.open) return;
   if (e.code === 'Escape' && (CL.role === 'pick' || (CL.role === 'host' && CL.h && CL.h.phase === 'lobby'))) { clOff(true); e.preventDefault(); }
   if (CL.role === 'student' && CL.s && CL.s.scr === 'bq' && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || ''))) { if (clebKey(CL.s, e)) e.preventDefault(); }
-  if (CL.role === 'student' && CL.s && (CL.s.scr === 'drive' || CL.s.scr === 'bdrive') && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || ''))) {
+  if (CL.role === 'student' && CL.s && (CL.s.scr === 'drive' || CL.s.scr === 'bdrive' || CL.s.scr === 'tdrive') && !(e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || ''))) {
     const k = CL_KEYS[e.code]; if (k) { CL.s.inp[k] = 1; e.preventDefault(); } else if (e.code === 'KeyE' && !e.repeat) { clStuUse(CL.s); e.preventDefault(); }
   }
 });
@@ -12641,10 +12675,208 @@ function clFromUrl() { // ?class=host, or ?class=join&room=1234 (how "Open a stu
 const clState = () => {
   if (!CL.on) return null;
   if (CL.role === 'host') { const H = CL.h; return { role: 'host', room: H.room, phase: H.phase, round: H.round, rounds: H.cfg.rounds, students: clStuList().length, bar: H.bar, need: H.need, danger: H.danger, racing: H.inRace, caught: H.caught > 0, catches: H.catchN || 0 }; }
-  if (CL.role === 'student') { const S = CL.s; return { role: 'student', room: S.room, phase: S.ph, joined: !!S.joined }; }
+  if (CL.role === 'student') { const S = CL.s; return { role: 'student', room: S.room, phase: S.ph, joined: !!S.joined, tablet: !!S.drv }; }
   return { role: CL.role };
 };
 if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnPropertyDescriptors({ CL, CLASS_NET, CL_BAR, CL_POINTS, showClassPick, clHostStart, clJoinStart, clOff, clAddBots, clStartGame, clNextRound, clSkip, clEndNow, clToLobby, clPhoneOn, clPhoneOff, clStuList, clStuAnswer, clStuJoin, clWithQ, clNextQ, clQcfgOk, clMakeMonster, clFreeMonster, clState, clLoadTrack, clStuRender, clFromUrl, clCatch, clUnits, clNhSrc, CL_GRADE, clRaceEnd, clOnFinish, clStuInput, clStuUse, clStuDrive, CL_GAP, giveItem, SFX, get racers() { return racers; }, get live() { return live; }, get boxes() { return boxes; }, get kart() { return kart; }, get scene() { return scene; } }));
+
+/* =========================================================
+   CLASS GAME, TABLET RACE (Dec 15, Moe): after the chase each student drives their own kart on their own device.
+   The tablet loads the teacher's track, shows the race in 3D from behind the student's kart and runs it on the
+   game's own engine (the kart speeds up by itself; the student steers, drifts and uses items). About 5 times a
+   second the tablet tells the teacher's screen where its kart is ('pos'), and the teacher's screen sends every
+   kart's spot back to everyone ('gp'); each tablet shows its nearest 7 classmates as karts that can't be hit.
+   The big screen poses each student's kart from what their tablet reports, so places come from real driving.
+   If a tablet stops reporting (or is the test phone), the big screen drives that kart itself, as before.
+   Items: a tablet's items work on its own kart (boosts, shields); thrown items don't hit classmates yet.
+   ========================================================= */
+const CL_GHOSTS = 7, CL_GCACHE = 10;
+function clLaps() { return CL.h ? CL.h.cfg.laps : CL.s && CL.s.drv ? CL.s.drv.laps : RACE_LAPS; }
+
+/* ---------- the teacher's screen ---------- */
+function clTabGo(list) { // tell each student's device where its kart starts
+  const H = CL.h;
+  list.forEach((st, k) => {
+    st.pos = null; st.su = null; st.sl = null; st.posIt = '';
+    if (st.bot) return;
+    clSendTo(st, { t: 'go', trk: TR.id, laps: H.cfg.laps, u: -(6 + Math.floor(k / 4) * 4.6), lat: ((k % 4) - 1.5) * 2.6, k });
+  });
+}
+function clPosIn(st, m) { // a student's device says where its kart is
+  const H = CL.h; if (!H || !st.inRace || !st.r || st.bot || (H.phase !== 'grid' && H.phase !== 'race')) return;
+  const u = +m.u, l = +m.l, sp = +m.sp; if (!Number.isFinite(u) || !Number.isFinite(l) || !Number.isFinite(sp)) return;
+  const p = st.pos; let uu = THREE.MathUtils.clamp(u, -80, H.cfg.laps * LEN + 80);
+  if (p && H.phase === 'race') { const lim = p.u + (t - p.t) * MAXS * 1.7 + 4; if (uu > lim) uu = lim; } // a kart can't jump ahead faster than it can drive
+  if (H.phase === 'grid') uu = Math.min(uu, 0);
+  st.pos = { u: uu, l: THREE.MathUtils.clamp(l, -9, 9), sp: THREE.MathUtils.clamp(sp, 0, MAXS * 1.6), it: ITEM[m.it] ? m.it : '', t };
+}
+function clSelfDrive(st, dt, racing) { // true while the student's own device drives this kart (its latest spot is fresh)
+  const p = st.pos; if (!p || st.bot || t - p.t > 1.5) return false;
+  const r = st.r, sp = racing ? p.sp : 0, u = p.u + sp * Math.min(.5, t - p.t);
+  if (st.su == null || Math.abs(u - st.su) > 20) st.su = u; // ease toward the reported spot so the big screen moves smoothly
+  else { st.su += sp * dt; st.su += (u - st.su) * Math.min(1, dt * 5); }
+  st.sl = st.sl == null ? p.l : st.sl + (p.l - st.sl) * Math.min(1, dt * 5);
+  clPlace(st, st.su, st.sl, sp, dt);
+  if (p.it !== st.posIt || r.rolling || r.pending) { st.posIt = p.it; r.item = p.it || null; r.uses = p.it ? 1 : 0; r.rolling = false; r.pending = null; refreshBadge(r); } // the badge shows the item on the tablet
+  if (racing) checkLaps(r);
+  return true;
+}
+function clGpSend() { // every kart's spot, for the students' tablets
+  const H = CL.h; if (!H || !H.raceList) return;
+  clBroadcast({ t: 'gp', p: H.raceList.map(st => st.inRace && st.r ? [+st.r.s.prog.toFixed(1), +racerLat(st.r).toFixed(1), Math.round(Math.max(0, st.r.s.speed)), st.r.done ? 1 : 0] : 0) });
+}
+const clLook = st => st.char + '|' + KART_SLOTS.map(s => Math.max(0, s.list.findIndex(i => i.id === st.kart[s.key]))).join(','); // racer and kart parts, short
+
+/* ---------- a student's tablet ---------- */
+function clTabMsg(S, m) {
+  if (m.t === 'trk') { // names and looks of the racers, for the karts drawn on the tablet
+    S.tnm = Array.isArray(m.nm) ? m.nm.slice(0, CL_MAX).map(x => clName(x)) : null;
+    S.tlk = Array.isArray(m.lk) ? m.lk.slice(0, CL_MAX).map(x => typeof x === 'string' && x.length < 80 ? x : '') : null;
+    return false; // the map still reads it
+  }
+  if (m.t === 'go') {
+    if (S.phone) return true;
+    if (S.ph === 'grid' || S.ph === 'race') clTabStart(S, m); else S.goMsg = m; // the phase message can arrive just after this one
+    return true;
+  }
+  if (m.t === 'gp') {
+    if (Array.isArray(m.p) && m.p.length <= CL_MAX) { S.gp = m.p.map(q => Array.isArray(q) && q.length >= 3 && Number.isFinite(q[0]) && Number.isFinite(q[1]) && Number.isFinite(q[2]) ? [q[0], q[1], q[2], q[3] === 1 ? 1 : 0] : null); S.gpT = t; }
+    return true;
+  }
+  return false;
+}
+function clTabPhase(S, was) {
+  if (S.ph !== 'grid' && S.ph !== 'race') { S.goMsg = null; if (S.drv) clTabStop(S); return; }
+  if (S.goMsg && !S.drv && !S.late) { const g = S.goMsg; S.goMsg = null; clTabStart(S, g); }
+}
+function clTabCls(on) { const f = $('clStuFull'); if (f && f.classList) f.classList.toggle('tdr', !!on); }
+function clTabStart(S, m) {
+  if (S.phone || S.late || !S.joined || CL.role !== 'student' || CL.s !== S) return false;
+  const def = TRACKS.find(d => d.id === m.trk); if (!def) return false;
+  clTabStop(S);
+  if (GAR.open) garClose(false); if (CS.open) csClose();
+  try { if (!TR || TR.id !== def.id) { const st = race.state; race.state = 'off'; loadTrack(def.id); race.state = st; } } // the teacher's track (the class game places its own karts)
+  catch (e) { return false; }
+  const D = S.drv = { laps: [1, 2, 3].includes(m.laps) ? m.laps : RACE_LAPS, k: Math.max(0, m.k | 0), c: { steer: 0, gas: false, brake: false, drift: false }, started: false, fin: false, goT: 0, sendT: 0, hudT: 0, buildT: 0,
+    gh: new Map(), gw: new THREE.Group(), cam0: camOverride, q0: quality, coin: coinMesh.visible };
+  scene.add(D.gw);
+  for (const o of live) release(o); live.length = 0; clearFx();
+  if (player.rolling) clearTimeout(rollTimer);
+  racers.length = 0; racers.push(player);
+  resetRacer(player, THREE.MathUtils.clamp(+m.u || -6, -80, 0), THREE.MathUtils.clamp(+m.lat || 0, -8, 8)); resetFx(); refreshSlot();
+  kart.visible = true; blob.visible = true; itemWorld.visible = true; coinMesh.visible = false;
+  for (const b of boxes) { b.state = 'up'; b.spawn = 1; } for (const x of [boxShell, boxCore, boxRing]) x.visible = true;
+  camOverride = false; if (quality === 'high') setQuality('fast'); // lighter graphics on tablets
+  race.time = 0; S.inp.l = S.inp.r = S.inp.d = 0;
+  clStuRender(S, true);
+  return true;
+}
+function clTabStop(S) {
+  const D = S && S.drv; if (!D) return; S.drv = null;
+  for (const g of D.gh.values()) { D.gw.remove(g.r.obj); for (const x of g.r.own) x.dispose(); } D.gh.clear(); scene.remove(D.gw);
+  for (const o of live) release(o); live.length = 0; clearFx();
+  clearRacerFx(player); player.item = null; player.uses = 0; player.pending = null;
+  coinMesh.visible = D.coin; camOverride = D.cam0; if (D.q0 === 'high' && quality !== 'high') setQuality('high');
+  parkPlayer(); camera.fov = 50; camera.updateProjectionMatrix(); SFX.engineOff();
+  clTabCls(false);
+}
+function clTabDrive(S, dt) { // one frame of the student's own race
+  const D = S.drv, c = D.c, racing = S.ph === 'race';
+  if (racing && !D.started) { D.started = true; race.time = 0; D.goT = 1.2; SFX.play('go'); }
+  if (racing) race.time += dt; if (D.goT > 0) D.goT -= dt;
+  if (player.done) aiControl(player, dt, c); // finished: the kart rolls on by itself
+  else if (racing) { c.steer = (S.inp.l ? 1 : 0) - (S.inp.r ? 1 : 0); c.gas = true; c.brake = false; c.drift = !!S.inp.d; }
+  else { c.steer = 0; c.gas = c.brake = c.drift = false; }
+  stepKart(player, c, dt);
+  if (racing) { checkLaps(player); if (player.done && !D.fin) { D.fin = true; SFX.play('finish', .8); startConfetti(.5); clTabSend(S); } }
+  if (S.rs && S.rs.place > 0) player.place = S.rs.place; // item luck follows the place in the class race
+  for (const r of racers) tickFx(r, dt);
+  boxesCollide(); updateLive(dt); updateShows(dt); updateBurst(dt);
+  bubbleMat.uniforms.tm.value = t; IMAT.rainbow.color.setHSL((t * .5) % 1, .9, .58); IMAT.rainbow.emissive.copy(IMAT.rainbow.color);
+  afterPlayerStep(dt);
+  clTabGhosts(S, dt);
+  engines(); updateConfetti(dt);
+  if ((D.sendT -= dt) <= 0) clTabSend(S);
+  if ((D.hudT -= dt) <= 0) { D.hudT = .15; clTabHud(S); }
+}
+function clTabSend(S) { // where this kart is, for the big screen (about 5 times a second)
+  const D = S.drv; D.sendT = .2; if (!S.link) return;
+  S.link.send('host', { t: 'pos', u: +player.s.prog.toFixed(1), l: +racerLat(player).toFixed(2), sp: +Math.max(0, player.s.speed).toFixed(1), it: player.item && !player.rolling ? player.item : '', f: player.done ? 1 : 0 });
+}
+function clTabUse(S) { const ok = useHeld(player); const b = S.root.querySelector('.use'); if (b && b.classList) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 150); } clTabHud(S); return ok; }
+
+/* ---------- classmates on the tablet: the nearest 7, posed from the big screen's updates ---------- */
+function clTabGhosts(S, dt) {
+  const D = S.drv, G = S.gp; if (!G) return;
+  const age = Math.min(.8, t - S.gpT), myU = player.s.prog, near = [];
+  G.forEach((q, i) => { if (q && i !== D.k) { const u = q[0] + q[2] * age; near.push([Math.abs(u - myU), i, u, q[1], q[2]]); } });
+  near.sort((a, b) => a[0] - b[0]); const want = near.slice(0, CL_GHOSTS), keep = new Set(want.map(w => w[1]));
+  for (const [i, g] of D.gh) if (!keep.has(i)) g.r.obj.visible = false;
+  D.buildT -= dt;
+  for (const w of want) {
+    let g = D.gh.get(w[1]);
+    if (!g) { if (D.buildT > 0) continue; g = clGhostMake(S, w[1]); D.buildT = .25; if (!g) continue; } // at most one new kart every quarter second
+    g.used = t; g.r.obj.visible = true;
+    if (g.u == null || Math.abs(w[2] - g.u) > 20) { g.u = w[2]; g.lat = w[3]; } else { g.u += w[4] * dt; g.u += (w[2] - g.u) * Math.min(1, dt * 4); g.lat += (w[3] - g.lat) * Math.min(1, dt * 4); }
+    clPlace(g, g.u, g.lat, w[4], dt);
+  }
+  if (D.gh.size > CL_GCACHE) { // keep a few spare karts ready; drop the oldest beyond that
+    const old = [...D.gh].filter(([i]) => !keep.has(i)).sort((a, b) => a[1].used - b[1].used);
+    while (D.gh.size > CL_GCACHE && old.length) { const [i, g] = old.shift(); D.gw.remove(g.r.obj); for (const x of g.r.own) x.dispose(); D.gh.delete(i); }
+  }
+}
+function clGhostMake(S, i) {
+  const D = S.drv, lk = (S.tlk && S.tlk[i]) || '', bar = lk.indexOf('|'), ch = bar > 0 ? lk.slice(0, bar) : '', ix = bar > 0 ? lk.slice(bar + 1).split(',') : [];
+  const kc = {}; KART_SLOTS.forEach((s, k) => { const it = s.list[ix[k] | 0]; if (it) kc[s.key] = it.id; });
+  const st = { char: CHAR_BY[ch] ? ch : DEFAULT_CHAR, kart: kartCfg(kc), n: i, name: (S.tnm && S.tnm[i]) || 'Racer' };
+  let r; try { r = buildAIKart(clKartCh(st), 200 + i); } catch (e) { return null; }
+  r.s.pos.set(0, 0, 0); D.gw.add(r.obj);
+  const g = { r, used: t, u: null, lat: 0, turbo: 0, hop: 0, spin: 0 }; g.r.cl = null; D.gh.set(i, g); return g;
+}
+
+/* ---------- the tablet's race screen: the 3D race fills the screen, the buttons sit at the edges ---------- */
+function clHold(S, txt, key, cls, label) {
+  const b = clBtn(txt, null, cls); b.setAttribute('aria-label', label);
+  const set = v => e => { S.inp[key] = v; if (b.classList) b.classList.toggle('on', !!v); if (e && e.cancelable) e.preventDefault(); };
+  b.onpointerdown = e => { try { b.setPointerCapture(e.pointerId); } catch (x) { } set(1)(e); };
+  b.onpointerup = b.onpointercancel = b.onlostpointercapture = set(0); b.oncontextmenu = e => e.preventDefault();
+  return b;
+}
+function clTabRender(S) {
+  const R = S.root, top = clEl('div', 'tdTop'), cv = clEl('canvas', 'map'), box = clEl('div', 'tdItem'), img = clEl('img', 'ic');
+  cv.width = cv.height = 220; cv.setAttribute('aria-label', 'Map of the race'); img.alt = ''; img.hidden = true;
+  box.append(img, clEl('b', 'nm', 'No item'));
+  top.append(cv, clEl('em', 'tdTx', clTabTxt(S)), box, clBtn('Leave', () => clStuQuit(S), 'tdLeave'));
+  const left = clEl('div', 'tdL'), right = clEl('div', 'tdR'), use = clBtn('Use item', () => clStuUse(S), 'use'); use.disabled = true;
+  left.append(clHold(S, '◀', 'l', 'lt', 'Steer left'), clHold(S, '▶', 'r', 'rt', 'Steer right'));
+  right.append(use, clHold(S, 'Drift', 'd', 'dr', 'Drift'));
+  R.append(top, clEl('div', 'tdCd', ''), left, right);
+  const tip = clHint(S, 'Your kart speeds up by itself. Steer with ◀ ▶ or the arrow keys, hold Drift or Shift round corners, and tap Use item or E.');
+  if (!S.hintOff) { const w = clEl('div', 'tdHint'); w.appendChild(tip); R.appendChild(w); }
+  clTabHud(S);
+}
+function clTabTxt(S) {
+  if (S.ph === 'grid') return S.cd > 0 ? 'Race starts in ' + S.cd : 'Get ready';
+  const r = S.rs, D = S.drv, lap = Math.max(1, Math.min(D ? D.laps : 3, Math.floor(Math.max(0, player.s.prog) / LEN) + 1)), L = D ? D.laps : 3;
+  if (D && D.fin) return 'Finished' + (r && r.place ? ' ' + clOrd(r.place) : '') + '!';
+  return 'Lap ' + lap + ' of ' + L + (r && r.place ? ', ' + clOrd(r.place) + ' of ' + r.of : '');
+}
+function clTabHud(S) {
+  if (S.scr !== 'tdrive') return;
+  const R = S.root, tx = R.querySelector('.tdTx'), v = clTabTxt(S); if (tx && tx.textContent !== v) tx.textContent = v;
+  const cd = R.querySelector('.tdCd'), cv = S.ph === 'grid' ? (S.cd > 0 && S.cd <= 5 ? String(S.cd) : '') : S.drv && S.drv.goT > 0 ? 'GO!' : '';
+  if (cd && cd.textContent !== cv) cd.textContent = cv;
+  const id = player.item && ITEM[player.item] ? player.item : '', roll = !!(player.rolling || player.pending), box = R.querySelector('.tdItem');
+  if (box) {
+    const img = box.querySelector('.ic'), nm = box.querySelector('.nm');
+    if (img) { img.hidden = !id || roll; if (id && img.src !== ITEM[id].icon) img.src = ITEM[id].icon; }
+    const n = roll ? 'Spinning…' : id ? ITEM[id].name + (player.uses > 1 ? ' ×' + player.uses : '') : 'No item'; if (nm && nm.textContent !== n) nm.textContent = n;
+    if (box.classList) box.classList.toggle('has', !!id && !roll);
+  }
+  const ub = R.querySelector('.use'); if (ub) ub.disabled = !id || roll || S.ph !== 'race' || player.done;
+  clStuMap(S);
+}
+if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnPropertyDescriptors({ clTabStart, clTabStop, clTabDrive, clTabMsg, clPosIn, clSelfDrive, clGpSend, clLook, clLaps, get tabPlayer() { return player; }, get tabTrack() { return TR; }, get tabQuality() { return quality; } }));
 
 
 /* =========================================================
