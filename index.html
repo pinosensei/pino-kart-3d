@@ -909,6 +909,46 @@ body.mp2 .ebitems .ebitem{min-height:88px}
 .ebrt b{font-size:28px}.ebrt span{font-weight:800}.ebrt small{color:#56607e}
 .ebtt{font-style:normal;font-size:12px;font-weight:800;border-radius:8px;padding:1px 6px;margin-left:4px;color:#fff}
 .ebtt.t0{background:#ef4444}.ebtt.t1{background:#3b82f6}
+/* ---- Dec 15: one screen at a time, smooth panels, roomier garage and shop ---- */
+body.csopen .panel{visibility:hidden}
+body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
+@keyframes pnlin{from{opacity:0}}
+.csel:not([hidden]) .csside:not([hidden]){animation:csin .26s cubic-bezier(.2,.9,.3,1)}
+@keyframes csin{from{opacity:0;transform:translateX(36px)}}
+@keyframes csup{from{opacity:0;transform:translateY(36px)}}
+.gar .csside{gap:8px}
+.gar .csside>*{flex-shrink:0}
+.gar .csside h2{font-size:25px}
+.gar .cssub{font-size:14px;line-height:1.3}
+.csside .ggrid,.csside .shgrid{flex:1 1 auto;min-height:150px;max-height:none;grid-auto-rows:max-content;align-content:start;overscroll-behavior:contain}
+.gtabs{gap:5px}.gtabs button{min-height:34px;padding:0 10px;font-size:14px}
+.gstats{padding:6px 12px;gap:1px;border-radius:14px}
+.gsh b{font-size:14px}.gsh small{font-size:11px}
+.gst{grid-template-columns:82px 1fr 24px;gap:6px;font-size:12px;line-height:1.3}
+.gst u{height:7px}.gst b{font-size:12px}
+.gbtns{grid-template-columns:auto 1fr 1fr 1.3fr;gap:6px}
+.gbtns button{min-height:42px;padding:0 10px;font-size:15px;border-radius:12px}
+.gbtns .csback,.shact .csback{background:#fff;box-shadow:inset 0 0 0 2px #dde3ef;color:#3c4566;padding:0 14px}
+.shact{display:flex;gap:6px}
+.shact .csback{min-height:44px;border-radius:12px;font-size:15px}
+.shact #shAction{flex:1;min-height:44px;font-size:17px}
+.shmodes button{min-height:36px;font-size:15px}
+.shcats{gap:5px}.shcats button{min-height:32px}
+.shfilter button{min-height:28px}
+.shinfo{min-height:0;padding:8px 12px}
+.shih b{font-size:17px}
+.shinfo p{margin-top:4px}
+.gar .csside .note{font-size:12px;line-height:1.3}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .csel.gar{grid-template-rows:minmax(190px,36vh) 1fr}
+  .csel:not([hidden]) .csside:not([hidden]){animation-name:csup}
+  #gSide>.cssub{display:none}
+  .gar .csside h2{font-size:22px}
+  .csside .ggrid,.csside .shgrid{min-height:130px}
+}
+@media (prefers-reduced-motion:reduce){
+  body:not(.csopen) .panel:not(.podium),.csel:not([hidden]) .csside:not([hidden]){animation:none}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -1361,8 +1401,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
     <div class="gtabs" id="gTabs" role="tablist" aria-label="Kart parts"></div>
     <div class="ggrid" id="gGrid" role="listbox" aria-label="Choices"></div>
     <div class="gstats" id="gStats"></div>
-    <div class="csbtns"><button type="button" id="gReset">Reset</button><button type="button" id="gShop">Shop</button><button type="button" class="go" id="gConfirm">Confirm</button></div>
-    <button type="button" class="csback" id="gBack">Back</button>
+    <div class="csbtns gbtns"><button type="button" class="csback" id="gBack">Back</button><button type="button" id="gReset">Reset</button><button type="button" id="gShop">Shop</button><button type="button" class="go" id="gConfirm">Confirm</button></div>
     <p class="note">Your kart is saved on this device. Only the body changes how it drives; paint, wheels and the rest are just for looks.</p>
   </aside>
   <aside class="csside shopside" id="shopSide" hidden>
@@ -1375,8 +1414,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
     <div class="shfilter" id="shFilter" role="group" aria-label="Rarity"></div>
     <div class="shgrid" id="shGrid" role="listbox" aria-label="Items"></div>
     <div class="shinfo" id="shInfo" aria-live="polite"></div>
-    <button type="button" class="go" id="shAction">Buy</button>
-    <button type="button" class="csback" id="shBack">Back</button>
+    <div class="shact"><button type="button" class="csback" id="shBack">Back</button><button type="button" class="go" id="shAction">Buy</button></div>
     <p class="note">Practice Coins are for practice only and stay on this device. They are separate from NH Interactive coins and are never turned into them.</p>
     <details class="shdev" id="shDev" hidden><summary>Developer tools (testing only)</summary>
       <div class="shdevrow"><button type="button" id="shDev100">+100</button><button type="button" id="shDev1k">+1,000</button><button type="button" id="shDev10k">+10,000</button><button type="button" id="shDevZero">Set to 0</button></div>

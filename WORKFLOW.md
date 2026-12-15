@@ -694,3 +694,23 @@ Moe tried Solo English Battle and said "Start Team Battle". This builds Phase 2 
 
 **To undo**
 - Revert this commit. The pages before this change are kept in the prototype folder as `v21-main-online/index-before-racestart.html` and `v19-class-battle/index-before-racestart.html`.
+
+## Menus and Kart Garage: one screen at a time, more room (Dec 15)
+
+**What Moe saw**
+- Opening Inventory (or Shop, or the Kart Garage) from Choose a mode left the mode menu showing on the left with no way to close it. The garage's 3D area is see-through, so the menu behind it showed through.
+- In the Shop and Inventory the item cards were squashed into thin strips, and the item details ran under the Equipped and Back buttons.
+- In the Kart Garage the Stats box and the big buttons left little room to see the part names, with empty space at the bottom.
+
+**What changed (only the page's look; no game code changed)**
+- While the racer screen, garage, shop or inventory is open, every menu panel behind it is hidden. Back brings the mode menu back with a short fade. The side panel slides in when it opens (slides up on phones and tablets in portrait). Turned off for people who ask their device for less motion.
+- The part and item grids now fill all the free space in the side panel and scroll inside it, and cards keep their full size. Nothing else in the panel can shrink, so nothing overlaps.
+- Kart Garage: smaller title, tabs and Stats box (thinner bars, smaller text). Back, Reset, Shop and Confirm sit in one row of smaller buttons. On phones the stage above is a little shorter and the line under the title is hidden.
+- Shop and Inventory: Back and the Buy or Equip button share one row; tabs, categories and filters are a little smaller.
+- The free shop (`allFree`), the online Class room, every mode and all saved data are unchanged. The class copy (`class/`) was not touched.
+
+**Not checked**
+- No browser could be started here, so the layout was checked only by reading the CSS. The game's script is byte-for-byte the same as before.
+
+**To undo**
+- Revert this commit. The page before this change is kept in the prototype folder as `v22-menu-polish/index-before-menupolish.html`.
