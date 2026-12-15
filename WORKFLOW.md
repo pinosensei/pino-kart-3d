@@ -679,3 +679,18 @@ Moe tried Solo English Battle and said "Start Team Battle". This builds Phase 2 
 
 **To undo**
 - Revert this commit. The pages before the fix are kept in the prototype folder as `v21-main-online/index-before-beatfix.html` and `v19-class-battle/index-before-beatfix.html`.
+
+## Race start: 10-second countdown, tips with a close button, more patience (Dec 15)
+
+**What Moe saw**
+- After the monster chase, the tablet showed the race controller (map, item box, ◀ Drift ▶ buttons and a line of driving tips) with no way to close it, and about 10 seconds later the student was put out of the game.
+
+**What changed**
+- The countdown before each race is now 10 seconds (`CL_GRID`), shown on the big screen and on every student's device ("Race starts in 10…"). The teacher's screen sends the count with its heartbeat, so the tablet counts along.
+- During the countdown the tablet says "Look at the big screen! The race is there, and this is your steering wheel."
+- The driving tips have a ✕ close button. Once closed they stay closed for the rest of that game.
+- A student's device now waits 20 seconds without news from the teacher before it gives up (was 9), so a slow school Wi-Fi moment doesn't put students out.
+- The put-out after about 10 seconds matches the heartbeat bug fixed earlier today (commit 30bab31); a device that still had the older page would do exactly this. On a Firebase test server, a student with the new page stayed in from the lobby through the chase, the 10-second countdown, the race and the results.
+
+**To undo**
+- Revert this commit. The pages before this change are kept in the prototype folder as `v21-main-online/index-before-racestart.html` and `v19-class-battle/index-before-racestart.html`.

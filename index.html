@@ -11996,8 +11996,8 @@ function clGrid() { // a normal race on the real kart engine; the most helpful i
   for (const o of live) release(o); live.length = 0; clearFx();
   for (const b of boxes) { b.state = 'up'; b.spawn = 1; }
   for (const m of [boxShell, boxCore, boxRing]) m.visible = true; itemWorld.visible = true;
-  race.time = 0; H.raceT = 0; H.firstFin = 0; H.finN = 0; H.cd = 3; H.mon.obj.visible = false; stopConfetti();
-  clSetPhase('grid'); clBanner('3', null, .9); SFX.play('beep');
+  race.time = 0; H.raceT = 0; H.firstFin = 0; H.finN = 0; H.cd = CL_GRID; H.mon.obj.visible = false; stopConfetti();
+  clSetPhase('grid'); clBanner(String(CL_GRID), 'Look at the big screen! Steer from your tablet.', .9); SFX.play('beep'); clBroadcast({ t: 'beat', ph: 'grid', cd: CL_GRID });
   H.trk = clTrackMsg(); clBroadcast(H.trk);
 }
 function clOnFinish(r) { // the game's lap counter calls this when a student's kart finishes
@@ -12157,12 +12157,13 @@ function clChaseUpdate(dt, list) {
   trackAt((head + mon.u) / 2 + (front ? 4 : 0), iv3); cam.look.copy(iv3).setY(2);
   CL.sunAt = CL.sunV.copy(iv3);
 }
+const CL_GRID = 10; // seconds of countdown before each race (Moe, Dec 15)
 function clRaceUpdate(dt, list) { // a normal race: every kart on the game's own engine, with items
   const H = CL.h, laps = H.cfg.laps, dist = laps * LEN;
   if (H.phase === 'grid') {
-    const n = 3 - Math.floor(H.phT);
-    if (n !== H.cd && n > 0) { H.cd = n; clBanner(String(n), null, .9); SFX.play('beep'); }
-    if (H.phT >= 3) { H.cd = 0; clSetPhase('race'); race.time = 0; clBanner('GO!', 'Grab item boxes and use your power-ups!', 1.2); SFX.play('go'); }
+    const n = CL_GRID - Math.floor(H.phT);
+    if (n !== H.cd && n > 0) { H.cd = n; clBanner(String(n), n > 3 ? 'Look at the big screen! Steer from your tablet.' : null, .9); if (n <= 3) SFX.play('beep'); clBroadcast({ t: 'beat', ph: 'grid', cd: n }); }
+    if (H.phT >= CL_GRID) { H.cd = 0; clSetPhase('race'); race.time = 0; clBanner('GO!', 'Grab item boxes and use your power-ups!', 1.2); SFX.play('go'); }
   }
   const racing = H.phase === 'race'; if (racing) { race.time += dt; H.raceT = race.time; }
   const act = list.filter(s => s.inRace && s.r);
@@ -12290,6 +12291,7 @@ function clStuLeave(S) { S.joinN = (S.joinN || 0) + 1; S.joinP = false; if (S.li
 function clStuMsg(S, m) {
   if (m.from !== 'host') return;
   S.hostT = t; S.lost = false;
+  if (m.t === 'beat' && m.ph === 'grid' && m.cd > 0) { S.cd = Math.min(60, m.cd | 0); clStuDrive(S); }
   if (clebStuMsg(S, m)) return;
   if (m.t === 'nope') { S.err = String(m.why || 'Could not join.').slice(0, 120); clStuLeave(S); S.scr = ''; S.ph = 'join'; clStuRender(S); return; }
   if (m.t === 'welcome') { S.joined = true; S.name = clName(m.name); SFX.play('cljoin', .5); }
@@ -12357,7 +12359,7 @@ function clStuUpdate(S, dt) {
   if (S.link) S.link.pump();
   if (!S.link) return;
   S.ping -= dt; if (S.ping <= 0) { S.ping = 3; S.link.send('host', { t: 'ping' }); }
-  if (t - S.hostT > 9 && !S.lost) { S.lost = true; S.err = clLostWhy(S); clStuLeave(S); S.ph = 'join'; S.scr = ''; clStuRender(S); return; }
+  if (t - S.hostT > 20 && !S.lost) { S.lost = true; S.err = clLostWhy(S); clStuLeave(S); S.ph = 'join'; S.scr = ''; clStuRender(S); return; }
   if (S.joined && !S.phone) { // a tab: send the racer and kart picked in the 3D garage
     const lo = myCharId + '|' + JSON.stringify(myKart);
     if (lo !== S.sent && !GAR.open && !CS.open) { S.sent = lo; S.char = myCharId; S.kart = { ...myKart }; S.link.send('host', { t: 'loadout', char: S.char, kart: S.kart }); if (S.scr === 'lobby') clStuRender(S, true); }
@@ -12396,7 +12398,13 @@ function clStuStrip(S) { // the bars at the top of the question screen
   if (ml) ml.textContent = near > .65 ? 'The monster is close! Answer!' : 'Monster';
 }
 function clStripTxt(S) { return 'Safety ' + Math.round(Math.min(1, S.bar) * 100) + '%'; }
-function clDriveTxt(S) { const r = S.rs; if (S.ph === 'grid') return 'Starting soon'; if (!r || !r.place) return 'Racing'; return (r.fin ? 'Finished ' : 'Lap ' + r.lap + ' of ' + r.laps + ', ') + clOrd(r.place) + ' of ' + r.of; }
+function clHint(S, txt) { // driving tips with a close button; once closed they stay closed for this game
+  if (S.hintOff) return clEl('span');
+  const p = clEl('p', 'hint', txt), x = clBtn('✕', () => { S.hintOff = true; if (p.parentNode) p.parentNode.removeChild(p); }, 'hx');
+  p.style.cssText = 'position:relative;padding-right:44px'; x.style.cssText = 'position:absolute;right:0;top:50%;transform:translateY(-50%);width:36px;height:36px;min-width:0;padding:0;border-radius:50%;font-size:16px;line-height:36px';
+  x.setAttribute('aria-label', 'Close the tips'); x.title = 'Close'; p.appendChild(x); return p;
+}
+function clDriveTxt(S) { const r = S.rs; if (S.ph === 'grid') return S.cd > 0 ? 'Race starts in ' + S.cd : 'Starting soon'; if (!r || !r.place) return 'Racing'; return (r.fin ? 'Finished ' : 'Lap ' + r.lap + ' of ' + r.laps + ', ') + clOrd(r.place) + ' of ' + r.of; }
 function clStuDrive(S) { // the race controller: place, lap, item and the map (updated in place, so held buttons stay held)
   if (S.scr !== 'drive') return;
   const R = S.root, rs = S.rs || {}, em = R.querySelector('.strip em'); if (em) em.textContent = clDriveTxt(S);
@@ -12492,7 +12500,8 @@ function clStuRender(S, force) {
     };
     pad.append(hold('◀', 'l', 'lt', 'Steer left'), hold('Drift', 'd', 'dr', 'Drift'), hold('▶', 'r', 'rt', 'Steer right'));
     const use = clBtn('Use item', () => clStuUse(S), 'use'); use.disabled = true;
-    R.append(pad, use, clEl('p', 'hint', S.phone ? 'Your kart drives itself. Hold ◀ or ▶ to steer, Drift to slide round corners, and tap Use item.' : 'Your kart drives itself. Steer with ◀ ▶ or the arrow keys, drift with Drift or Shift, and use items with Use item or E.'));
+    if (S.ph === 'grid') R.insertBefore((e => { e.style.cssText = 'font-weight:700;text-align:center;margin:6px 0'; return e; })(clEl('p', 'look', 'Look at the big screen! The race is there, and this is your steering wheel.')), top);
+    R.append(pad, use, clHint(S, S.phone ? 'Your kart drives itself. Hold ◀ or ▶ to steer, Drift to slide round corners, and tap Use item.' : 'Your kart drives itself. Steer with ◀ ▶ or the arrow keys, drift with Drift or Shift, and use items with Use item or E.'));
     const bs = clEl('div', 'btns'); bs.appendChild(clBtn('Leave', () => clStuQuit(S))); R.appendChild(bs);
     clStuDrive(S); return;
   }
