@@ -754,3 +754,14 @@ Teachers saw students racing a lot, so Moe asked for English questions in solo r
 - Built by `patch24-race-questions.py` (main) and `patch-cls.py` (class page) in the prototype folder `v24-race-questions/`. `PinoKart.version` is `0.20.0-race-questions` / `0.20.0-class-race-questions`.
 - Tested in-page (`t-rq24.mjs`, `t-rq24-class.mjs` host and tablet, `t-dash24.mjs`, both pages); older tests give the same results apart from the version name. Not tested on real tablets, in a live Firebase room, or with sound.
 - Undo: revert this commit. Backups: `v24-race-questions/` (pages before and after).
+
+## 10 questions before every solo race, then one every 20 seconds (Dec 15)
+
+Moe asked: "before the race starts answer 10 questions then race. during every after 20 seconds question pops up and when hit by enemy question again".
+
+- Quick Race, every Grand Prix race and Time Trial: 10 English questions while the countdown waits (`RQ_PRE`), then the race starts. A Time Trial restart doesn't ask the 10 again.
+- In the race: the "English question is coming" countdown starts at 17 s and the question pops at 20 s of race time, then again every 20 s after each question (`RQ_EVERY`). No cap of 5 any more, and no extra question at the finish line.
+- Hit by a rocket or an enemy shot: one question, one more if wrong (unchanged). The next 20 s question waits at least 6 s after a hit question.
+- HUD pill shows right answers in the race; results show "A of 10 before the race · B of C in the race".
+- API: `PinoKart.raceQuestions` → `{ on, beforeRace: 10, everySeconds: 20, firstAfter: 20, level }`.
+- Versions: main 0.20.2-race-every-20s, class page 0.20.2-class-race-every-20s. Backups: pino-kart-prototype/v24-race-questions/every20/.

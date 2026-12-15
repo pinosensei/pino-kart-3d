@@ -983,7 +983,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
 </div>
 <div class="ihud" id="ihud" hidden>
   <div class="slot empty" id="slot" aria-label="Item slot"><img id="slotImg" alt=""><b id="slotN" hidden></b><span class="key">E</span></div>
-  <div class="istat"><div class="pill" id="slotName" aria-live="polite">No item</div><div class="pill place" id="placeBox"><b id="place">1st</b><small id="placeOf">of 1</small></div><div class="pill bals" id="balBox" hidden><span id="balIcons" aria-hidden="true"></span><small id="balTxt"></small></div><div class="pill eq" id="eBox" hidden><span class="ei" aria-hidden="true">ABC</span><b id="eScore">0/0</b><small>right</small></div><div class="pill eq rq" id="rqBox" hidden><span class="ei" aria-hidden="true">ABC</span><b id="rqScore">0/5</b><small>English</small></div><div class="pill coins" id="coinBox" title="Race coins"><img id="coinIco" alt="Coins"><b id="coins">0</b></div><div class="pill gptag" id="gpTag" hidden></div></div>
+  <div class="istat"><div class="pill" id="slotName" aria-live="polite">No item</div><div class="pill place" id="placeBox"><b id="place">1st</b><small id="placeOf">of 1</small></div><div class="pill bals" id="balBox" hidden><span id="balIcons" aria-hidden="true"></span><small id="balTxt"></small></div><div class="pill eq" id="eBox" hidden><span class="ei" aria-hidden="true">ABC</span><b id="eScore">0/0</b><small>right</small></div><div class="pill eq rq" id="rqBox" hidden><span class="ei" aria-hidden="true">ABC</span><b id="rqScore">0 ✓</b><small>English</small></div><div class="pill coins" id="coinBox" title="Race coins"><img id="coinIco" alt="Coins"><b id="coins">0</b></div><div class="pill gptag" id="gpTag" hidden></div></div>
 </div>
 <div class="dock">
   <button type="button" class="dockgar pill" id="dockGarage" title="Open the kart garage (K)"><canvas id="dockKartPic" width="80" height="80" aria-hidden="true"></canvas>Customize your kart</button>
@@ -1166,7 +1166,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <p class="note">Practice record: saved on this device only. Answers give no Practice Coins; road coins are banked as in a Quick Race.</p>
 </div>
 <div class="panel wide" id="rqMenu" role="dialog" aria-labelledby="rqTitle" hidden>
-  <h2 id="rqTitle">English questions</h2><p id="rqLead">Every race asks 5 English questions. The first comes after 20 seconds. A hit from a rocket or a shot asks one more. The race waits while you answer.</p>
+  <h2 id="rqTitle">English questions</h2><p id="rqLead">Answer 10 English questions before every race. During the race, a question comes every 20 seconds. A hit from a rocket or a shot asks one more. The race waits while you answer.</p>
   <div class="seg rqlv" role="radiogroup" aria-label="Level">
     <button type="button" role="radio" id="rqLnh">NH Interactive<small>Grade 7–9, by unit</small></button>
     <button type="button" role="radio" id="rqLes">Elementary<small>Words and pictures</small></button>
@@ -7705,7 +7705,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.20.0-class-race-questions',
+  version: '0.20.2-class-race-every-20s',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -7798,7 +7798,7 @@ const PinoKartAPI = Object.freeze({
   get englishPacks() { return enPacks().map(p => Object.freeze({ id: p.id, name: p.name, level: p.level, kind: enKindOf(p), questions: enList(p).length, custom: !!p.custom })); },
   addQuestionPack: pack => enAddPack(pack),
   // phase 24: English questions in solo races (Quick Race, Grand Prix, Time Trial); on unless the dashboard turns them off
-  get raceQuestions() { return Object.freeze({ on: RQ.on, perRace: RQ_N, firstAfter: RQ_FIRST, level: rqLevel() }); },
+  get raceQuestions() { return Object.freeze({ on: RQ.on, beforeRace: RQ_PRE, everySeconds: RQ_EVERY, firstAfter: RQ_EVERY, level: rqLevel() }); },
   setRaceQuestions: on => { RQ.on = !!on; if (!RQ.on) rqStop(); rqUI(race.state); return RQ.on; },
   get englishResult() { return EN.result || null; },
   get classGame() { return clState(); }, // the Class Game test: role, room, phase, round, students, safety bar
@@ -8457,7 +8457,8 @@ function renderTTMenu() {
 }
 function ttRestart() {
   if (RM.kind !== 'tt' || mode !== 'race') return;
-  beginRace(); startCountdown(); toast('Restarted');
+  const pre = RQ && RQ.preDone; // the questions before the race are not asked again on a restart
+  beginRace(); if (pre) RQ.preDone = true; startCountdown(); toast('Restarted');
 }
 function modeLeave() { // leaving race mode: release everything the modes made
   rqStop(); if (RQ) RQ.pick = false;
@@ -10869,7 +10870,7 @@ function enUI(st) {
   const en = RM.kind === 'english' && mode === 'race', driving = DRIVE_STATES.has(st);
   $('eMenu').hidden = st !== 'emenu' || trackUI.open; $('eRes').hidden = st !== 'eres';
   $('eBox').hidden = !(en && driving);
-  const rq = RQ && RQ.ask && (RQ.ask.cls ? !!RQ.ask.cls.drv : mode === 'race' && (st === 'racing' || st === 'finish'));
+  const rq = RQ && RQ.ask && (RQ.ask.cls ? !!RQ.ask.cls.drv : mode === 'race' && (st === 'countdown' || st === 'racing' || st === 'finish'));
   if (EN.ask && !rq && !(en && (st === 'racing' || (MP.on && st === 'finish')))) enDrop();
   if (RQ && RQ.ask && !EN.ask) rqCardGone();
 }
@@ -10895,14 +10896,15 @@ if (window.__pinoTest) Object.assign(window.__pinoTest, { EN, enPacks, enCheckPa
 
 /* =========================================================
    ENGLISH QUESTIONS IN SOLO RACES (phase 24)
+   (Dec 15: now RQ_PRE questions before the race, then one every RQ_EVERY seconds; RQ_N/RQ_AT are no longer used.)
    Quick Race, Grand Prix and Time Trial ask RQ_N questions in every race. The first comes at
    RQ_FIRST seconds after a RQ_WARN-second warning; the others when the race is RQ_AT of the way
    round (at least RQ_GAP seconds apart). Any still owed are asked just after the finish line.
    A hit by another racer's rocket or shot asks one question after the spin; a wrong answer asks one more.
    The English Challenge card is reused: the race waits while it is up.
    ========================================================= */
-var RQ = { on: true, run: null, ask: null, pick: false, from: null, wn: 0, go: null, goLabel: '' };
-const RQ_N = 5, RQ_FIRST = 20, RQ_WARN = 3, RQ_GAP = 12, RQ_AT = [.32, .52, .72, .88], RQ_HIT_COOL = 6;
+var RQ = { on: true, run: null, ask: null, pick: false, from: null, wn: 0, go: null, goLabel: '', preDone: false };
+const RQ_PRE = 10, RQ_EVERY = 20, RQ_N = 5, RQ_FIRST = 20, RQ_WARN = 3, RQ_GAP = 12, RQ_AT = [.32, .52, .72, .88], RQ_HIT_COOL = 6;
 const RQ_HITS = new Set(['Homing Rocket', 'Leader Missile', 'Bouncing Ball', 'Fireball', 'Time Bomb', 'Rocket Mode']);
 const RQ_KINDS = new Set(['quick', 'gp', 'tt']), RQ_RES = new Set(['results', 'gpres', 'ttres', 'podium']);
 const rqEligible = () => !!RQ && RQ.on && mode === 'race' && RQ_KINDS.has(RM.kind) && !MP.on && !CL.on && !ARENA;
@@ -10914,23 +10916,25 @@ function rqLevel() { // the saved choice, else the last English Challenge level,
 }
 function rqSummary() {
   const l = rqLevel();
-  if (l === 'nh') { nhLoadSel(); nhFixSel(); return 'NH Interactive · ' + nhTopicName(nhTopic()) + ' · 5 per race'; }
-  return EN_LEVELS[l] + ' · all topics · 5 per race';
+  if (l === 'nh') { nhLoadSel(); nhFixSel(); return 'NH Interactive · ' + nhTopicName(nhTopic()) + ' · 10 before the race, then 1 every 20 s'; }
+  return EN_LEVELS[l] + ' · all topics · 10 before the race, then 1 every 20 s';
 }
-function rqBegin() { // startGo: a new set of questions for this race
-  if (!RQ) return; rqStop();
+function rqBegin() { // startGo (or the countdown, for the questions before the race): a new set of questions for this race
+  if (!RQ) return;
+  if (RQ.run && RQ.run.preStage) { RQ.run.preStage = false; rqHud(); return; } // the run that asked the questions before the race goes on
+  rqStop();
   if (!rqEligible()) return;
   enPacks(); const lv = rqLevel(), keep = [EN.level, EN.topic];
   EN.level = lv; if (lv !== 'nh') EN.topic = 'all';
   let run; try { run = newEnRun(); } finally { EN.level = keep[0]; EN.topic = keep[1]; }
   if (!run.bag.length) return;
-  RQ.run = Object.assign(run, { kind: RM.kind, planned: 0, rightP: 0, hits: 0, hitRight: 0, warnT: 0, gapT: 0, cool: 0, hit: null, reported: false });
+  RQ.run = Object.assign(run, { kind: RM.kind, nextAt: RQ_EVERY, pre: 0, preRight: 0, preStage: false, planned: 0, rightP: 0, hits: 0, hitRight: 0, warnT: 0, gapT: 0, cool: 0, hit: null, reported: false });
   rqHud();
 }
 function rqStop() { // setupGrid, leaving the mode, or turned off: drop this race's questions
   if (!RQ) return;
   if (RQ.ask && !RQ.ask.cls) { RQ.ask = null; enDrop(); if (RM.kind !== 'english') EN.run = null; }
-  RQ.run = null; rqWarn(0);
+  RQ.run = null; RQ.preDone = false; rqWarn(0);
 }
 function rqCardGone() { RQ.ask = null; if (RM.kind !== 'english') EN.run = null; } // the card was closed another way
 function rqWarn(n) {
@@ -10938,10 +10942,9 @@ function rqWarn(n) {
   $('rqWarn').hidden = !n; if (!n) return;
   $('rqWarnN').textContent = n; SFX.play('beep');
 }
-function rqDue(run) {
+function rqDue(run) { // Moe: a question every RQ_EVERY seconds of racing; the warning starts RQ_WARN seconds before it
   if (race.time < run.cool) return false;
-  if (!run.planned) return race.time >= RQ_FIRST;
-  return race.time >= run.gapT && player.s.prog >= RQ_AT[run.planned - 1] * RACE_LAPS * LEN;
+  return race.time >= (run.nextAt || RQ_EVERY) - RQ_WARN;
 }
 function rqUpdate(dt, st) { // called by modeUpdate; true means the race waits this frame
   if (!RQ) return false;
@@ -10949,6 +10952,7 @@ function rqUpdate(dt, st) { // called by modeUpdate; true means the race waits t
     if (!EN.ask) { rqCardGone(); return false; }
     enAskFrame(dt); return true;
   }
+  if (st === 'countdown' && !RQ.preDone) return rqPreUpdate(dt);
   const run = RQ.run; if (!run || mode !== 'race' || (st !== 'racing' && st !== 'finish')) return false;
   if (st === 'racing' && !player.done) {
     if (run.hit) {
@@ -10961,17 +10965,25 @@ function rqUpdate(dt, st) { // called by modeUpdate; true means the race waits t
       if ((run.warnT -= dt) > 0) { rqWarn(Math.ceil(run.warnT)); return false; }
       run.warnT = 0; rqWarn(0); return rqAsk('plan');
     }
-    if (run.planned < RQ_N && rqDue(run)) { run.warnT = RQ_WARN; rqWarn(RQ_WARN); }
+    if (rqDue(run)) { run.warnT = Math.max(.05, Math.min(RQ_WARN, (run.nextAt || RQ_EVERY) - race.time)); rqWarn(Math.ceil(run.warnT)); }
     return false;
   }
   if (run.warnT > 0) { run.warnT = 0; rqWarn(0); }
   run.hit = null;
-  if (st === 'finish' && run.planned < RQ_N && race.finishT > 1.2) return rqAsk('end');
   return false;
+}
+function rqPreUpdate(dt) { // Moe: answer RQ_PRE questions before every solo race; the countdown waits
+  if (!rqEligible()) { RQ.preDone = true; return false; }
+  if (!RQ.run) { rqBegin(); if (!RQ.run) { RQ.preDone = true; return false; } RQ.run.preStage = true; RQ.run.preT = 0; }
+  const run = RQ.run;
+  if (run.pre >= RQ_PRE) { RQ.preDone = true; toast('English: ' + run.preRight + ' of ' + run.pre + ' right. Get ready to race!'); rqHud(); return false; }
+  if ((run.preT += dt) < .5) return true; // a moment on the start grid first
+  if (!rqAsk('pre')) { RQ.preDone = true; return false; }
+  return true;
 }
 function rqHold() { // showResults waits while a question is up or still owed
   const run = RQ && RQ.run;
-  return !!run && rqEligible() && (!!RQ.ask || run.planned < RQ_N) && race.state === 'finish';
+  return !!run && rqEligible() && !!RQ.ask && race.state === 'finish';
 }
 function rqAsk(src) {
   const run = RQ.run, keep = EN.level;
@@ -10979,15 +10991,15 @@ function rqAsk(src) {
   let ok = false; try { ok = enAsk(src === 'hit' || src === 'hit2' ? 'rqhit' : 'rq'); } finally { EN.level = keep; }
   if (!ok) { if (RM.kind !== 'english') EN.run = null; return false; }
   RQ.ask = { src, ok: null };
-  if (src === 'plan' || src === 'end') run.planned++; else run.hits++;
-  $('eaNum').textContent = src === 'hit' ? '💥 Hit! Answer to get going' : src === 'hit2' ? 'One more question' : (src === 'end' ? 'Finish line · ' : '') + 'Question ' + run.planned + ' of ' + RQ_N;
+  if (src === 'pre') run.pre++; else if (src === 'plan' || src === 'end') run.planned++; else run.hits++;
+  $('eaNum').textContent = src === 'pre' ? 'Before the race · Question ' + run.pre + ' of ' + RQ_PRE : src === 'hit' ? '💥 Hit! Answer to get going' : src === 'hit2' ? 'One more question' : 'Race question ' + run.planned;
   rqHud(); return true;
 }
 const rqTurbo = a => a.cls ? !!a.cls.drv && a.cls.ph === 'race' && !player.done : !!RQ.run && RQ.run.kind !== 'tt' && a.src !== 'end' && race.state === 'racing' && !player.done;
 function rqFb(ok) { // enChoose: after an answer
   const a = RQ.ask, run = RQ.run; if (!a) return;
   a.ok = ok;
-  if (ok && run && !a.cls) { if (a.src === 'hit' || a.src === 'hit2') run.hitRight++; else run.rightP++; }
+  if (ok && run && !a.cls) { if (a.src === 'pre') run.preRight++; else if (a.src === 'hit' || a.src === 'hit2') run.hitRight++; else run.rightP++; }
   let fb = $('eaFb').textContent;
   if (ok && !rqTurbo(a)) fb = fb.replace(/ Turbo!$/, '');
   else if (ok && (a.src === 'hit' || a.src === 'hit2')) fb = fb.replace(/ Turbo!$/, ' Turbo to get back in the race!');
@@ -11003,8 +11015,8 @@ function rqResume() { // enResume: close the card and carry on
     if (fb && fb.ok && rqTurbo(a)) { startBoost(player, LVL_BOOST[1], 1); SFX.play('boost'); }
     if (fb && !fb.ok && a.src === 'hit' && S.drv && S.ph === 'race' && !player.done) S.hq = { t: .35, n: 2 }; else S.hqCool = t + RQ_HIT_COOL;
   } else if (run && a) {
-    if (a.src === 'plan') run.gapT = race.time + RQ_GAP;
-    else if (a.src === 'hit' || a.src === 'hit2') { run.cool = race.time + RQ_HIT_COOL; run.gapT = Math.max(run.gapT, race.time + RQ_HIT_COOL); }
+    if (a.src === 'plan') run.nextAt = race.time + RQ_EVERY;
+    else if (a.src === 'hit' || a.src === 'hit2') { run.cool = race.time + RQ_HIT_COOL; run.nextAt = Math.max(run.nextAt || RQ_EVERY, race.time + RQ_HIT_COOL); }
     if (fb && fb.ok && rqTurbo(a)) { const lvl = run.streak >= 3 && run.streak % 3 === 0 ? 2 : 1; startBoost(player, LVL_BOOST[lvl], lvl); SFX.play('boost'); }
     if (fb && !fb.ok && a.src === 'hit' && race.state === 'racing' && !player.done) run.hit = { t: .35, n: 2 };
   }
@@ -11019,7 +11031,7 @@ function rqOnHit(r, from, label) { // hitRacer: another racer's rocket or shot h
 }
 function rqHud(up) {
   const run = RQ && RQ.run; if (!run) return;
-  $('rqScore').textContent = run.planned + '/' + RQ_N;
+  $('rqScore').textContent = (run.rightP + run.hitRight) + ' ✓';
   const b = $('rqBox'); if (up) { b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); } else if (up === false) b.classList.remove('up');
 }
 function rqResults() { // the results panels: how the English questions went (this device only)
@@ -11027,14 +11039,15 @@ function rqResults() { // the results panels: how the English questions went (th
   if (!run || !run.asked) { el.hidden = true; return; }
   const host = RM.kind === 'tt' ? $('ttrCmp') : RM.kind === 'gp' && RM.gp ? $('gpProg') : $('resSub'), par = host && host.parentNode;
   if (par && par.insertBefore) par.insertBefore(el, RM.kind === 'gp' && RM.gp ? host : host.nextSibling || null);
-  el.textContent = '📝 English: ' + run.rightP + ' of ' + run.planned + ' right';
+  el.textContent = '📝 English: ' + (run.pre ? run.preRight + ' of ' + run.pre + ' before the race · ' : '') + run.rightP + ' of ' + run.planned + ' in the race';
+  if (!run.pre && !run.planned) el.textContent = '📝 English';
   const miss = [...new Set(run.missed.map(m => m.en || m.answer).filter(Boolean))].slice(0, 3);
   const sub = (run.hits ? 'Hit questions: ' + run.hitRight + ' of ' + run.hits + ' right' : '') + (miss.length ? (run.hits ? ' · ' : '') + 'Practice: ' + miss.join(', ') : '');
   if (sub) { const sm = document.createElement('small'); sm.textContent = sub; el.appendChild(sm); }
   el.hidden = false;
   if (!run.reported) {
     run.reported = true;
-    Host.call('reportLearning', Object.freeze({ practice: true, mode: 'raceQuestions', race: run.kind, level: run.level, topic: run.topic, asked: run.asked, right: run.right, planned: run.planned, hitQuestions: run.hits, bestStreak: run.best, answers: Object.freeze(run.log.slice()) }));
+    Host.call('reportLearning', Object.freeze({ practice: true, mode: 'raceQuestions', race: run.kind, level: run.level, topic: run.topic, asked: run.asked, right: run.right, planned: run.planned, before: run.pre, beforeRight: run.preRight, hitQuestions: run.hits, bestStreak: run.best, answers: Object.freeze(run.log.slice()) }));
   }
 }
 function rqUI(st) { // modeUI: HUD pill, menu rows, picker
@@ -11061,7 +11074,7 @@ function rqPickOpen(start) {
   if (!start) RQ.go = null;
   RQ.pick = true; RQ.from = race.state;
   $('rqTitle').textContent = RQ.go ? 'Before you race: pick your English' : 'English questions';
-  $('rqLead').textContent = (RQ.go ? 'Choose your grade and units. ' : '') + 'Every race asks 5 English questions. The first comes after 20 seconds. A hit from a rocket or a shot asks one more. The race waits while you answer.';
+  $('rqLead').textContent = (RQ.go ? 'Choose your grade and units. ' : '') + 'Answer 10 English questions before every race. During the race, a question comes every 20 seconds. A hit from a rocket or a shot asks one more. The race waits while you answer.';
   $('rqBack').hidden = !RQ.go;
   rqRenderPick(); raceUI(race.state);
   setTimeout(() => { if (RQ.pick) $('rqDone').focus({ preventScroll: true }); }, 50);
