@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Pino Kart racing demo: Class English Battle</title>
-<meta name="claude:search" content="A 3D cartoon kart racing game prototype built with Three.js. New Class English Battle: the teacher\'s screen shows the battle arena and every student drives their own kart from their own device, answering English questions from their grade and units to win battle items, Solo or Red against Blue. Also the Class Game monster chase and race, Team and Solo English Battle, Classic Battle, English Challenge, Quick Race, 2 Players split screen, Grand Prix, Time Trial, a kart garage and a Practice Coin shop.">
+<meta name="claude:search" content="A 3D cartoon kart racing game prototype built with Three.js. New jump tracks: ramps that launch karts into the air, bumps, gaps, air tricks and three harder courses (canyon, volcano with lava, roads in the sky) in a Jump Cup. Also English questions in races, Class Game chase, Class, Team and Solo English Battle, Classic Battle, 2 Players split screen, Grand Prix, Time Trial and a kart garage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2174,13 +2174,258 @@ function disposeTree(root) {
   });
   return n;
 }
+/* ---------- jump ramps, bumps and gaps (Dec 15) ----------
+   A track can list ramps: { f: where the ramp ends, as a part of the lap (0..1), type: 'kick' (throws you up),
+   'boost' (a glowing launch ramp that also gives a boost) or 'hump' (a bump you fly off at speed),
+   h: height, len: length, lat: its middle across the road, w: its width, gap: metres of open air after it }.
+   Karts drive up a ramp and fly (stepKart → rampStep). A kart that drops into a gap or off a track's open
+   edge (def.fall) falls and is put back on the road a moment later. Press Drift in the air for a trick. */
+let RAMPS = null;
+const RAMP_KIND = {
+  kick: { h: 1.4, len: 6.5, pop: 1.3, vMax: 12, vMin: 0, launch: 0, fly: 28 },
+  boost: { h: 1.7, len: 8, pop: 1.4, vMax: 14.5, vMin: 9.5, launch: 30, fly: 42 },
+  hump: { h: .9, len: 10, pop: 1.15, vMax: 7.5, vMin: 0, launch: 0, fly: 0 }
+};
+const AIR_G = 24, RV = new V3(), RV2 = new V3(), RG = { rp: null, slope: 0, gap: null };
+const modL = d => ((d % LEN) + LEN) % LEN;
+const relL = d => { d = modL(d); return d > LEN / 2 ? d - LEN : d; }; // signed distance along the loop
+function idxD(a) { a = modL(a); let lo = 0, hi = N - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (D[m] <= a) lo = m; else hi = m - 1; } return lo; }
+function frameAt(a, lat, out) { // a point a metres along the road, lat to the side
+  a = modL(a); const i = idxD(a), j = (i + 1) % N, d1 = j ? D[j] : LEN, f = Math.min(1, Math.max(0, (a - D[i]) / Math.max(1e-6, d1 - D[i])));
+  out.lerpVectors(P[i], P[j], f); RV2.lerpVectors(S[i], S[j], f).normalize(); return out.addScaledVector(RV2, lat);
+}
+function rampShape(rp, u) { // height of a ramp, u = 0 at its start and 1 at its end
+  if (u <= 0 || u >= 1) return 0;
+  return rp.type === 'hump' ? rp.h * .5 * (1 - Math.cos(u * Math.PI * 2)) : rp.h * u ** 1.5;
+}
+function rampSlope(rp, u) { return rp.type === 'hump' ? rp.h * Math.PI * Math.sin(u * Math.PI * 2) / rp.len : 1.5 * rp.h * Math.sqrt(Math.max(0, u)) / rp.len; }
+function setupRamps(def) {
+  RAMPS = null;
+  if (ARENA || !def.ramps || !def.ramps.length) return;
+  RAMPS = def.ramps.map(o => {
+    const rp = Object.assign({ lat: 0, w: o.gap ? W + 5.6 : W + 3 }, RAMP_KIND[o.type] || RAMP_KIND.kick, o);
+    rp.a1 = modL(o.f * LEN); rp.a0 = rp.a1 - rp.len;
+    if (o.gap) { // the road is open from the lip to the first track point past the gap
+      const i0 = idxD(rp.a1) + 1, i1 = idxD(rp.a1 + o.gap), b = i1 + 1 >= N ? LEN : D[i1 + 1];
+      rp.gap = { a: rp.a1, b, i0, i1, len: b - rp.a1 };
+    }
+    return rp;
+  });
+}
+const rampEnd = rp => rp.gap ? rp.gap.b : rp.a1;
+// is track point i on or close to a ramp (before metres ahead of it, after metres past its end)?
+function rampNearI(i, before = 12, after = 12) {
+  if (!RAMPS) return false;
+  for (const rp of RAMPS) { const d = relL(D[(i + N) % N] - rp.a0); if (d > -before && d < rampEnd(rp) - rp.a0 + after) return true; }
+  return false;
+}
+function rampGround(a, lat) { // height of the ground at a metres along, lat to the side (-99: a gap)
+  RG.rp = null; RG.slope = 0; RG.gap = null;
+  for (const rp of RAMPS) {
+    if (rp.gap) { const g = relL(a - rp.gap.a); if (g > 0 && g < rp.gap.len) { RG.gap = rp.gap; return -99; } }
+    const u = relL(a - rp.a0) / rp.len;
+    if (u > 0 && u < 1 && Math.abs(lat - rp.lat) < rp.w / 2) { RG.rp = rp; RG.slope = rampSlope(rp, u); return rampShape(rp, u); }
+  }
+  return 0;
+}
+function rampClear(s) { if (s.air || s.pitch || s.roll || s.fallT || s.flying) Object.assign(s, { air: 0, airV: 0, flying: 0, onRamp: null, gnd: 0, trickT: 0, trickDone: 0, roll: 0, pitch: 0, fallT: 0, fallGap: null }); }
+let rampTipShown = false;
+// after stepKart has moved a kart: follow ramps, fly, land, fall
+function rampStep(r, dt) {
+  const s = r.s;
+  if (s.sc || ARENA) { rampClear(s); return; }
+  const i = s.idx; RV.subVectors(s.pos, P[i]);
+  const lat = RV.dot(S[i]), a = modL(D[i] + RV.dot(T[i])), g = rampGround(a, lat), rp = RG.rp;
+  const va = s.speed * Math.cos(s.mv - Math.atan2(T[i].x, T[i].z)); // speed along the road
+  s.gnd = g; s.air = s.air || 0; s.airV = s.airV || 0;
+  if (!s.flying) {
+    const ny = s.air + s.airV * dt - AIR_G * dt * dt / 2; // where a free kart would be
+    if (g < -1 && !s.onRamp) { rampFall0(r, RG.gap); return; } // drove into a gap without the ramp
+    if ((s.onRamp || s.air > .01) && g < ny - .03) rampTakeoff(r, a);
+    else {
+      s.air = g; s.airV = rp ? va * RG.slope : 0; s.slope = rp ? RG.slope : 0;
+      if (rp && rp.type === 'boost' && s.boostRp !== rp && s.speed > -1) { s.boostRp = rp; startBoost(r, .9, 0); }
+      s.onRamp = rp;
+      if (!rp) s.boostRp = null;
+      if (TR && TR.fall && TR.fall(i, lat)) { rampFall0(r, null); return; } // drove off an open edge
+    }
+  }
+  if (s.flying) {
+    s.airV -= AIR_G * dt; s.air += s.airV * dt; s.flyT += dt;
+    if (s.aiTrick > 0 && s.flyT > s.aiTrick && !s.trickT && !s.trickDone) rampTrick(r);
+    if (s.trickT > 0) {
+      s.trickT -= dt; const k = 1 - Math.max(0, s.trickT) / .5;
+      s.roll = s.trickDir * Math.PI * 2 * k * k * (3 - 2 * k);
+      if (s.trickT <= 0) { s.trickT = 0; s.roll = 0; s.trickDone = 1; }
+    }
+    if (g > -1 && s.air <= g) rampLand(r, g, va, i, lat);
+    else if (g < -1 && s.air < -.6) { rampFall0(r, RG.gap); return; }
+  }
+  const pt = s.flying ? THREE.MathUtils.clamp(-s.airV * .03, -.38, .38) : -Math.atan(s.slope || 0);
+  s.pitch = (s.pitch || 0) + (pt - (s.pitch || 0)) * Math.min(1, dt * (s.flying ? 4 : 12));
+}
+function rampTakeoff(r, a) {
+  const s = r.s, lip = s.onRamp && relL(a - s.onRamp.a1) > -2 && s.speed > 2 ? s.onRamp : null; // off the end of the ramp, not off its side
+  let vy = s.airV * (lip ? lip.pop : 1);
+  if (lip) vy = THREE.MathUtils.clamp(vy, lip.vMin, lip.vMax);
+  if (lip && lip.launch && s.speed < lip.launch) s.speed = lip.launch;
+  Object.assign(s, { flying: 1, airV: vy, flyT: 0, trickT: 0, trickDone: 0, roll: 0, onRamp: null, aiTrick: 0 });
+  s.drift = 0; s.lvl = 0; s.driftT = 0; s.hop = 0; s.hopY = 0;
+  if (vy > 5) {
+    if (r.isPlayer || r.human) { SFX.play('launch', .7); if (!rampTipShown && r.isPlayer && !CL.on) { rampTipShown = true; toast(isTouch ? 'Tap Drift in the air to do a trick and get a boost when you land!' : 'Press Shift or Space in the air to do a trick and get a boost when you land!'); } }
+    else if (r.ai && mode === 'race') { const df = DIFF[race.diff]; s.aiTrick = Math.random() < (df ? df.perfect + .15 : .5) ? .05 + Math.random() * .2 : 0; }
+  }
+}
+function rampTrick(r) { // a barrel roll in the air; land it for a boost
+  const s = r.s;
+  if (!s.flying || s.fallT > 0 || s.trickT > 0 || s.trickDone || s.air < .5 || s.airV < -9) return false;
+  s.trickT = .5; s.trickDir = s.steer > .2 ? -1 : s.steer < -.2 ? 1 : (r.id % 2 ? 1 : -1);
+  if (r.isPlayer || r.human) { mpPop(r, 'Trick!', '#c13cff'); SFX.play('boing', .6); }
+  logEvent({ type: 'trick', who: r.id });
+  return true;
+}
+function rampLand(r, g, va, i, lat) {
+  const s = r.s, hard = -s.airV, done = s.trickDone, tried = s.trickT > 0;
+  Object.assign(s, { air: g, flying: 0, onRamp: RG.rp, trickT: 0, trickDone: 0, roll: 0, aiTrick: 0 });
+  s.airV = RG.rp ? va * RG.slope : 0; s.slope = RG.rp ? RG.slope : 0;
+  if (done) startBoost(r, .85, 1);
+  else if (tried && (r.isPlayer || r.human)) mpPop(r, 'Too late!', '#6b74a0');
+  if (s.flyT > .3) {
+    if (hard > 9) s.speed *= .96;
+    if (!isFast() || r.isPlayer || r.human) ringAt(RV.copy(s.pos).setY(g + .15), '#fff4dc', 2.4, .35);
+    if (r.isPlayer || r.human) SFX.play('thud', .8); else sfxAt('thud', s.pos, .5);
+  }
+  if (TR && TR.fall && TR.fall(i, lat)) rampFall0(r, null);
+}
+function rampFall0(r, gap) { // start falling: into a gap, a river of lava, or off an open edge
+  const s = r.s;
+  Object.assign(s, { fallT: 1.05, flying: 1, fallGap: gap, trickT: 0, trickDone: 0, roll: 0, onRamp: null, aiTrick: 0, drift: 0, lvl: 0, driftT: 0, boost: 0 });
+  if (!(s.airV < 0)) s.airV = 0;
+  if (r.isPlayer || r.human) { mpPop(r, 'Oops!', '#ff5a36'); SFX.play('spin', .6); }
+  logEvent({ type: 'fall', who: r.id });
+}
+function rampFall(r, dt) { // the fall itself, then back on the road
+  const s = r.s;
+  s.fallT -= dt; s.airV -= AIR_G * dt; s.air = Math.max(-9, (s.air || 0) + s.airV * dt);
+  s.speed *= Math.max(0, 1 - 1.3 * dt);
+  s.pos.x += Math.sin(s.mv) * s.speed * dt; s.pos.z += Math.cos(s.mv) * s.speed * dt;
+  s.pitch = (s.pitch || 0) + (.7 - (s.pitch || 0)) * Math.min(1, dt * 2.5); s.steer = 0; s.gas = false;
+  if (s.fallT <= 0) rampRespawn(r);
+}
+function rampRespawn(r) {
+  const s = r.s, F = r.fx;
+  let i = s.fallGap ? (idxD(s.fallGap.b + 6)) : (nearestIdx(s.pos.x, s.pos.z, s.idx) - 3 + N) % N;
+  for (let k = 0; k < 60 && rampNearI(i, 3, 2); k++) i = (i + 1) % N; // never on a ramp or at a gap's edge
+  placeKart(s, i, 0); resetDrive(s); s.speed = 9;
+  F.grace = Math.max(F.grace || 0, 1.6); F.spin = 0;
+  ringAt(RV.copy(s.pos).setY(.3), '#ffffff', 3, .4);
+  if (r.isPlayer || r.human) SFX.play('boing', .7); else sfxAt('boing', s.pos, .5);
+  if (r.ai) { r.ai.stuckT = 0; r.ai.noProgT = 0; r.ai.bestProg = s.prog; }
+}
+// height for a kart that is only posed, not driven (the class game's big screen, classmates on a tablet)
+function rampVis(u, lat) {
+  if (!RAMPS) return 0;
+  const a = modL(u);
+  for (const rp of RAMPS) {
+    const d = relL(a - rp.a0);
+    if (d > 0 && d < rp.len && Math.abs(lat - rp.lat) < rp.w / 2 + .5) return rampShape(rp, d / rp.len);
+    const x = d - rp.len, L = rp.fly;
+    if (L && x >= 0 && x < L && Math.abs(lat - rp.lat) < rp.w / 2 + 1) { const tn = rp.type === 'boost' ? .55 : .45, k = (rp.h + L * tn) / (L * L); return rp.h + x * tn - k * x * x; }
+  }
+  return 0;
+}
+// shadows: how high a kart is above the ground under it, and how dark its shadow is
+const rampLift = s => (s.air || 0) - (s.gnd > -1 ? s.gnd || 0 : 0);
+const rampShade = s => s.fallT > 0 || s.gnd < -1 ? 0 : 1 - Math.min(.75, Math.max(0, (s.air || 0) - (s.gnd || 0)) * .12);
+
+/* ramp models: one mesh per look for the whole track, plus JUMP signs */
+const kickTex = canvasTex(128, 128, (g, w, h) => {
+  g.fillStyle = '#2a2f3d'; g.fillRect(0, 0, w, h);
+  g.lineWidth = 15; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [y0, c] of [[0, '#ffd23f'], [64, '#ff7a2e']]) { g.strokeStyle = c; g.beginPath(); g.moveTo(22, y0 + 50); g.lineTo(64, y0 + 18); g.lineTo(106, y0 + 50); g.stroke(); }
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h);
+}, { repeat: [1, 1] });
+const humpTex = canvasTex(64, 128, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); speckle(g, w, h, 500, ['#e2e2e2', '#d0d0d0', '#f3f3f3'], 3);
+  g.fillStyle = '#ffd23f'; g.fillRect(0, 0, 5, h); g.fillRect(w - 5, 0, 5, h);
+});
+const jumpSignTex = canvasTex(256, 128, (g, w, h) => {
+  g.fillStyle = '#1d2340'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd23f'; g.fillRect(6, 6, w - 12, h - 12);
+  g.fillStyle = '#1d2340'; g.beginPath(); g.moveTo(22, 100); g.lineTo(92, 100); g.lineTo(92, 52); g.closePath(); g.fill();
+  g.strokeStyle = '#ff5a36'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(96, 40); g.quadraticCurveTo(112, 14, 128, 30); g.stroke();
+  g.font = '800 54px "Baloo 2", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('JUMP!', 186, 70);
+});
+[kickTex, humpTex, jumpSignTex].forEach(shared);
+function buildRamps(ctx) {
+  if (!RAMPS) return;
+  const def = ctx.def, tops = { kick: [], boost: [], hump: [] }, sides = batch(), signs = [], posts = batch(), q = new V3();
+  const sideCol = { kick: '#ff7a2e', boost: '#ffc531', hump: def.humpSide || '#8a6a4a' }, under = def.rampUnder == null ? 0 : def.rampUnder;
+  for (const rp of RAMPS) {
+    const M = Math.max(6, Math.ceil(rp.len / .4)), pos = [], uv = [], sp = [], l0 = rp.lat - rp.w / 2, l1 = rp.lat + rp.w / 2;
+    for (let k = 0; k <= M; k++) {
+      const u = k / M, a = rp.a0 + rp.len * u, y = Math.max(.04, rampShape(rp, u) + .04);
+      const A = frameAt(a, l0, new V3()), B = frameAt(a, l1, new V3());
+      pos.push(A.x, y, A.z, B.x, y, B.z); uv.push(0, rp.type === 'kick' ? u * rp.len / 4 : rp.type === 'hump' ? u * 2 : u, 1, rp.type === 'kick' ? u * rp.len / 4 : rp.type === 'hump' ? u * 2 : u);
+      sp.push([A, B, y]);
+    }
+    const idx = []; for (let k = 0; k < M; k++) { const o = k * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    tops[rp.type in tops ? rp.type : 'kick'].push(g.toNonIndexed()); g.dispose();
+    // the two sides and (for kick and boost ramps) the front face at the lip
+    const sv = [];
+    for (let k = 0; k < M; k++) for (const e of [0, 1]) {
+      const p0 = sp[k][e], p1 = sp[k + 1][e], y0 = sp[k][2], y1 = sp[k + 1][2];
+      const quad = e ? [p0.x, under, p0.z, p1.x, under, p1.z, p1.x, y1, p1.z, p0.x, y0, p0.z] : [p1.x, under, p1.z, p0.x, under, p0.z, p0.x, y0, p0.z, p1.x, y1, p1.z];
+      sv.push(quad[0], quad[1], quad[2], quad[3], quad[4], quad[5], quad[6], quad[7], quad[8], quad[0], quad[1], quad[2], quad[6], quad[7], quad[8], quad[9], quad[10], quad[11]);
+    }
+    if (rp.type !== 'hump') {
+      const [A, B, y] = sp[M], lo = rp.gap ? -3 : under;
+      sv.push(A.x, lo, A.z, B.x, lo, B.z, B.x, y, B.z, A.x, lo, A.z, B.x, y, B.z, A.x, y, A.z);
+    }
+    const sg2 = new THREE.BufferGeometry(); sg2.setAttribute('position', new THREE.Float32BufferAttribute(sv, 3)); sg2.computeVertexNormals();
+    sides.addM(sg2, new THREE.Matrix4(), rp.type === 'hump' ? sideCol.hump : sideCol[rp.type]);
+    // a JUMP! sign on both sides, a little before kick and boost ramps
+    if (rp.type !== 'hump' && def.rampSigns !== false) for (const sd of [-1, 1]) {
+      const a = rp.a0 - 22, p = frameAt(a, sd * (W / 2 + 4.2), q), i = idxD(a), h = Math.atan2(T[i].x, T[i].z) + Math.PI;
+      signs.push(new THREE.PlaneGeometry(3.2, 1.6).rotateY(h).translate(p.x, 3.1, p.z));
+      for (const d of [-1.2, 1.2]) posts.add(G.cylLo(), p.x + Math.cos(h) * d, 1.2, p.z - Math.sin(h) * d, 0, [.1, 2.4, .1], '#3a3f4c');
+    }
+  }
+  const root = ctx.root, add = (list, mat) => { if (!list.length) return; const m = new THREE.Mesh(mergeGeometries(list), mat); list.forEach(x => x.dispose()); m.receiveShadow = m.castShadow = true; root.add(m); };
+  add(tops.kick, sg('m:rampKick', () => lam(0xffffff, { map: kickTex })));
+  add(tops.boost, sg('m:pad', () => new THREE.MeshBasicMaterial({ map: padTex, toneMapped: false })));
+  add(tops.hump, lam(def.humpCol || '#b98a5e', { map: humpTex }));
+  const sm = new THREE.Mesh(sides.geometry(), matLamVD()); sm.castShadow = sm.receiveShadow = true; root.add(sm);
+  if (signs.length) {
+    const sm2 = new THREE.Mesh(mergeGeometries(signs), sg('m:jumpSign', () => lam(0xffffff, { map: jumpSignTex, side: THREE.DoubleSide }))); signs.forEach(x => x.dispose()); root.add(sm2);
+    const pm = new THREE.Mesh(posts.geometry(), matLamV()); pm.castShadow = true; root.add(pm);
+  }
+}
+// the road and curbs, with holes where a ramp throws you over a gap
+function rampRoadRuns() {
+  const gs = (RAMPS || []).filter(rp => rp.gap).map(rp => rp.gap).sort((a, b) => a.i0 - b.i0);
+  if (!gs.length) return [[0, N]];
+  return gs.map((g, k) => { const nx = gs[(k + 1) % gs.length], s0 = g.i1 + 1; let e = nx.i0 - 1; while (e <= s0) e += N; return [s0, e]; });
+}
+function buildRoadGaps(ctx, { road, curb, roadMat, curbMat, curbs = true }) {
+  const root = ctx.root, runs = rampRoadRuns();
+  const rm = roadMat || lam(0xffffff, { map: road, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const rd = new THREE.Mesh(mergeGeometries(runs.map(([a, b]) => ribbon(-W / 2, W / 2, .03, W, a, b))), rm); rd.receiveShadow = true; root.add(rd);
+  if (curbs) {
+    const cm = curbMat || lam(0xffffff, { map: curb, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    const cb = new THREE.Mesh(mergeGeometries(runs.flatMap(([a, b]) => [ribbon(W / 2, W / 2 + 1.5, .045, 3, a, b), ribbon(-W / 2 - 1.5, -W / 2, .045, 3, a, b)])), cm); cb.receiveShadow = true; root.add(cb);
+  }
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(W, 2.4).rotateX(-Math.PI / 2), sg('m:check', () => lam(0xffffff, { map: checkTex, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })));
+  line.position.copy(P[0]).setY(.05); line.rotation.y = Math.atan2(T[0].x, T[0].z); line.receiveShadow = true; root.add(line);
+  return runs;
+}
 let lastDisposed = 0;
 function buildTrack(def) {
   // 1. release everything the previous track made
   if (trackRoot) { scene.remove(trackRoot); lastDisposed = disposeTree(trackRoot); }
   trackFx.length = 0; trackRoot = new THREE.Group(); trackRoot.name = 'track:' + def.id; scene.add(trackRoot);
   // 2. the road's shape
-  setPath(def); seed = def.seed || 1234;
+  setPath(def); seed = def.seed || 1234; setupRamps(def);
   const ctx = {
     def, root: trackRoot, reserved: [], blocks: [], skips: [],
     o: (x, z) => new V3(x + OFF[0], 0, z + OFF[1]),
@@ -2215,7 +2460,7 @@ function buildTrack(def) {
     }
   };
   // 3. its world
-  def.build(ctx);
+  def.build(ctx); buildRamps(ctx);
   applyEnv(def.env);
   setDetail();
   TR = def;
@@ -3088,6 +3333,219 @@ TRACKS.push({
 });
 
 /* =========================================================
+   THE JUMP TRACKS (Dec 15): harder roads with jump ramps, bumps and gaps
+   ========================================================= */
+// shared bits for the three jump tracks
+function rampGapsOf(ctx) { return (RAMPS || []).filter(rp => rp.gap).map(rp => rp.gap); }
+const nearGap = (i, gaps, m = 3) => gaps.some(g => (((i - g.i0 + m) % N) + N) % N <= g.i1 - g.i0 + 2 * m);
+const JV0 = new V3(), JV1 = new V3(), JC2 = new THREE.Color();
+const inSpans = (i, spans) => { const f = i / N; return spans.some(([a, b]) => f >= a && f <= b); };
+const spanIdx = ([a, b]) => [Math.round(a * N), Math.round(b * N)];
+// a river (water or lava) that crosses the road under a gap, running out along the road's side direction
+function gapRiver(ctx, gap, { mat, from = -12, to = 260, banks = '#9a5a34', bankCol2 = '#7a4024', y = .06 }) {
+  const mid = (gap.a + gap.b) / 2, i = idxD(mid), c = frameAt(mid, 0, new V3()), sd = S[i], tg = T[i], w = gap.len + 1.2;
+  const lo = Math.min(from, to), hi = Math.max(from, to), g = new THREE.PlaneGeometry(w, hi - lo, 1, 1).rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, mat); m.position.copy(c).addScaledVector(sd, (lo + hi) / 2).setY(y); m.rotation.y = Math.atan2(sd.x, sd.z); ctx.root.add(m);
+  const b = batch();
+  for (let d = lo; d < hi; d += 3.2) {
+    if (Math.abs(d) < W / 2 + 3.5) continue; // the road crosses here
+    for (const e of [-1, 1]) { const p = c.clone().addScaledVector(sd, d).addScaledVector(tg, e * (w / 2 + .9)); b.add(G.rock(), p.x, .2, p.z, rr(0, 6), [rr(1, 1.7), rr(.7, 1.3), rr(1, 1.6)], rnd() < .5 ? banks : bankCol2); }
+  }
+  for (let d = lo; d < hi; d += 8) ctx.reserve(c.x + sd.x * d, c.z + sd.z * d, w / 2 + 3);
+  const bm = new THREE.Mesh(b.geometry(), matLamV()); bm.castShadow = bm.receiveShadow = true; ctx.root.add(bm);
+  return m;
+}
+function lavaMat(ctx) {
+  const tex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#d8320f'; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 70; k++) { const x = rnd() * w, y = rnd() * h, r = 8 + rnd() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rnd() < .5 ? '#ffe36b' : '#ffb02e'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.globalAlpha = .45; g.fillStyle = '#5a1206'; for (let k = 0; k < 40; k++) { g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 6 + rnd() * 18, 3 + rnd() * 7, rnd() * 3, 0, 7); g.fill(); }
+  }, { repeat: [1, 1] });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  ctx.update(dt => { tex.offset.y = (tex.offset.y + dt * .04) % 1; tex.offset.x = (tex.offset.x + dt * .013) % 1; });
+  return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+}
+function cactusGeo() {
+  return sg('g:cactus', () => mergeGeometries([
+    new THREE.CapsuleGeometry(.42, 3.6, 3, 8).translate(0, 2.2, 0),
+    new THREE.CapsuleGeometry(.28, 1.2, 3, 7).rotateZ(Math.PI / 2).translate(.7, 1.9, 0), new THREE.CapsuleGeometry(.27, 1.3, 3, 7).translate(1.25, 2.6, 0),
+    new THREE.CapsuleGeometry(.26, .9, 3, 7).rotateZ(Math.PI / 2).translate(-.62, 2.6, 0), new THREE.CapsuleGeometry(.25, 1.1, 3, 7).translate(-1.05, 3.2, 0)
+  ].map(g => g.toNonIndexed())));
+}
+
+/* ---------- Canyon Jumps ---------- */
+TRACKS.push({
+  id: 'canyon', name: 'Canyon Jumps', diff: 'Hard', tag: 'Red rock canyons, cactus, bumpy dirt roads and a big jump over a river',
+  W: 12, seed: 9137, pts: [[-81, 0], [0, 0], [81, 0], [106, 5], [117, 22], [110, 38], [90, 45], [27, 45], [-18, 45], [-47, 50], [-58, 67], [-50, 83], [-27, 90], [0, 90], [18, 85], [36, 95], [54, 90], [76, 90], [104, 95], [115, 113], [106, 131], [83, 137], [0, 137], [-90, 137], [-115, 126], [-124, 99], [-122, 54], [-115, 20], [-101, 4]],
+  card: ['#e0773a', '#ffd08a'], ink: '#7a3d1f',
+  humpCol: '#c98d5e', humpSide: '#8a4f2c',
+  ramps: [{ f: .075, type: 'kick' }, { f: .29, type: 'hump' }, { f: .31, type: 'hump' }, { f: .33, type: 'hump' }, { f: .70, type: 'boost', gap: 14 }, { f: .89, type: 'hump', h: 1.1 }, { f: .915, type: 'hump', h: 1.1 }],
+  env: { top: '#3f8fd6', hor: '#ffdcb0', fog: ['#f3cf9e', 150, 820], hemi: ['#fff1dc', '#a5603a', 1.25], sun: ['#fff0d6', 2.7], sunOff: [50, 75, 25], exposure: 1.02, envI: [.55, .7], cloudCol: '#fff6ea' },
+  build(ctx) {
+    const root = ctx.root, gaps = rampGapsOf(ctx), walls = spanIdx([.265, .36]);
+    ctx.skips.push(i => nearGap(i, gaps, 4) || (i >= walls[0] - 2 && i <= walls[1] + 2));
+    buildGround(ctx, { tex: groundTex('#e6ad70', ['#d99a5c', '#eab57a', '#c98b52', '#f0c48e', '#b9784a'], 2.4, 2600, 290), a: '#ffffff', b: '#f3c69a' });
+    mountainRing(ctx, { low: '#c0703f', rock: '#a85a32', rock2: '#d08a52', top: '#e8b07a', snowAt: 1.2, rockAt: .15, H: [80, 170] });
+    buildRoadGaps(ctx, { road: roadTexOf('dirt'), curb: curbTexOf('#e0452b', '#ffffff') });
+    buildPads(ctx, i => rampNearI(i, 40, 60) || (i >= walls[0] - 10 && i <= walls[1] + 10));
+    buildArch(ctx, { banner: ['#e0773a', '#ffb347', '#e0773a'], band: '#ffd23f', beam: '#5a2a14', pillar: '#fff3e0', balls: ['#2f7bff', '#ffd23f'], ink: '#5a2a14' });
+    buildFence(ctx, { post: 'wood', postCol: '#8a5a34', railCol: '#b5845a', rails: [.45, .9] });
+    // the river gully under the big jump
+    const water = lam('#2f9fd6', { map: canvasTex(64, 128, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#cfefff'; for (let k = 0; k < 18; k++) g.fillRect(rnd() * w, rnd() * h, 10 + rnd() * 16, 3); }, { repeat: [1, 30] }), emissive: '#0b4f7a', emissiveIntensity: .25 });
+    scroll(ctx, water.map, 0, .25);
+    for (const g of gaps) {
+      const i = idxD((g.a + g.b) / 2), out = P[i].clone().addScaledVector(S[i], 60).length() > P[i].length() ? 1 : -1;
+      gapRiver(ctx, g, { mat: water, from: -16 * out, to: 300 * out });
+    }
+    // canyon walls along the bumpy straight
+    {
+      const rockT = canvasTex(64, 256, (g, w, h) => { const cols = ['#b5582e', '#c9703f', '#a24a26', '#d8874f', '#b8633a', '#9a4322']; for (let y = 0, k = 0; y < h; k++) { const bh = 10 + (k * 37 % 23); g.fillStyle = cols[k % cols.length]; g.fillRect(0, y, w, bh); y += bh; } speckle(g, w, h, 300, ['#8a3a1c', '#e09a64'], 2); }, { repeat: [1, 1] });
+      const wm = lam(0xffffff, { map: rockT, side: THREE.DoubleSide }), topM = lam('#c9783f');
+      const [a, b] = walls, H = 17;
+      for (const s of [-1, 1]) {
+        const inner = W / 2 + 3.4, outer = W / 2 + 14;
+        root.add(Object.assign(new THREE.Mesh(wallRibbon(s * inner, 0, H, a, b, H), wm), { castShadow: true, receiveShadow: true }));
+        root.add(Object.assign(new THREE.Mesh(wallRibbon(s * outer, 0, H, a, b, H), wm), { castShadow: true }));
+        root.add(Object.assign(new THREE.Mesh(s > 0 ? ribbon(inner, outer, H, 8, a, b) : ribbon(-outer, -inner, H, 8, a, b), topM), { receiveShadow: true }));
+        for (const i of [a, b]) { const p = P[i].clone().addScaledVector(S[i], s * (inner + outer) / 2); const e = new THREE.Mesh(G.box(), wm); e.scale.set(outer - inner, H, .6); e.position.set(p.x, H / 2, p.z); e.rotation.y = Math.atan2(T[i].x, T[i].z) + Math.PI / 2; root.add(e); }
+        for (let i = a; i <= b; i += 5) { const p = P[i].clone().addScaledVector(S[i], s * (inner + outer) / 2); ctx.reserve(p.x, p.z, 9); }
+      }
+    }
+    // mesas and buttes: flat-topped towers of red rock
+    {
+      const b = batch(), cols = ['#b5582e', '#c9703f', '#a24a26', '#d8874f'];
+      const mesa = (x, z, r, h) => { let y = 0, rr2 = r; for (let k = 0; k < 3; k++) { const hh = h * [.5, .3, .2][k]; b.add(G.cylLo(), x, y + hh / 2, z, rnd() * 3, [rr2, hh, rr2 * rr(.85, 1.1)], cols[(k + Math.floor(rnd() * 4)) % 4]); y += hh; rr2 *= rr(.82, .95); } b.add(G.cylLo(), x, y + .6, z, 0, [rr2 * 1.02, 1.2, rr2 * 1.02], '#e3a36a'); };
+      for (const [x, z] of ctx.scatter(26, { R: 560, rMin: 230, r: 34, clear: W / 2 + 40 })) mesa(x, z, rr(18, 40), rr(30, 75));
+      for (const [x, z] of ctx.scatter(30, { R: 330, r: 12, clear: W / 2 + 18 })) mesa(x, z, rr(6, 13), rr(10, 28));
+      const m = new THREE.Mesh(b.geometry(), matLamV()); m.castShadow = m.receiveShadow = true; root.add(m);
+    }
+    // rocks and cactus
+    const rocks = [...ctx.roadside(70, { off: [W / 2 + 5, W / 2 + 16], r: 2 }), ...ctx.scatter(120, { R: 340, r: 3 })];
+    inst(root, G.rock(), matLam(), rocks.map(([x, z]) => ({ x, z, y: .3, sx: rr(1, 3), sy: rr(.8, 2.2), sz: rr(1, 3), ry: rr(0, 6), c: pick(['#b5683e', '#9a5232', '#c98451', '#8a4a2a']) })));
+    const cac = [...ctx.roadside(60, { off: [W / 2 + 5, W / 2 + 20], r: 1.6 }), ...ctx.scatter(170, { R: 360, r: 1.6 })];
+    thin(inst(root, cactusGeo(), sg('m:cactus', () => lam('#ffffff')), cac.map(([x, z]) => ({ x, z, s: rr(.8, 1.5), ry: rr(0, 6), c: pick(['#3f8f3a', '#4fa046', '#357a33', '#5aa84a']) })), { detail: false }));
+    // dry bushes
+    thin(inst(root, G.bush(), matLam(), ctx.scatter(160, { R: 360, r: 1.5 }).map(([x, z]) => ({ x, z, s: rr(.18, .32), c: pick(['#b8a25a', '#a89048', '#c7b46a']) })), { detail: true }));
+  }
+});
+
+/* ---------- Volcano Rush ---------- */
+TRACKS.push({
+  id: 'volcano', name: 'Volcano Rush', diff: 'Expert', tag: 'A narrow road beside hot lava, a fire mountain and jumps over lava rivers',
+  W: 11, seed: 4409, pts: [[0, -110], [60, -110], [100, -96], [118, -64], [104, -34], [118, -4], [126, 40], [106, 80], [70, 96], [40, 84], [14, 104], [-20, 118], [-66, 112], [-100, 84], [-110, 44], [-96, 10], [-116, -26], [-112, -70], [-84, -102], [-40, -112]],
+  card: ['#4a1410', '#ff7a2e'], ink: '#2a1a18', dark: true,
+  humpCol: '#6a5a56', humpSide: '#3a2c2a',
+  ramps: [{ f: .05, type: 'kick' }, { f: .265, type: 'kick', gap: 8 }, { f: .555, type: 'boost', gap: 12 }, { f: .935, type: 'hump' }, { f: .96, type: 'hump' }],
+  lava: [[.22, .34], [.54, .70]],
+  fall(i, lat) { return Math.abs(lat) > W / 2 + 2.1 && inSpans(i, this.lava); },
+  env: { top: '#1d0e16', hor: '#8a3420', fog: ['#4f1f17', 100, 600], hemi: ['#ffb894', '#3a1410', 1.0], sun: ['#ffbe8a', 1.9], sunOff: [-40, 70, 30], exposure: 1.1, envI: [.35, .45], stars: .5, glare: .35, clouds: false },
+  build(ctx) {
+    const root = ctx.root, gaps = rampGapsOf(ctx), def = ctx.def, lavaM = lavaMat(ctx);
+    const lavaSpans = def.lava.map(spanIdx);
+    ctx.skips.push(i => nearGap(i, gaps, 4) || inSpans(i, def.lava));
+    // keep scenery off the lava fields beside the road
+    ctx.blocks.push((x, z, r) => { const [i, d] = nearestFast(x, z, 60); return i >= 0 && d < W / 2 + 36 + r && inSpans(i, def.lava); });
+    const basalt = groundTex('#3b302e', ['#2e2624', '#4a3c38', '#55302a', '#241c1a', '#6a2a1a'], 2.6, 2600, 290);
+    let cx = 0, cz = 0; for (const p of P) { cx += p.x; cz += p.z; } cx /= N; cz /= N;
+    buildGround(ctx, { tex: basalt, a: '#ffffff', b: '#cfc2bf', color: (x, z, c) => { const d = Math.hypot(x - cx, z - cz); if (d < 90) c.lerp(C.set('#7a2a16'), (1 - d / 90) * .5); } });
+    mountainRing(ctx, { low: '#3a2c2a', rock: '#2a2020', rock2: '#4a3430', top: '#ff7a2e', snowAt: .9, rockAt: .1, H: [90, 200] });
+    buildRoadGaps(ctx, { road: roadTexOf('asphalt'), curb: curbTexOf('#e0452b', '#2a2222') });
+    buildPads(ctx, i => rampNearI(i, 40, 60) || inSpans(i, def.lava));
+    buildArch(ctx, { banner: ['#ff4a1c', '#ffb347', '#ff4a1c'], band: '#ffd23f', beam: '#2a1a18', pillar: '#4a3c38', balls: ['#ffd23f', '#ff4a1c'], glow: true, textCol: '#ffffff', ink: '#2a1a18' });
+    buildFence(ctx, { post: 'wood', postCol: '#4a3c38', railCol: '#8a7a76', rails: [.5, .95] });
+    // lava fields beside the road
+    const lv = [];
+    for (const [a, b] of lavaSpans) for (const s of [-1, 1]) lv.push(s > 0 ? ribbon(W / 2 + 1.5, W / 2 + 34, .02, 30, a, b) : ribbon(-W / 2 - 34, -W / 2 - 1.5, .02, 30, a, b));
+    const lm = new THREE.Mesh(mergeGeometries(lv), lavaM); root.add(lm);
+    // glowing edge stones where the lava starts
+    { const b = batch(); for (const [a, c2] of lavaSpans) for (let i = a; i <= c2; i += 3) for (const s of [-1, 1]) { if (nearGap(i, gaps, 2)) continue; const p = P[i].clone().addScaledVector(S[i], s * (W / 2 + 1.9)); b.add(G.rock(), p.x, .1, p.z, rr(0, 6), [rr(.4, .7), rr(.25, .45), rr(.4, .7)], pick(['#2a2020', '#3a2c2a'])); } const m = new THREE.Mesh(b.geometry(), matLamV()); m.castShadow = true; root.add(m); }
+    // lava rivers under the jumps, flowing out from the volcano
+    for (const g of gaps) { const i = idxD((g.a + g.b) / 2), toC = new V3(cx - P[i].x, 0, cz - P[i].z), inward = toC.dot(S[i]) > 0 ? 1 : -1; gapRiver(ctx, g, { mat: lavaM, from: inward * Math.max(14, toC.length() - 52), to: -inward * 280, banks: '#2a2020', bankCol2: '#3a2c2a', y: .05 }); }
+    // the fire mountain in the middle
+    {
+      const prof = [[56, 0], [50, 8], [40, 22], [28, 42], [18, 60], [12, 72], [9.5, 74], [8, 70]].map(([r, y]) => new THREE.Vector2(r, y));
+      const g = new THREE.LatheGeometry(prof, 40), pos = g.attributes.position, col = [];
+      for (let k = 0; k < pos.count; k++) { const y = pos.getY(k), a = Math.atan2(pos.getZ(k), pos.getX(k)), streak = Math.max(0, Math.sin(a * 5) - .82) * 5 * (y / 74); C.set('#2e2422').lerp(JC2.set('#4a3632'), Math.sin(a * 9 + y * .2) * .5 + .5); if (streak > 0 && y > 20) C.lerp(JC2.set('#ff6a1c'), Math.min(1, streak)); col.push(C.r, C.g, C.b); }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, lam(0xffffff, { vertexColors: true })); m.position.set(cx, -1, cz); m.castShadow = m.receiveShadow = true; root.add(m);
+      const crater = new THREE.Mesh(new THREE.CircleGeometry(9.2, 24).rotateX(-Math.PI / 2), lavaM); crater.position.set(cx, 71.5, cz); root.add(crater);
+      const glow = new THREE.Sprite(sg('m:volGlow', () => new THREE.SpriteMaterial({ map: glowTex, color: '#ff7a2e', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))); glow.scale.set(70, 50, 1); glow.position.set(cx, 80, cz); root.add(glow);
+      ctx.reserve(cx, cz, 62);
+      // smoke puffs rising from the crater
+      const SM = 10, smoke = new THREE.InstancedMesh(G.sphereLo(), lam('#4a4040', { transparent: true, opacity: .55, depthWrite: false }), SM), ph = [...Array(SM)].map((_, k) => k / SM);
+      smoke.castShadow = false; smoke.frustumCulled = false; root.add(smoke);
+      let st = 0; ctx.update(dt => { st += dt; for (let k = 0; k < SM; k++) { const f = (ph[k] + st * .05) % 1; M4.compose(JV0.set(cx + Math.sin(k * 2.3 + f * 3) * 6 * f, 74 + f * 60, cz + Math.cos(k * 1.7) * 5 * f), Q.identity(), JV1.setScalar(5 + f * 14)); smoke.setMatrixAt(k, M4); } smoke.instanceMatrix.needsUpdate = true; glow.material.opacity = .75 + .25 * Math.sin(st * 2.3); });
+    }
+    // black rocks, glowing cracks and pools of lava around the land
+    const rocks = [...ctx.roadside(60, { off: [W / 2 + 5, W / 2 + 14], r: 2 }), ...ctx.scatter(150, { R: 360, r: 3 })];
+    inst(root, G.rock(), matLam(), rocks.map(([x, z]) => ({ x, z, y: .3, sx: rr(1.2, 3.5), sy: rr(.8, 2.6), sz: rr(1.2, 3.5), ry: rr(0, 6), c: pick(['#2a2020', '#3a2c2a', '#4a3632', '#241c1a']) })));
+    inst(root, sg('g:disc', () => new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2)), sg('m:lavaDisc', () => new THREE.MeshBasicMaterial({ color: '#ff6a1c', toneMapped: false })), ctx.scatter(26, { R: 340, r: 6, clear: W / 2 + 12 }).map(([x, z]) => ({ x, z, y: .05, s: rr(2.5, 6), c: pick(['#ff6a1c', '#ff8a2e', '#ff4a1c']) })), { cast: false });
+    // dead trees
+    const tb = batch(); for (const [x, z] of ctx.scatter(40, { R: 330, r: 2 })) { const h = rr(3, 6); tb.add(G.cylLo(), x, h / 2, z, 0, [.22, h, .22], '#2a1e1a'); for (let k = 0; k < 3; k++) tb.add(G.cylLo(), x, h * rr(.5, .9), z, rr(0, 6), [.1, rr(1.2, 2), .1], '#2a1e1a', rr(.6, 1.1)); }
+    const tm = new THREE.Mesh(tb.geometry(), matLamV()); tm.castShadow = true; root.add(tm);
+    // floating embers
+    buildWeather(ctx, 'firefly', { count: 170, col: ['#ff7a2e', '#ffb347', '#ff4a1c'], size: 1.3, glow: true, box: [90, 14, 90] });
+  }
+});
+
+/* ---------- Sky Islands ---------- */
+TRACKS.push({
+  id: 'sky', name: 'Sky Islands', diff: 'Expert', tag: 'A road in the clouds with gaps to jump and no walls on the straights',
+  W: 11, seed: 5521, pts: [[0, 0], [110, 0], [140, 10], [152, 36], [138, 60], [110, 66], [80, 70], [64, 92], [74, 116], [100, 124], [124, 140], [128, 168], [106, 186], [70, 184], [40, 170], [10, 184], [-20, 170], [-50, 184], [-84, 178], [-104, 150], [-96, 120], [-120, 96], [-134, 62], [-120, 30], [-90, 12], [-50, 2]],
+  card: ['#5fb0ff', '#e9f6ff'], ink: '#2b4a7a',
+  humpCol: '#dfe9ff', humpSide: '#7f95c4', rampUnder: -1.6,
+  ramps: [{ f: .045, type: 'boost', gap: 14 }, { f: .245, type: 'kick', gap: 9 }, { f: .785, type: 'hump' }, { f: .805, type: 'hump' }, { f: .895, type: 'hump' }, { f: .915, type: 'hump' }, { f: .955, type: 'kick', gap: 10 }],
+  open: [[0, .135], [.22, .27], [.47, .53], [.62, .70], [.77, 1]], // no rails here: drive off the edge and you fall
+  fall(i, lat) { return Math.abs(lat) > W / 2 + 2.0 && inSpans(i, this.open); },
+  env: { top: '#3d8fe8', hor: '#e6f4ff', fog: ['#dcefff', 170, 950], hemi: ['#ffffff', '#9fc4ef', 1.5], sun: ['#fff6e6', 2.6], sunOff: [40, 85, 35], exposure: 1.0, envI: [.6, .8], cloudCol: '#ffffff' },
+  build(ctx) {
+    const root = ctx.root, gaps = rampGapsOf(ctx), def = ctx.def;
+    // a sea of clouds far below instead of ground
+    const cloudT = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#eaf4ff'; g.fillRect(0, 0, w, h); for (let k = 0; k < 90; k++) { const x = rnd() * w, y = rnd() * h, r = 10 + rnd() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.globalAlpha = .25; for (let k = 0; k < 40; k++) { g.fillStyle = '#c9def5'; g.beginPath(); g.arc(rnd() * w, rnd() * h, 6 + rnd() * 20, 0, 7); g.fill(); } }, { repeat: [40, 40] });
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2), lam(0xffffff, { map: cloudT, emissive: '#dbe9ff', emissiveIntensity: .35 })); sea.position.y = -42; root.add(sea);
+    scroll(ctx, cloudT, .004, .002);
+    const runs = buildRoadGaps(ctx, { road: roadTexOf('stone'), curb: curbTexOf('#2f7bff', '#ffffff') });
+    // the road's rock underside, with stone points hanging below
+    {
+      const rk = lam('#8f8a96', { side: THREE.DoubleSide }), e = W / 2 + 1.5, U = -2.4, parts = [];
+      for (const [a, b] of runs) { parts.push(wallRibbon(e, U, 0, a, b, 4), wallRibbon(-e, U, 0, a, b, 4), ribbon(-e, e, U, 8, a, b)); }
+      const m = new THREE.Mesh(mergeGeometries(parts), rk); m.castShadow = m.receiveShadow = true; root.add(m);
+      const hang = []; for (const [a, b] of runs) for (let i = a + 3; i < b - 3; i += 7) { const j = i % N; for (const s of [-1, 0, 1]) { const p = P[j].clone().addScaledVector(S[j], s * rr(2, 4.5)); hang.push({ x: p.x, z: p.z, y: U - 2.2, sx: rr(1.5, 2.6), sy: rr(3, 6), sz: rr(1.5, 2.6), rx: Math.PI, ry: rr(0, 6), c: pick(['#8f8a96', '#7d7884', '#a29dab']) }); } }
+      inst(root, G.cone4(), matLam(), hang, { cast: false });
+      // grass edge on top of the deck
+      const grass = new THREE.Mesh(mergeGeometries(runs.flatMap(([a, b]) => [ribbon(e, e + .45, .03, 4, a, b), ribbon(-e - .45, -e, .03, 4, a, b)])), lam('#5fc04a')); root.add(grass);
+    }
+    buildPads(ctx, i => rampNearI(i, 40, 60));
+    buildArch(ctx, { banner: ['#2f7bff', '#7fc8ff', '#2f7bff'], band: '#ffd23f', beam: '#2b4a7a', pillar: '#ffffff', balls: ['#ffd23f', '#ff4fa3'], ink: '#1d2340' });
+    // rails only on the twisty parts; the straights are open
+    buildFence(ctx, { post: 'white', postCol: '#ffffff', railMat: new THREE.MeshBasicMaterial({ color: '#7fd3ff', toneMapped: false }), rails: [.55, 1.0], skip: i => inSpans(i, def.open) || nearGap(i, gaps, 4), off: W / 2 + 2.6 });
+    // glowing edge marks on the open parts, so the edge is easy to see
+    { const b = batch(); for (const sp of def.open.map(spanIdx)) for (let i = sp[0]; i <= Math.min(N - 1, sp[1]); i += 4) { if (nearGap(i, gaps, 1)) continue; for (const s of [-1, 1]) { const p = P[i].clone().addScaledVector(S[i], s * (W / 2 + 1.75)); b.add(G.box(), p.x, .12, p.z, Math.atan2(T[i].x, T[i].z), [.25, .16, 1.2], '#ffd23f'); } } root.add(new THREE.Mesh(b.geometry(), matGlowV())); }
+    // floating islands with trees
+    {
+      const b = batch(), tree = [];
+      const isle = (x, y, z, r) => { b.add(G.cone(), x, y - r * .9, z, rnd() * 3, [r, r * 1.8, r], pick(['#8f8a96', '#7d7884'])); b.add(G.dome(), x, y - .2, z, 0, [r * 1.05, r * .25, r * 1.05], pick(['#5fc04a', '#6fcf55', '#55b043'])); for (let k = 0; k < Math.round(r / 4); k++) { const a = rnd() * 6.3, d = rnd() * r * .6; tree.push({ x: x + Math.cos(a) * d, y: y, z: z + Math.sin(a) * d, s: rr(.6, 1.1), c: pick(['#3f9a3a', '#4fae46', '#6fc04a']) }); } };
+      for (const [x, z] of ctx.scatter(26, { R: 520, rMin: 60, r: 26, clear: W / 2 + 30 })) isle(x, rr(-25, 25), z, rr(9, 26));
+      const m = new THREE.Mesh(b.geometry(), matLamV()); m.castShadow = m.receiveShadow = true; root.add(m);
+      thin(inst(root, G.canopy(), matLam(), tree));
+      inst(root, G.trunk(), sg('m:trunk2', () => lam('#8a5a34')), tree.map(t => ({ x: t.x, y: t.y, z: t.z, s: t.s })));
+    }
+    // puffy clouds around and under the road
+    { const cl = []; for (const [x, z] of ctx.scatter(70, { R: 600, r: 10, clear: W / 2 + 14 })) { const y = rr(-30, 12), n = 3 + Math.floor(rnd() * 3), s = rr(5, 12); for (let k = 0; k < n; k++) cl.push({ x: x + rr(-1, 1) * s, y: y + rr(-.3, .3) * s, z: z + rr(-1, 1) * s, sx: s * rr(.9, 1.4), sy: s * rr(.6, .9), sz: s * rr(.9, 1.4) }); }
+      inst(root, G.sphereLo(), sg('m:skyCloud', () => lam('#ffffff', { emissive: '#ffffff', emissiveIntensity: .45 })), cl, { cast: false, receive: false }); }
+    // hot-air balloons drifting by
+    {
+      const bl = [], grp = new THREE.Group(); root.add(grp);
+      const bm = batch(); bm.add(G.sphere(), 0, 0, 0, 0, [5, 6, 5], '#ffffff'); const env2 = bm.geometry();
+      const bk = batch(); bk.add(G.box(), 0, -8, 0, 0, [1.6, 1.2, 1.6], '#8a5a34'); for (const [x, z] of [[-.7, -.7], [.7, -.7], [-.7, .7], [.7, .7]]) bk.add(G.cylLo(), x, -6, z, 0, [.05, 3.6, .05], '#5a3a24'); const bas = bk.geometry();
+      for (const [x, z] of ctx.scatter(8, { R: 360, r: 12, clear: W / 2 + 25 })) { const m = new THREE.Mesh(env2, lam(pick(['#ff5a36', '#ffd23f', '#2f7bff', '#ff4fa3', '#22b35e']))), k = new THREE.Mesh(bas, matLamV()); const g = new THREE.Group(); g.add(m, k); g.position.set(x, rr(18, 40), z); grp.add(g); bl.push({ g, y: g.position.y, ph: rnd() * 6 }); }
+      let bt = 0; ctx.update(dt => { bt += dt; for (const b of bl) { b.g.position.y = b.y + Math.sin(bt * .5 + b.ph) * 2.5; b.g.rotation.y += dt * .05; } });
+    }
+    buildWeather(ctx, 'firefly', { count: 90, col: ['#ffffff', '#fff6c9', '#cfe8ff'], size: 1, glow: true, box: [90, 12, 90] });
+  }
+});
+
+/* =========================================================
    KART  (+z is forward, +x is the kart's left, y is up)
    ========================================================= */
 const paint = std('#ff5a36', { roughness: .3, metalness: .12 });
@@ -3384,7 +3842,8 @@ const K = newKart();
 const wrapD = d => d - LEN * Math.round(d / LEN); // shortest signed distance along the loop
 const input = { gas: false, brake: false, left: false, right: false, drift: false, dpad: false };
 let onResetFx = null, onModeHook = null, onGasKey = null; // filled in by the item and race systems below
-function resetDrive(s) { Object.assign(s, { drift: 0, driftT: 0, lvl: 0, yaw: 0, hop: 0, hopY: 0, boost: 0, boostLvl: 0, boostAmt: 0, pads: 0, stall: 0, gas: false }); }
+function resetDrive(s) { Object.assign(s, { drift: 0, driftT: 0, lvl: 0, yaw: 0, hop: 0, hopY: 0, boost: 0, boostLvl: 0, boostAmt: 0, pads: 0, stall: 0, gas: false,
+  air: 0, airV: 0, flying: 0, onRamp: null, boostRp: null, gnd: 0, slope: 0, trickT: 0, trickDone: 0, roll: 0, pitch: 0, fallT: 0, fallGap: null, aiTrick: 0 }); } // air ... aiTrick: jumps (Dec 15)
 function resetFx() { resetDrive(K); if (onResetFx) onResetFx(); }
 // move a kart onto the track; its race progress stays continuous so a reset can never skip part of a lap
 function placeKart(s, i, lat = 0) {
@@ -3504,11 +3963,12 @@ function endDrift(r, keepCharge) {
 function stepKart(r, c, dt) {
   const KS = r.kst || KST0;
   const s = r.s, F = r.fx, ctl = F.spin <= 0 && F.rocket <= 0; // spinning out or Rocket Mode take the wheel
+  if (s.fallT > 0) { rampFall(r, dt); return; } // falling into a gap or off the edge
   const target = ctl ? c.steer : 0;
   s.steer += (target - s.steer) * Math.min(1, dt * 7);
   const i = nearestIdx(s.pos.x, s.pos.z, s.idx);
   const lat = tmp.subVectors(s.pos, P[i]).dot(S[i]);
-  const offroad = s.offroad = !ARENA && Math.abs(lat) > W / 2 + 1.5 && !s.sc && F.rocket <= 0 && F.rainbow <= 0, top = offroad ? 13 * (.6 + .4 * KS.grip) : MAXS * KS.top;
+  const offroad = s.offroad = !ARENA && Math.abs(lat) > W / 2 + 1.5 && !s.sc && F.rocket <= 0 && F.rainbow <= 0 && !s.flying, top = offroad ? 13 * (.6 + .4 * KS.grip) : MAXS * KS.top;
   // icy road (Snowy Village): less grip, slower to speed up and to stop
   const ice = SURF[i] === 1 && !s.sc && Math.abs(lat) < W / 2 + 1.5;
   if (ice && !s.onIce && r.isPlayer && mode !== 'preview') pop('Icy road!', '#38b6ff');
@@ -3516,10 +3976,11 @@ function stepKart(r, c, dt) {
   if (s.stall > 0) s.stall -= dt;
   const gas = s.gas = ctl && c.gas && s.stall <= 0, brake = ctl && c.brake, want = ctl && c.drift && !brake;
   // drift: a little hop when the button goes down, then slide once steering at speed
-  if (want && !s.wantPrev && s.speed > 4 && s.hop <= 0) s.hop = .3;
+  if (want && !s.wantPrev && s.flying) rampTrick(r); // in the air the drift button does a trick
+  else if (want && !s.wantPrev && s.speed > 4 && s.hop <= 0) s.hop = .3;
   s.wantPrev = want;
   if (!s.drift) {
-    if (want && Math.abs(target) > .2 && s.speed > 9 && !offroad) { s.drift = Math.sign(target); s.driftT = 0; s.lvl = 0; }
+    if (want && Math.abs(target) > .2 && s.speed > 9 && !offroad && !s.flying) { s.drift = Math.sign(target); s.driftT = 0; s.lvl = 0; }
   } else if (!want || s.speed < 6) endDrift(r, !brake);
   else {
     const into = s.steer * s.drift;
@@ -3529,6 +3990,7 @@ function stepKart(r, c, dt) {
   if (s.hop > 0) { s.hop -= dt; s.hopY = s.hop > 0 ? Math.sin(Math.PI * (1 - s.hop / .3)) * .26 : 0; } else s.hopY = 0;
   const prev = s.speed, boosting = s.boost > 0;
   if (boosting) { s.boost -= dt; if (s.speed < BOOST_TOP) s.speed += (BOOST_TOP - s.speed) * Math.min(1, dt * 3.2); }
+  else if (s.flying) s.speed -= s.speed * .03 * dt; // no grip in the air
   else if (gas) s.speed += (s.speed < 0 ? 26 : 15 * KS.acc * Math.max(0, 1 - Math.max(0, s.speed) / (top + 4))) * dt * (ice ? .7 : 1);
   else if (brake) s.speed -= (s.speed > 0 ? 28 : 9) * dt * (ice ? .55 : 1);
   else s.speed -= Math.sign(s.speed) * Math.min(Math.abs(s.speed), 5 * dt);
@@ -3545,7 +4007,7 @@ function stepKart(r, c, dt) {
   s.accel += ((s.speed - prev) / Math.max(dt, 1e-3) - s.accel) * Math.min(1, dt * 6);
   const grip = Math.min(1, Math.abs(s.speed) / 7) * (1 - .3 * Math.min(1, Math.abs(s.speed) / MAXS));
   if (s.drift) s.heading += s.drift * (1.2 + .6 * s.steer * s.drift) * (.5 + .5 * KS.turn) * dt;
-  else s.heading += s.steer * 1.9 * KS.turn * grip * Math.sign(s.speed || 1) * dt;
+  else s.heading += s.steer * 1.9 * KS.turn * grip * Math.sign(s.speed || 1) * (s.flying ? .45 : 1) * dt;
   if (F.rocket > 0) { const tp = s.sc && SC ? SC.pts[Math.min(SC.M, s.scK + 10)] : P[(i + 16) % N]; s.heading += wrapA(Math.atan2(tp.x - s.pos.x, tp.z - s.pos.z) - s.heading) * Math.min(1, dt * 5); }
   // on ice the kart keeps sliding the way it was going and only slowly follows where it points
   if (ice) { s.mv += wrapA(s.heading - s.mv) * Math.min(1, dt * 1.8 * KS.grip); s.slip = .6; }
@@ -3558,11 +4020,12 @@ function stepKart(r, c, dt) {
   // boost pads (each kart remembers which pads it is on)
   for (let k = 0; k < pads.length; k++) {
     const pd = pads[k], bit = 1 << k; tmp.subVectors(s.pos, pd.c);
-    const onPad = Math.abs(tmp.dot(pd.t)) < 3.3 && Math.abs(tmp.dot(pd.s)) < 2.5;
+    const onPad = Math.abs(tmp.dot(pd.t)) < 3.3 && Math.abs(tmp.dot(pd.s)) < 2.5 && !s.flying;
     if (onPad && !(s.pads & bit) && s.speed > -1) startBoost(r, LVL_BOOST[0], 0);
     s.pads = onPad ? s.pads | bit : s.pads & ~bit;
   }
   keepOnTrack(s, dt);
+  if (RAMPS) rampStep(r, dt); else rampClear(s);
 }
 // soft barrier along the fences, then update progress along the track
 function keepOnTrack(s, dt) {
@@ -3617,7 +4080,8 @@ const pIn = { steer: 0, gas: false, brake: false, drift: false };
 let camOverride = false;
 function poseKart(r) {
   const s = r.s, F = r.fx;
-  r.obj.position.copy(s.pos); r.obj.position.y = s.hopY + F.airY; r.obj.rotation.y = s.heading + s.yaw + F.spinA;
+  r.obj.position.copy(s.pos); r.obj.position.y = s.hopY + F.airY + (s.air || 0); r.obj.rotation.y = s.heading + s.yaw + F.spinA;
+  if (s.pitch || s.roll || r.obj.rotation.x || r.obj.rotation.z) { r.obj.rotation.order = 'YXZ'; r.obj.rotation.x = s.pitch || 0; r.obj.rotation.z = s.roll || 0; }
 }
 // free drive: you alone on the circuit, with lap times
 function updateDrive(dt) {
@@ -3639,15 +4103,15 @@ let gaugeP = -1;
 function afterPlayerStep(dt) {
   const F = player.fx;
   poseKart(player);
-  blob.position.y = .06 - K.hopY - F.airY; blob.material.opacity = (quality === 'high' ? .35 : .6) * Math.max(0, 1 - (K.hopY + F.airY) * 1.5) * (F.ghost > 0 ? .3 : 1);
+  blob.position.y = .06 - K.hopY - F.airY - rampLift(K); blob.material.opacity = (quality === 'high' ? .35 : .6) * Math.max(0, 1 - (K.hopY + F.airY) * 1.5) * rampShade(K) * (F.ghost > 0 ? .3 : 1);
   fwd.set(Math.sin(K.heading), 0, Math.cos(K.heading));
   const sp = Math.min(1, Math.abs(K.speed) / MAXS), b = K.boostAmt;
   if (!camOverride) {
     // chase camera (pulls back and widens during a boost)
-    camGoal.copy(K.pos).addScaledVector(fwd, -(6.4 + sp * 1.6 + b * 1.3)).add(tmp2.set(0, 2.6 + sp * .4 - b * .2, 0));
+    camGoal.copy(K.pos).addScaledVector(fwd, -(6.4 + sp * 1.6 + b * 1.3)).add(tmp2.set(0, 2.6 + sp * .4 - b * .2 + Math.max(0, K.air || 0) * .8, 0));
     camera.position.lerp(camGoal, 1 - Math.exp(-dt * 5));
     if (camera.position.y < .8) camera.position.y = .8;
-    lookAt.lerp(tmp2.copy(K.pos).addScaledVector(fwd, 3.5).add(tmp.set(0, 1, 0)), 1 - Math.exp(-dt * 10));
+    lookAt.lerp(tmp2.copy(K.pos).addScaledVector(fwd, 3.5).add(tmp.set(0, 1 + Math.max(-3, K.air || 0) * .9, 0)), 1 - Math.exp(-dt * 10));
     camera.lookAt(lookAt);
     const fov = 55 + sp * 14 + b * 10; if (Math.abs(camera.fov - fov) > .05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * (b > .05 ? 6 : 3)); camera.updateProjectionMatrix(); }
   }
@@ -4161,7 +4625,7 @@ function placeBoxes() { // four rows of boxes, kept away from the boost pads (ca
   let n = 0;
   for (const f of [.12, .38, .62, .86]) {
     let i = Math.round(f * N);
-    for (let k = 0; k < 20 && pads.some(p => { const d = Math.abs(p.i - i); return Math.min(d, N - d) < 26; }); k++) i = (i + 9) % N;
+    for (let k = 0; k < 40 && (pads.some(p => { const d = Math.abs(p.i - i); return Math.min(d, N - d) < 26; }) || rampNearI(i, 10, 46)); k++) i = (i + 9) % N;
     for (const lat of BOX_LAT) { const b = boxes[n++]; b.i = i; b.p.copy(P[i]).addScaledVector(S[i], lat); b.state = 'up'; b.t = 0; b.spawn = 1; }
   }
 }
@@ -7384,7 +7848,7 @@ function placeCoins() {
   trackCoins.length = 0;
   for (const f of [.045, .2, .3, .47, .55, .71, .79, .94]) {
     let i = Math.round(f * N);
-    for (let k = 0; k < 20 && pads.some(p => { const d = Math.abs(p.i - i); return Math.min(d, N - d) < 22; }); k++) i = (i + 7) % N;
+    for (let k = 0; k < 40 && (pads.some(p => { const d = Math.abs(p.i - i); return Math.min(d, N - d) < 22; }) || rampNearI(i, 34, 46)); k++) i = (i + 7) % N;
     const lat = [-3.5, 0, 3.5][trackCoins.length % 3];
     for (let n = 0; n < 5; n++) { const j = (i + n * 5) % N; trackCoins.push({ p: P[j].clone().addScaledVector(S[j], lat).setY(1), gone: 0 }); }
   }
@@ -7435,8 +7899,8 @@ function poseAI(r, dt) {
     if (w.front) w.pivot.rotation.y += ((s.drift ? -s.drift * .3 + s.steer * .14 : s.steer * .42) - w.pivot.rotation.y) * Math.min(1, dt * 12);
   }
   r.label.visible = dCam > 5 && dCam < 85;
-  r.shadow.material.opacity = .45 * Math.max(0, 1 - (s.hopY + r.fx.airY) * 1.5) * (r.fx.ghost > 0 ? .3 : 1);
-  r.shadow.position.y = .06 - s.hopY - r.fx.airY;
+  r.shadow.material.opacity = .45 * Math.max(0, 1 - (s.hopY + r.fx.airY) * 1.5) * rampShade(s) * (r.fx.ghost > 0 ? .3 : 1);
+  r.shadow.position.y = .06 - s.hopY - r.fx.airY - rampLift(s);
   if (dCam < 45 && dt > 0) aiParticles(r, dt);
   aiCharTick(r, dt, dCam);
 }
@@ -7590,7 +8054,7 @@ function loadTrack(id) {
   return def;
 }
 const trackUI = { open: false, purpose: 'race', sel: 'circuit', from: null };
-const DIFF_COL = { Easy: '#1f9d55', Normal: '#c77700', Hard: '#e0452b' };
+const DIFF_COL = { Easy: '#1f9d55', Normal: '#c77700', Hard: '#e0452b', Expert: '#9b2fd6' };
 function trackMeta(def) {
   if (!def.meta) { const r = makePath(def); def.meta = { len: r.LEN, pts: r.P.filter((_, k) => k % 4 === 0).map(p => [p.x, p.z]) }; }
   return def.meta;
@@ -7743,7 +8207,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.20.2-race-every-20s',
+  version: '0.21.0-jump-tracks',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -7921,7 +8385,8 @@ const MODES = [
 const CUP_POINTS = [15, 12, 10, 8, 6, 4, 2, 1];
 const CUPS = [
   { id: 'sunshine', name: 'Sunshine Cup', emblem: 'sun', col: ['#ffd23f', '#ff7a2e'], tracks: ['circuit', 'sakura', 'tropical', 'candy'], blurb: 'Sunny roads, cherry blossoms, a beach and a sweet finale.' },
-  { id: 'adventure', name: 'Adventure Cup', emblem: 'mountain', col: ['#4fc3ff', '#6a4dff'], tracks: ['snowy', 'jungle', 'neon', 'candy'], blurb: 'Snow, jungle vines, city lights and a sweet finale.' }
+  { id: 'adventure', name: 'Adventure Cup', emblem: 'mountain', col: ['#4fc3ff', '#6a4dff'], tracks: ['snowy', 'jungle', 'neon', 'candy'], blurb: 'Snow, jungle vines, city lights and a sweet finale.' },
+  { id: 'jump', name: 'Jump Cup', emblem: 'jump', col: ['#ff7a2e', '#c13cff'], tracks: ['canyon', 'jungle', 'volcano', 'sky'], blurb: 'Big jumps, bumpy roads, hot lava and a road in the sky.' }
 ].filter(c => { const ok = c.tracks.length > 0 && c.tracks.every(id => TRACKS.some(d => d.id === id)); if (!ok) console.warn('Pino Kart: cup ' + c.id + ' names a missing track'); return ok; });
 const CUP_BY = Object.fromEntries(CUPS.map(c => [c.id, c]));
 const trackDef = id => TRACKS.find(d => d.id === id);
@@ -7941,6 +8406,13 @@ function drawEmblem(cv, cup) {
     g.beginPath(); g.arc(c, c, r * .36, 0, TAU); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = w * .03; g.strokeStyle = INK; g.stroke();
     g.fillStyle = INK; g.beginPath(); g.arc(c - r * .12, c - r * .04, r * .045, 0, TAU); g.arc(c + r * .12, c - r * .04, r * .045, 0, TAU); g.fill();
     g.beginPath(); g.arc(c, c + r * .04, r * .14, .2, Math.PI - .2); g.lineWidth = w * .022; g.stroke();
+  } else if (cup.emblem === 'jump') { // a ramp, a flight path and a star
+    g.save(); g.beginPath(); g.arc(c, c, r * .9, 0, TAU); g.clip();
+    g.fillStyle = '#2a1a3a'; g.fillRect(c - r, c + r * .45, r * 2, r);
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(c - r, c + r * .46); g.lineTo(c - r * .2, c + r * .46); g.lineTo(c - r * .2, c + r * .1); g.closePath(); g.fill();
+    g.setLineDash([w * .04, w * .03]); g.strokeStyle = '#ffffff'; g.lineWidth = w * .03; g.beginPath(); g.moveTo(c - r * .2, c + r * .06); g.quadraticCurveTo(c + r * .2, c - r * .75, c + r * .62, c + r * .3); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#ffffff'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr2 = k % 2 ? r * .1 : r * .23; g.lineTo(c + r * .2 + Math.cos(a) * rr2, c - r * .45 + Math.sin(a) * rr2); } g.fill();
+    g.restore();
   } else {
     g.save(); g.beginPath(); g.arc(c, c, r * .9, 0, TAU); g.clip();
     g.fillStyle = '#2b2f8f'; g.beginPath(); g.moveTo(c - r, c + r * .55); g.lineTo(c - r * .35, c - r * .25); g.lineTo(c + r * .05, c + r * .2); g.lineTo(c + r * .4, c - r * .45); g.lineTo(c + r, c + r * .55); g.fill();
@@ -11456,9 +11928,9 @@ function mpResize() {
 }
 function mpChase(c, s, L, dt) { // the same chase camera as Player 1's
   const f = MPV[0].set(Math.sin(s.heading), 0, Math.cos(s.heading)), sp = Math.min(1, Math.abs(s.speed) / MAXS), b = s.boostAmt || 0;
-  MPV[1].copy(s.pos).addScaledVector(f, -(6.4 + sp * 1.6 + b * 1.3)); MPV[1].y += 2.6 + sp * .4 - b * .2;
+  MPV[1].copy(s.pos).addScaledVector(f, -(6.4 + sp * 1.6 + b * 1.3)); MPV[1].y += 2.6 + sp * .4 - b * .2 + Math.max(0, s.air || 0) * .8;
   c.position.lerp(MPV[1], 1 - Math.exp(-dt * 5)); if (c.position.y < .8) c.position.y = .8;
-  L.lerp(MPV[2].copy(s.pos).addScaledVector(f, 3.5).setY(s.pos.y + 1), 1 - Math.exp(-dt * 10)); c.lookAt(L);
+  L.lerp(MPV[2].copy(s.pos).addScaledVector(f, 3.5).setY(s.pos.y + 1 + Math.max(-3, s.air || 0) * .9), 1 - Math.exp(-dt * 10)); c.lookAt(L);
   const fov = 55 + sp * 14 + b * 10; if (Math.abs(c.fov - fov) > .05) { c.fov += (fov - c.fov) * Math.min(1, dt * (b > .05 ? 6 : 3)); c.updateProjectionMatrix(); }
 }
 function mpCam2(dt) {
@@ -12048,6 +12520,7 @@ function clPlace(st, u, lat, speed, dt) { // pose a student's kart at u metres a
   s.boostAmt = st.turbo > 0 ? 1 : 0; s.boostLvl = 1;
   s.hopY = st.hop > 0 ? Math.sin(st.hop / .45 * Math.PI) * .7 : 0;
   r.fx.spinA = st.spin > 0 ? (1 - st.spin / 1.2) * TAU * 2 : 0;
+  s.air = RAMPS ? rampVis(u, lat) : 0; s.gnd = 0; s.pitch = 0; s.roll = 0; s.fallT = 0; s.flying = 0; // jump tracks: up the ramps and over the gaps
   poseAI(r, dt);
 }
 
