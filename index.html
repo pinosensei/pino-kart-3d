@@ -2207,11 +2207,12 @@ function setupRamps(def) {
     rp.a1 = modL(o.f * LEN); rp.a0 = rp.a1 - rp.len;
     if (o.gap) { // the road is open from the lip to the first track point past the gap
       const i0 = idxD(rp.a1) + 1, i1 = idxD(rp.a1 + o.gap), b = i1 + 1 >= N ? LEN : D[i1 + 1];
-      rp.gap = { a: rp.a1, b, i0, i1, len: b - rp.a1 };
+      rp.gap = { a: rp.a1, b, i0, i1, len: b - rp.a1, fill: RAMP_FILL };
     }
     return rp;
   });
 }
+const RAMP_FILL = true; // Dec 16 (Moe): the road goes on over the gaps; karts still fly off the ramps
 const rampEnd = rp => rp.gap ? rp.gap.b : rp.a1;
 // is track point i on or close to a ramp (before metres ahead of it, after metres past its end)?
 function rampNearI(i, before = 12, after = 12) {
@@ -2222,7 +2223,7 @@ function rampNearI(i, before = 12, after = 12) {
 function rampGround(a, lat) { // height of the ground at a metres along, lat to the side (-99: a gap)
   RG.rp = null; RG.slope = 0; RG.gap = null;
   for (const rp of RAMPS) {
-    if (rp.gap) { const g = relL(a - rp.gap.a); if (g > 0 && g < rp.gap.len) { RG.gap = rp.gap; return -99; } }
+    if (rp.gap && !rp.gap.fill) { const g = relL(a - rp.gap.a); if (g > 0 && g < rp.gap.len) { RG.gap = rp.gap; return -99; } }
     const u = relL(a - rp.a0) / rp.len;
     if (u > 0 && u < 1 && Math.abs(lat - rp.lat) < rp.w / 2) { RG.rp = rp; RG.slope = rampSlope(rp, u); return rampShape(rp, u); }
   }
@@ -2379,7 +2380,7 @@ function buildRamps(ctx) {
       sv.push(quad[0], quad[1], quad[2], quad[3], quad[4], quad[5], quad[6], quad[7], quad[8], quad[0], quad[1], quad[2], quad[6], quad[7], quad[8], quad[9], quad[10], quad[11]);
     }
     if (rp.type !== 'hump') {
-      const [A, B, y] = sp[M], lo = rp.gap ? -3 : under;
+      const [A, B, y] = sp[M], lo = rp.gap && !rp.gap.fill ? -3 : under;
       sv.push(A.x, lo, A.z, B.x, lo, B.z, B.x, y, B.z, A.x, lo, A.z, B.x, y, B.z, A.x, y, A.z);
     }
     const sg2 = new THREE.BufferGeometry(); sg2.setAttribute('position', new THREE.Float32BufferAttribute(sv, 3)); sg2.computeVertexNormals();
@@ -2403,7 +2404,7 @@ function buildRamps(ctx) {
 }
 // the road and curbs, with holes where a ramp throws you over a gap
 function rampRoadRuns() {
-  const gs = (RAMPS || []).filter(rp => rp.gap).map(rp => rp.gap).sort((a, b) => a.i0 - b.i0);
+  const gs = (RAMPS || []).filter(rp => rp.gap && !rp.gap.fill).map(rp => rp.gap).sort((a, b) => a.i0 - b.i0);
   if (!gs.length) return [[0, N]];
   return gs.map((g, k) => { const nx = gs[(k + 1) % gs.length], s0 = g.i1 + 1; let e = nx.i0 - 1; while (e <= s0) e += N; return [s0, e]; });
 }
@@ -3344,8 +3345,8 @@ const spanIdx = ([a, b]) => [Math.round(a * N), Math.round(b * N)];
 // a river (water or lava) that crosses the road under a gap, running out along the road's side direction
 function gapRiver(ctx, gap, { mat, from = -12, to = 260, banks = '#9a5a34', bankCol2 = '#7a4024', y = .06 }) {
   const mid = (gap.a + gap.b) / 2, i = idxD(mid), c = frameAt(mid, 0, new V3()), sd = S[i], tg = T[i], w = gap.len + 1.2;
-  const lo = Math.min(from, to), hi = Math.max(from, to), g = new THREE.PlaneGeometry(w, hi - lo, 1, 1).rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(g, mat); m.position.copy(c).addScaledVector(sd, (lo + hi) / 2).setY(y); m.rotation.y = Math.atan2(sd.x, sd.z); ctx.root.add(m);
+  const lo = Math.min(from, to), hi = Math.max(from, to), e = W / 2 + 1.6, parts = gap.fill ? [[lo, Math.min(hi, -e)], [Math.max(lo, e), hi]].filter(([p, q]) => q - p > .5) : [[lo, hi]];
+  let m = null; for (const [p, q] of parts) { const g = new THREE.PlaneGeometry(w, q - p, 1, 1).rotateX(-Math.PI / 2); m = new THREE.Mesh(g, mat); m.position.copy(c).addScaledVector(sd, (p + q) / 2).setY(y); m.rotation.y = Math.atan2(sd.x, sd.z); ctx.root.add(m); } // with the road over it, the river runs under the road
   const b = batch();
   for (let d = lo; d < hi; d += 3.2) {
     if (Math.abs(d) < W / 2 + 3.5) continue; // the road crosses here
@@ -3490,7 +3491,7 @@ TRACKS.push({
 
 /* ---------- Sky Islands ---------- */
 TRACKS.push({
-  id: 'sky', name: 'Sky Islands', diff: 'Expert', tag: 'A road in the clouds with gaps to jump and no walls on the straights',
+  id: 'sky', name: 'Sky Islands', diff: 'Expert', tag: 'A road in the clouds with big jumps and no walls on the straights',
   W: 11, seed: 5521, pts: [[0, 0], [110, 0], [140, 10], [152, 36], [138, 60], [110, 66], [80, 70], [64, 92], [74, 116], [100, 124], [124, 140], [128, 168], [106, 186], [70, 184], [40, 170], [10, 184], [-20, 170], [-50, 184], [-84, 178], [-104, 150], [-96, 120], [-120, 96], [-134, 62], [-120, 30], [-90, 12], [-50, 2]],
   card: ['#5fb0ff', '#e9f6ff'], ink: '#2b4a7a',
   humpCol: '#dfe9ff', humpSide: '#7f95c4', rampUnder: -1.6,
@@ -8165,7 +8166,7 @@ function adaptQuality() {
   const now = performance.now(); if (!aqT0) { aqT0 = now; aqF = 0; return; }
   aqF++; if (now - aqT0 < 2000) return;
   const fps = aqF * 1000 / (now - aqT0); aqT0 = now; aqF = 0;
-  const next = fps < 26 ? Math.max(.6, dynPR - .15) : fps > 52 ? Math.min(1, dynPR + .1) : dynPR;
+  const next = fps < 26 ? Math.max(CL.on && CL.role === 'student' ? .5 : .6, dynPR - .15) : fps > 52 ? Math.min(1, dynPR + .1) : dynPR;
   if (Math.abs(next - dynPR) > .01) { dynPR = next; renderer.setPixelRatio(dynPR); resize(); }
 }
 
@@ -8207,7 +8208,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.21.0-jump-tracks',
+  version: '0.22.0-big-class-jump-tracks',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -12190,7 +12191,7 @@ $('mpModes').onclick = () => showModes();
 if (window.__pinoTest) Object.assign(window.__pinoTest, { MP, MP_ONLINE, MP_KEYS, mpStart, mpOff, mpLeave, mpResults, showMultiMenu, renderMultiMenu, mpSnapshot, mpStats, mpDrive, mpRender, mpResize, mpSplitOn, mpSplitOff, mpAdapt, mpPadPoll, mpEnBox, mpEnGate, mpRaceOver, mpUpdate, mpHudTick, input, camera, sun, renderer, adaptQuality, steering });
 
 /* ---------- loop ---------- */
-const clock = new THREE.Clock();
+const clock = new THREE.Clock(); let frameRaw = 1 / 60; // the real time of the last frame (game time stops at 1/20 s a frame)
 /* =========================================================
    ONLINE CLASS ROOMS (Phase 19): the Class Game's network over Firebase Realtime Database
    Off until a Firebase web config is given on purpose, either as
@@ -12284,7 +12285,8 @@ const CL_FIRE = (() => {
     const member = (u, on) => { if (open && u) D.set(D.child(R, 'm/' + u), on ? true : null).catch(() => { }); }; // who may read the room's messages to everyone
     const take = (o, f) => { if (o.to !== 'host' || !keyOk(o.from)) return; const had = uidOf.get(o.from); if (had && had !== f) return; uidOf.set(o.from, f); if (o.t === 'bye') member(f, false); if (q.length < 2000) q.push(o); };
     offs.push(D.onChildAdded(D.child(R, 'u'), snap => { const v = snap.val(); D.remove(snap.ref).catch(() => { }); if (v && typeof v.f === 'string') { const o = parse(v.m, 2000); if (o) take(o, v.f); } }));
-    const fromUl = snap => { const f = snap.key, v = snap.val(); if (!v || typeof v !== 'object') return; for (const k in v) { const o = parse(v[k], 300); if (o && UP_LATEST.has(o.t)) take(o, f); } };
+    const ulSeen = new Map(); // the last update read from each student, by kind
+    const fromUl = snap => { const f = snap.key, v = snap.val(); if (!v || typeof v !== 'object') return; for (const k in v) { const o = parse(v[k], 300); if (!o || !UP_LATEST.has(o.t)) continue; const sk = f + '/' + k; if (o.n != null && ulSeen.get(sk) === o.n) continue; ulSeen.set(sk, o.n); take(o, f); } };
     offs.push(D.onChildAdded(D.child(R, 'ul'), fromUl), D.onChildChanged(D.child(R, 'ul'), fromUl));
     let pruneT = 0;
     const link = {
@@ -12655,7 +12657,7 @@ function clHostMsg(m, link) { // everything a student can send; checked, because
   } else if (m.t === 'pos') clPosIn(st, m);
   else if (m.t === 'bans' || m.t === 'bpick') clebMsg(st, m);
   else if (m.t === 'use') { if ((H.phase === 'race' || H.phase === 'battle') && st.inRace && st.r && t - st.useT > .3) {
-    const tab = H.phase === 'race' && !!st.pos && t - st.pos.t < 1.5; // a tablet drives this kart: only its rockets and shots are fired here
+    const tab = H.phase === 'race' && !!st.pos && clNow() - st.pos.t < CL_POS_FRESH; // a tablet drives this kart: only its rockets and shots are fired here
     if (!tab || CL_ATK.has(m.it)) { st.useT = t; if (tab) { st.r.item = m.it; st.r.uses = 1; st.r.rolling = false; st.r.pending = null; } useHeld(st.r); }
   } }
   else if (m.t === 'bye') { st.gone = true; clDropKart(st); H.stus.delete(key); H.dirty = true; }
@@ -13522,7 +13524,9 @@ if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnP
    If a tablet stops reporting (or is the test phone), the big screen drives that kart itself, as before.
    Items: a tablet's items work on its own kart (boosts, shields); thrown items don't hit classmates yet.
    ========================================================= */
-const CL_GHOSTS = 7, CL_GCACHE = 10;
+const CL_GHOSTS = 7, CL_GCACHE = 10, CL_POS_FRESH = 2.5; // a tablet's kart: held this many real seconds after its last update
+const clNow = () => performance.now() / 1000; // the real clock (the game clock slows down on a slow screen)
+const clGhostN = D => D.fps && D.fps < 12 ? 3 : D.fps && D.fps < 18 ? 5 : CL_GHOSTS; // a slow tablet draws fewer classmates
 function clLaps() { return CL.h ? CL.h.cfg.laps : CL.s && CL.s.drv ? CL.s.drv.laps : RACE_LAPS; }
 
 /* ---------- the teacher's screen ---------- */
@@ -13538,16 +13542,16 @@ function clPosIn(st, m) { // a student's device says where its kart is
   const H = CL.h; if (!H || !st.inRace || !st.r || st.bot || (H.phase !== 'grid' && H.phase !== 'race')) return;
   const u = +m.u, l = +m.l, sp = +m.sp; if (!Number.isFinite(u) || !Number.isFinite(l) || !Number.isFinite(sp)) return;
   const p = st.pos; let uu = THREE.MathUtils.clamp(u, -80, H.cfg.laps * LEN + 80);
-  if (p && H.phase === 'race') { const lim = p.u + (t - p.t) * MAXS * 1.7 + 4; if (uu > lim) uu = lim; } // a kart can't jump ahead faster than it can drive
+  const now = clNow(); if (p && H.phase === 'race') { const lim = p.u + Math.min(3, now - p.t) * MAXS * 1.7 + 4; if (uu > lim) uu = lim; } // a kart can't jump ahead faster than it can drive
   if (H.phase === 'grid') uu = Math.min(uu, 0);
-  st.pos = { u: uu, l: THREE.MathUtils.clamp(l, -9, 9), sp: THREE.MathUtils.clamp(sp, 0, MAXS * 1.6), it: ITEM[m.it] ? m.it : '', t };
+  st.pos = { u: uu, l: THREE.MathUtils.clamp(l, -9, 9), sp: THREE.MathUtils.clamp(sp, 0, MAXS * 1.6), it: ITEM[m.it] ? m.it : '', t: now };
 }
 function clSelfDrive(st, dt, racing) { // true while the student's own device drives this kart (its latest spot is fresh)
-  const p = st.pos; if (!p || st.bot || t - p.t > 1.5) return false;
-  const r = st.r, sp = racing ? p.sp : 0, u = p.u + sp * Math.min(.5, t - p.t);
+  const p = st.pos, age = p ? clNow() - p.t : 99; if (!p || st.bot || age > CL_POS_FRESH) return false;
+  const r = st.r, sp = racing ? p.sp : 0, u = p.u + sp * Math.min(.5, age), rd = Math.max(dt, frameRaw); // real seconds, also on a slow big screen
   if (st.su == null || Math.abs(u - st.su) > 20) st.su = u; // ease toward the reported spot so the big screen moves smoothly
-  else { st.su += sp * dt; st.su += (u - st.su) * Math.min(1, dt * 5); }
-  st.sl = st.sl == null ? p.l : st.sl + (p.l - st.sl) * Math.min(1, dt * 5);
+  else { st.su += sp * rd; st.su += (u - st.su) * Math.min(1, rd * 5); }
+  st.sl = st.sl == null ? p.l : st.sl + (p.l - st.sl) * Math.min(1, rd * 5);
   clPlace(st, st.su, st.sl, sp, dt);
   if (p.it !== st.posIt || r.rolling || r.pending) { st.posIt = p.it; r.item = p.it || null; r.uses = p.it ? 1 : 0; r.rolling = false; r.pending = null; refreshBadge(r); } // the badge shows the item on the tablet
   if (racing) checkLaps(r);
@@ -13608,7 +13612,7 @@ function clTabStart(S, m) {
 const CL_ATK = new Set(['ball', 'rocket', 'missile', 'bomb', 'rocketmode', 'fire']); // items that can hit a classmate
 function clHitOut(r, kind, from, label) { // the big screen: a rocket or shot hit a student who drives on their own tablet
   const H = CL.h; if (!H || CL.role !== 'host' || H.phase !== 'race' || !H.raceList || !RQ_HITS.has(label) || !from || from === r || r.done) return;
-  const st = H.raceList.find(x => x.r === r); if (!st || st.bot || !st.pos || t - st.pos.t > 1.5) return;
+  const st = H.raceList.find(x => x.r === r); if (!st || st.bot || !st.pos || clNow() - st.pos.t > CL_POS_FRESH) return;
   clSendTo(st, { t: 'hit', kind: kind === 'boom' ? 'boom' : 'spin', it: label, by: from.name });
 }
 function clHitIn(S, m) { // the student's tablet: the big screen says another kart hit this one
@@ -13653,23 +13657,31 @@ function clTabStop(S) {
 }
 function clTabDrive(S, dt) { // one frame of the student's own race
   const D = S.drv, c = D.c, racing = S.ph === 'race';
+  // a slow tablet (under 20 fps) still drives in real time: the game clock alone would run in slow motion and the kart would fall behind on the big screen
+  const real = Math.max(dt, frameRaw), n = Math.min(5, Math.ceil(real / (1 / 20) - 1e-6)), h = real / n;
+  if (real > dt) t += real - dt;
+  D.fps = D.fps ? D.fps * .92 + .08 / Math.max(.001, real) : 1 / Math.max(.001, real);
   if (racing && !D.started) { D.started = true; race.time = 0; D.goT = 1.2; SFX.play('go'); }
-  if (racing) race.time += dt; if (D.goT > 0) D.goT -= dt;
-  if (player.done) aiControl(player, dt, c); // finished: the kart rolls on by itself
-  else if (racing) { c.steer = (S.inp.l ? 1 : 0) - (S.inp.r ? 1 : 0); c.gas = true; c.brake = false; c.drift = !!S.inp.d; }
-  else { c.steer = 0; c.gas = c.brake = c.drift = false; }
-  if (clHitQTick(S, dt)) { player.s.speed = 0; c.steer = 0; c.gas = c.drift = false; } // a hit question: the kart waits for the answer
-  else stepKart(player, c, dt);
-  if (racing) { checkLaps(player); if (player.done && !D.fin) { D.fin = true; SFX.play('finish', .8); startConfetti(.5); clTabSend(S); } }
+  if (racing) race.time += real; if (D.goT > 0) D.goT -= real;
+  const held = clHitQTick(S, real);
+  for (let k = 0; k < n; k++) {
+    if (player.done) aiControl(player, h, c); // finished: the kart rolls on by itself
+    else if (racing) { c.steer = (S.inp.l ? 1 : 0) - (S.inp.r ? 1 : 0); c.gas = true; c.brake = false; c.drift = !!S.inp.d; }
+    else { c.steer = 0; c.gas = c.brake = c.drift = false; }
+    if (held) { player.s.speed = 0; c.steer = 0; c.gas = c.drift = false; } // a hit question: the kart waits for the answer
+    else stepKart(player, c, h);
+    if (racing) { checkLaps(player); if (player.done && !D.fin) { D.fin = true; SFX.play('finish', .8); startConfetti(.5); clTabSend(S); } }
+    for (const r of racers) tickFx(r, h);
+    boxesCollide(); updateLive(h);
+  }
   if (S.rs && S.rs.place > 0) player.place = S.rs.place; // item luck follows the place in the class race
-  for (const r of racers) tickFx(r, dt);
-  boxesCollide(); updateLive(dt); updateShows(dt); updateBurst(dt);
+  updateShows(real); updateBurst(real);
   bubbleMat.uniforms.tm.value = t; IMAT.rainbow.color.setHSL((t * .5) % 1, .9, .58); IMAT.rainbow.emissive.copy(IMAT.rainbow.color);
-  afterPlayerStep(dt);
-  clTabGhosts(S, dt);
-  engines(); updateConfetti(dt);
-  if ((D.sendT -= dt) <= 0) clTabSend(S);
-  if ((D.hudT -= dt) <= 0) { D.hudT = .15; clTabHud(S); }
+  afterPlayerStep(real);
+  clTabGhosts(S, real);
+  engines(); updateConfetti(real);
+  if ((D.sendT -= real) <= 0) clTabSend(S);
+  if ((D.hudT -= real) <= 0) { D.hudT = .15; clTabHud(S); }
 }
 function clTabSend(S) { // where this kart is, for the big screen (about 5 times a second)
   const D = S.drv; D.sendT = .2; if (!S.link) return;
@@ -13682,7 +13694,7 @@ function clTabGhosts(S, dt) {
   const D = S.drv, G = S.gp; if (!G) return;
   const age = Math.min(.8, t - S.gpT), myU = player.s.prog, near = [];
   G.forEach((q, i) => { if (q && i !== D.k) { const u = q[0] + q[2] * age; near.push([Math.abs(u - myU), i, u, q[1], q[2]]); } });
-  near.sort((a, b) => a[0] - b[0]); const want = near.slice(0, CL_GHOSTS), keep = new Set(want.map(w => w[1]));
+  near.sort((a, b) => a[0] - b[0]); const want = near.slice(0, clGhostN(D)), keep = new Set(want.map(w => w[1]));
   for (const [i, g] of D.gh) if (!keep.has(i)) g.r.obj.visible = false;
   D.buildT -= dt;
   for (const w of want) {
@@ -15337,7 +15349,7 @@ if (window.__pinoTest) Object.assign(window.__pinoTest, { clebOn, clebStart, cle
 
 let frames = 0, fpsT = 0, autoT = 0, autoFrames = 0, autoDone = false;
 function frame() {
-  const dt = Math.min(clock.getDelta(), 1 / 20); t += dt;
+  const raw = clock.getDelta(), dt = Math.min(raw, 1 / 20); frameRaw = Math.min(.25, raw); t += dt;
   if (CL.on && (GAR.open || CS.open)) clBackground(dt);
   if (GAR.open) { if (SHOP.on) shopPre(dt); garFrame(dt); if (SHOP.on) shopPost(dt); frames++; return; } // the garage and the shop pause the game too
   if (CS.open) { csFrame(dt); frames++; return; } // the racer selection screen pauses the game

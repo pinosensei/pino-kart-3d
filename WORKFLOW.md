@@ -765,3 +765,15 @@ Moe asked: "before the race starts answer 10 questions then race. during every a
 - HUD pill shows right answers in the race; results show "A of 10 before the race · B of C in the race".
 - API: `PinoKart.raceQuestions` → `{ on, beforeRace: 10, everySeconds: 20, firstAfter: 20, level }`.
 - Versions: main 0.20.2-race-every-20s, class page 0.20.2-class-race-every-20s. Backups: pino-kart-prototype/v24-race-questions/every20/.
+
+## Big class races and filled jump gaps (Dec 16)
+
+Moe: in a class race with about 22 students, some karts stayed at the start on the host screen while the students drove on their tablets; on the jump maps, "fill the blank space after the humps".
+
+- Cause: the game clock stops at 1/20 s per frame, so a tablet under 20 fps ran its own race in slow motion and its kart crawled on the big screen. Now `clTabDrive` runs in real time (`frameRaw`, up to 5 steps a frame).
+- The big screen times tablet updates by the real clock (`clNow`), holds a tablet's kart 2.5 s through a hiccup (`CL_POS_FRESH`), and skips repeated copies of an old update (by `n`).
+- Slow tablets draw 3 or 5 classmates instead of 7; the picture size can drop to 0.5 on tablets.
+- Jump tracks: the road goes on over the gaps after the kick and boost ramps (`RAMP_FILL`); rivers and lava flow under the road. Karts still fly off the ramps.
+- Versions: 0.22.0-big-class-jump-tracks / 0.22.0-big-class-class-jump-tracks. Built by `patch26.py` in `pino-kart-prototype/v26-class-fix/`.
+- Tested: jump track test (no falls into gaps), and 22 emulated tablets on the Firebase emulator (every 3rd at about 7 fps, every 7th paused 6 s): no stuck karts, slow tablets kept pace. Not yet tested on real school tablets.
+- Undo: revert this commit.
