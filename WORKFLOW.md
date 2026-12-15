@@ -667,3 +667,15 @@ Moe tried Solo English Battle and said "Start Team Battle". This builds Phase 2 
 
 **To undo**
 - Revert this commit. The main page as it was is also kept in the prototype folder as `v21-main-online/index-before-online.html`. The class page (`class/`) is unchanged.
+
+## Fix: students dropped out of the online room after a few seconds (Dec 15)
+
+**What was wrong**
+- The teacher's screen says "still here" to every student every 2 seconds by writing the same small message to the room. Firebase sends no update when a value is written again unchanged, so students heard it only once. After 9 seconds without news, each student's device decided the teacher was gone, said "Lost the teacher's game" and left, so the name vanished from the teacher's lobby.
+
+**What changed**
+- Each of the teacher's latest-only messages (the heartbeat, map, bars) now carries a counter `n`, so every one is new and reaches the students. One line in `net-firebase.js` (host `send`). Both the main page and `class/` have the fix.
+- Tested on a Firebase test server: two students (one on the main page, one on the class page) stayed in the lobby for 82 seconds with no drop. Class, English Battle and Team Battle tests pass.
+
+**To undo**
+- Revert this commit. The pages before the fix are kept in the prototype folder as `v21-main-online/index-before-beatfix.html` and `v19-class-battle/index-before-beatfix.html`.

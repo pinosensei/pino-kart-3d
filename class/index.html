@@ -11446,7 +11446,7 @@ const CL_FIRE = (() => {
     await connect(); const D = S.sdk.db, uid = S.uid, R = D.ref(S.db, 'pkRooms/' + room);
     try { await D.set(D.child(R, 'meta'), { host: uid, at: D.serverTimestamp(), open: true }); } catch (e) { if (/permission/i.test(String(e && (e.code || e.message)))) return null; throw e; }
     const od = D.onDisconnect(R); od.remove();
-    const q = [], uidOf = new Map(), offs = [], sent = []; let open = true;
+    const q = [], uidOf = new Map(), offs = [], sent = []; let open = true, hseq = 0;
     const member = (u, on) => { if (open && u) D.set(D.child(R, 'm/' + u), on ? true : null).catch(() => { }); }; // who may read the room's messages to everyone
     const take = (o, f) => { if (o.to !== 'host' || !keyOk(o.from)) return; const had = uidOf.get(o.from); if (had && had !== f) return; uidOf.set(o.from, f); if (o.t === 'bye') member(f, false); if (q.length < 2000) q.push(o); };
     offs.push(D.onChildAdded(D.child(R, 'u'), snap => { const v = snap.val(); D.remove(snap.ref).catch(() => { }); if (v && typeof v.f === 'string') { const o = parse(v.m, 2000); if (o) take(o, v.f); } }));
@@ -11457,7 +11457,7 @@ const CL_FIRE = (() => {
       kind: 'fire', id: 'host', room,
       send(to, msg) {
         if (!open) return;
-        const m = JSON.stringify(Object.assign({}, msg, { from: 'host', to })), t = msg.t, late = LATEST.has(t);
+        const t = msg.t, late = LATEST.has(t), m = JSON.stringify(Object.assign({}, msg, { from: 'host', to }, late ? { n: ++hseq } : null)); // n: a new value each time, so a repeated beat still reaches the students (an unchanged value fires no event)
         if (to === '*') { if (late) D.set(D.child(R, 'l/' + t), m).catch(() => { }); else { const p = D.push(D.child(R, 'b'), m); p.catch(() => { }); sent.push([p.key, Date.now()]); } }
         else { const u = uidOf.get(to); if (!u) return; if (t === 'welcome') member(u, true); else if (t === 'nope' || t === 'closed') member(u, false); if (late) D.set(D.child(R, 'dl/' + u + '/' + t), m).catch(() => { }); else D.push(D.child(R, 'd/' + u), m).catch(() => { }); }
       },
