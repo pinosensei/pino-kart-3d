@@ -727,3 +727,17 @@ After the monster chase in the online class room, each student's tablet now show
 - New code lives in `src/tdrive.js` of the prototype's work folder; the hooks are in `patch19.py` and `assemble19.py`. No Firebase rules change was needed.
 - Tested on the Firebase test server with two student tablets and five computer racers: both tablets drove, the teacher's screen followed them, and both stayed joined to the results. Not tested on real school tablets or with 40 tablets on school Wi-Fi.
 - Undo: revert this commit. Backups: `v19-class-battle/index-before-tablet.html`, `v21-main-online/index-before-tablet.html`, and the whole phase in `v22-tablet-race/`.
+
+## Teacher watches one kart during a class race (Dec 15)
+
+Moe asked to click a student's name on the teacher's screen during a race and watch that student's kart from above, like a spectator.
+
+- During the race countdown and the race, the list on the left shows every racer (it scrolls when the class is big) and says "Race · tap a name to watch". Click or tap a name (or Tab to it and press Enter) to watch that kart.
+- A bar at the bottom says "Watching NAME" with the place and lap. Views: Above (high behind the kart, the default), Top (straight down from high up) and Close (just behind, like the student's own view). ◀ and ▶ move to the kart ahead or behind. "Whole race" goes back to the usual camera that follows the leader. Clicking the same name again also goes back.
+- Keys on the teacher's computer while watching: Esc back to the whole race, arrow keys switch kart, V changes the view.
+- It ends by itself when the race ends, when the teacher ends the game, or when the watched student leaves.
+- Only the teacher's screen changes. Nothing new is sent to students; the chase, the class battle and every other mode are unchanged. The list rows are now updated in place (not rebuilt four times a second) so clicks land and a long list keeps its scroll.
+- Built by `patch23-spectate.py` (prototype work folder `work-cbattle/`), run on the built pages after the usual build. `PinoKart.version` is `0.19.2-main-spectate` (main page) and `0.19.2-class-spectate` (class page).
+- Tested: an in-page test (`t-spec23.mjs`, 38 checks, both pages, including 40 racers) and on a Firebase test server with the teacher's screen and two student tablets (one on each page): both tablets drove their own karts, the teacher watched each one in Above and Top views, and both stayed in the room to the results. Earlier class tests give the same results as before apart from the version name.
+- Not tested: a real browser and real screens (no browser with 3D here), so how each view looks on the big screen is still to be seen.
+- Undo: revert this commit. Backups: `v23-spectate/` in the prototype folder (the new pages and the pages from before).

@@ -697,6 +697,18 @@ body.mpstack .mpv.v2::before{content:'';position:absolute;top:-2px;left:0;right:
 .cllist li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cllist li b{font-variant-numeric:tabular-nums}
 .cllist h4{margin:0 0 4px;font-size:12px;color:#56607e}
+.cllist{max-height:calc(100vh - 190px);overflow-y:auto;overscroll-behavior:contain}
+.cllist li.pick{cursor:pointer;border-radius:8px;padding:2px 4px;margin:0 -4px}
+.cllist li.pick:hover,.cllist li.pick:focus-visible{background:rgba(59,130,246,.14);outline:none}
+.cllist li.sel{background:#3b82f6;color:#fff}
+.cllist li.sel:hover{background:#2f6fe0}
+.clspec{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;background:var(--pill);border-radius:16px;padding:6px 8px;box-shadow:0 2px 12px rgba(0,0,0,.18);max-width:min(640px,calc(100vw - 20px));font-weight:700}
+.clspec button{padding:6px 10px;font-size:14px;min-height:0}
+.clspecw{padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.clspecw small{color:#56607e;font-weight:700}
+.clspecv{display:inline-flex;gap:2px;background:rgba(0,0,0,.06);border-radius:12px;padding:2px}
+.clspecv button{background:transparent;box-shadow:none}
+.clspecv button.on{background:#3b82f6;color:#fff}
 .clhbtn{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:7;display:flex;gap:8px}
 .clhbtn button{background:var(--pill);box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .clbanner{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;font-size:clamp(34px,7vw,76px);font-weight:900;color:#fff;text-align:center;line-height:1.05;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);animation:clban .5s cubic-bezier(.3,1.6,.5,1)}
@@ -1194,6 +1206,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <div class="cldanger" id="clDanger"><span>Monster</span><div><i id="clDangerFill"></i></div></div>
 </div>
 <ol class="cllist" id="clList" hidden></ol>
+<div class="clspec" id="clSpec" role="group" aria-label="Watching one kart" hidden><button type="button" id="clSpecPrev" aria-label="Watch the kart ahead">◀</button><span class="clspecw">Watching <b id="clSpecN"></b> <small id="clSpecI"></small></span><button type="button" id="clSpecNext" aria-label="Watch the kart behind">▶</button><span class="clspecv"><button type="button" data-v="0">Above</button><button type="button" data-v="1">Top</button><button type="button" data-v="2">Close</button></span><button type="button" class="go" id="clSpecX">Whole race</button></div>
 <div class="clhbtn" id="clHBtns" hidden><button type="button" id="clSkip">Skip</button><button type="button" id="clEnd">End game</button></div>
 <div class="clcode2" id="clCode2" hidden></div>
 <div class="clbanner" id="clBanner" hidden></div>
@@ -7641,7 +7654,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.19.0-class-battle',
+  version: '0.19.2-class-spectate',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -11608,7 +11621,7 @@ const CLASS_NET = (() => {
 })();
 
 Object.assign(CL, { role: null, h: null, s: null, phone: null, world: null, sunAt: null, sunV: new V3(), home: null });
-const clPanels = ['clPick', 'clLobby', 'clHud', 'clList', 'clHBtns', 'clCode2', 'clBanner', 'clRes', 'clStuFull', 'clPhone'];
+const clPanels = ['clPick', 'clLobby', 'clHud', 'clList', 'clHBtns', 'clCode2', 'clBanner', 'clRes', 'clStuFull', 'clPhone', 'clSpec'];
 function clHideAll() { for (const id of clPanels) $(id).hidden = true; }
 
 /* ---------- entering and leaving ---------- */
@@ -11949,6 +11962,7 @@ function clSetPhase(ph) {
   $('clSkip').hidden = ph === 'final';
   const mini = $('mini'); if (mini) mini.hidden = !(ph === 'grid' || ph === 'race');
   $('clEnd').textContent = ph === 'final' ? 'Back to lobby' : 'End game';
+  if (ph !== 'grid' && ph !== 'race') { H.spec = null; H.cam.fast = 0; } clSpecBar();
   clBroadcast(clPhaseMsg());
 }
 function clBanner(txt, sub, dur = 2.2) {
@@ -12214,6 +12228,7 @@ function clRaceUpdate(dt, list) { // a normal race: every kart on the game's own
     for (const st of act) if (!st.bot) { const r = st.r; clSendTo(st, { t: 'rs', place: st.place, of: act.length, lap: Math.max(1, Math.min(laps, Math.floor(Math.max(0, r.s.prog) / LEN) + 1)), laps, item: r.item || '', uses: r.uses | 0, roll: !!(r.rolling || r.pending), fin: !!r.done, me: H.raceList ? H.raceList.indexOf(st) : -1 }); }
   }
   if (racing && (!act.length || H.finN >= act.length || (H.firstFin && race.time - H.firstFin > 25) || race.time > 75 + dist / 12)) { clRaceOver(); return; }
+  if (clSpecCam(dt, act)) return; // the teacher is watching one kart (Dec 15)
   // camera: behind and above the leader
   const f = lead || act[0]; if (f && f.r) {
     const s = f.r.s; iv1.set(Math.sin(s.heading), 0, Math.cos(s.heading));
@@ -12228,7 +12243,7 @@ function clResUpdate(dt, list) { // results: the karts roll gently; the camera c
   if (w && w.r) { H.cam.a += dt * .25; const p = w.r.s.pos; H.cam.pos.set(p.x + Math.cos(H.cam.a) * 9, 4, p.z + Math.sin(H.cam.a) * 9); H.cam.look.copy(p).setY(1); CL.sunAt = CL.sunV.copy(p); }
 }
 function clCamApply(dt) {
-  const H = CL.h, c = H.cam, k = 1 - Math.exp(-dt * 2.5);
+  const H = CL.h, c = H.cam, k = 1 - Math.exp(-dt * (2.5 + 5.5 * (c.fast || 0)));
   if (c.first !== false) { c.first = false; camera.position.copy(c.pos); c.lk = c.look.clone(); }
   camera.position.lerp(c.pos, k); c.lk.lerp(c.look, Math.min(1, k * 1.6));
   if (c.shake > 0) { c.shake = Math.max(0, c.shake - dt); const a = c.shake * .5; camera.position.x += rr(-a, a); camera.position.y += rr(-a, a); }
@@ -12245,12 +12260,23 @@ function clHudUpdate(list) {
   if (race) { const lead = Math.max(0, ...list.filter(s => s.inRace && s.r).map(s => s.r.s.prog)), dist = H.cfg.laps * LEN; $('clBarFill').style.width = Math.min(100, lead / dist * 100) + '%'; $('clBarTxt').textContent = H.cfg.laps > 1 ? 'Lap ' + Math.min(H.cfg.laps, Math.floor(lead / LEN) + 1) + ' of ' + H.cfg.laps : 'Leader: ' + Math.round(Math.min(100, lead / dist * 100)) + '% of the lap'; }
   else { const f = H.bar / H.need; $('clBarFill').style.width = (f * 100) + '%'; $('clBarTxt').textContent = ph === 'safe' ? 'Everyone is safe!' : H.caught > 0 ? 'Caught! Everyone starts again' : 'Safety bar: ' + H.bar + ' of ' + H.need + ' right answers'; }
   $('clDangerFill').style.width = (H.danger * 100) + '%'; $('clDanger').classList.toggle('hot', H.danger > .75);
-  const ol = $('clList'); ol.innerHTML = '';
-  const h4 = document.createElement('h4'); ol.appendChild(h4);
+  const ol = $('clList'); let h4 = ol._h4;
+  if (!h4 || h4.parentNode !== ol) { ol.innerHTML = ''; h4 = ol._h4 = document.createElement('h4'); ol.appendChild(h4); }
   let rows;
-  if (race) { h4.textContent = 'Race'; rows = list.filter(s => s.inRace).sort((a, b) => a.place - b.place).slice(0, 10).map(s => [s, clOrd(s.place || 0) + (s.fin ? ' ✓' : '')]); }
+  if (race) { h4.textContent = 'Race · tap a name to watch'; rows = list.filter(s => s.inRace).sort((a, b) => a.place - b.place).map(s => [s, clOrd(s.place || 0) + (s.fin ? ' ✓' : '')]); }
   else { h4.textContent = 'Helping the class'; rows = list.slice().sort((a, b) => b.help - a.help || a.n - b.n).slice(0, 10).map(s => [s, s.crush > 0 ? '💥' : s.help + ' ✓']); }
-  for (const [s, v] of rows) { const li = document.createElement('li'), i = document.createElement('i'), n = document.createElement('span'), b = document.createElement('b'); i.style.background = clPaintHex(s.kart); n.textContent = s.name; b.textContent = v; li.append(i, n, b); ol.appendChild(li); }
+  while (ol.children.length > rows.length + 1) ol.lastChild.remove();
+  rows.forEach(([s, v], k) => {
+    let li = ol.children[k + 1];
+    if (!li || li.children.length !== 3) { if (li) li.remove(); li = document.createElement('li'); li.append(document.createElement('i'), document.createElement('span'), document.createElement('b')); ol.insertBefore(li, ol.children[k + 1] || null); }
+    const [i, n, b] = li.children, bg = clPaintHex(s.kart);
+    if (i.style.background !== bg) i.style.background = bg;
+    if (n.textContent !== s.name) n.textContent = s.name;
+    if (b.textContent !== v) b.textContent = v;
+    li.dataset.k = race ? s.key : ''; li.classList.toggle('pick', race); li.classList.toggle('sel', race && H.spec === s.key);
+    if (race) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.title = 'Watch ' + s.name; } else { li.removeAttribute('tabindex'); li.removeAttribute('role'); li.removeAttribute('title'); }
+  });
+  if (race) clSpecBar();
 }
 
 /* =========================================================
@@ -12609,6 +12635,56 @@ $('clTabBtn').onclick = () => { if (!CL.h) return; let w = null; try { w = windo
 $('clStart').onclick = () => clStartGame();
 $('clSkip').onclick = () => clSkip();
 $('clEnd').onclick = () => clEndNow();
+/* ---------- Dec 15 (Moe): the teacher watches one kart during a class race ---------- */
+const clSpecOk = () => !!(CL.on && CL.role === 'host' && CL.h && (CL.h.phase === 'grid' || CL.h.phase === 'race') && !CL.h.eb);
+function clSpecRows() { const H = CL.h; return clStuList().filter(s => s.inRace && s.r).sort((a, b) => (a.place || 99) - (b.place || 99)); }
+function clSpecSet(key) { // a student's key to watch their kart, or null for the whole race; the same name again goes back
+  const H = CL.h; if (!H) return;
+  const st = key ? H.stus.get(key) : null;
+  H.spec = st && clSpecOk() && st.inRace && st.r && H.spec !== key ? key : null;
+  if (!H.spec) H.cam.fast = 0; else H.cam.hd = null;
+  H.hud = 0; clSpecBar();
+}
+function clSpecStep(d) { const rows = clSpecRows(); if (!rows.length) return; let k = rows.findIndex(s => s.key === CL.h.spec); k = k < 0 ? 0 : (k + d + rows.length) % rows.length; if (rows[k].key !== CL.h.spec) clSpecSet(rows[k].key); }
+function clSpecView(v) { const H = CL.h; if (!H) return; H.specView = v; clSpecBar(); }
+function clSpecBar() {
+  const H = CL.h, el = $('clSpec'); if (!el) return;
+  const st = H && H.spec ? H.stus.get(H.spec) : null;
+  el.hidden = !st; if (!st) return;
+  $('clSpecN').textContent = st.name;
+  const laps = H.cfg.laps, lap = st.r ? Math.max(1, Math.min(laps, Math.floor(Math.max(0, st.r.s.prog) / LEN) + 1)) : 1;
+  $('clSpecI').textContent = st.fin || (st.r && st.r.done) ? '· finished ' + clOrd(st.place || 0) : H.phase === 'grid' ? '· on the start line' : '· ' + clOrd(st.place || 0) + (laps > 1 ? ' · lap ' + lap + ' of ' + laps : '');
+  for (const b of el.querySelectorAll('[data-v]')) b.classList.toggle('on', +b.dataset.v === (H.specView | 0));
+}
+function clSpecCam(dt, act) { // false when nobody is being watched (the usual leader camera runs)
+  const H = CL.h; if (!H.spec) return false;
+  const st = H.stus.get(H.spec);
+  if (!st || st.gone || !st.r || act.indexOf(st) < 0) { clSpecSet(null); return false; }
+  const s = st.r.s, c = H.cam;
+  let d = s.heading - (c.hd == null ? s.heading : c.hd); d = Math.atan2(Math.sin(d), Math.cos(d));
+  c.hd = c.hd == null ? s.heading : c.hd + d * Math.min(1, dt * 4); // a steady camera even when the kart wiggles
+  iv1.set(Math.sin(c.hd), 0, Math.cos(c.hd));
+  const v = H.specView | 0;
+  if (v === 1) { c.pos.copy(s.pos).addScaledVector(iv1, -5).setY(34); c.look.copy(s.pos).addScaledVector(iv1, 4).setY(.5); } // top: straight down from high up
+  else if (v === 2) { c.pos.copy(s.pos).addScaledVector(iv1, -7).setY(3.4); c.look.copy(s.pos).addScaledVector(iv1, 5).setY(1.2); } // close: just behind, like the student's own view
+  else { c.pos.copy(s.pos).addScaledVector(iv1, -12).setY(13); c.look.copy(s.pos).addScaledVector(iv1, 5).setY(1); } // above: high behind, the spectator view
+  c.fast = Math.min(1, (c.fast || 0) + dt * 1.5); // glide to the kart first, then follow it closely
+  CL.sunAt = CL.sunV.copy(s.pos);
+  return true;
+}
+$('clList').addEventListener('click', e => { const li = e.target && e.target.closest ? e.target.closest('li.pick') : null; if (li && li.dataset.k && clSpecOk()) clSpecSet(li.dataset.k); });
+$('clList').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.dataset && e.target.dataset.k && clSpecOk()) { e.preventDefault(); clSpecSet(e.target.dataset.k); } });
+$('clSpecX').onclick = () => clSpecSet(null);
+$('clSpecPrev').onclick = () => clSpecStep(-1);
+$('clSpecNext').onclick = () => clSpecStep(1);
+for (const b of $('clSpec').querySelectorAll('[data-v]')) b.onclick = () => clSpecView(+b.dataset.v);
+window.addEventListener('keydown', e => { // teacher's keys while watching: Esc back to the whole race, arrows switch kart, V changes the view
+  if (!clSpecOk() || !CL.h.spec || e.defaultPrevented || (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || ''))) return;
+  if (e.code === 'Escape') { clSpecSet(null); e.preventDefault(); }
+  else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') { clSpecStep(-1); e.preventDefault(); }
+  else if (e.code === 'ArrowDown' || e.code === 'ArrowRight') { clSpecStep(1); e.preventDefault(); }
+  else if (e.code === 'KeyV' && !e.repeat) { clSpecView(((CL.h.specView | 0) + 1) % 3); e.preventDefault(); }
+});
 $('clResNext').onclick = () => clNextRound();
 $('clResEnd').onclick = () => { if (CL.h && CL.h.phase === 'final') clToLobby(); else clEndNow(); };
 on(window, 'keydown', e => {
@@ -12634,7 +12710,7 @@ const clState = () => {
   if (CL.role === 'student') { const S = CL.s; return { role: 'student', room: S.room, phase: S.ph, joined: !!S.joined, tablet: !!S.drv }; }
   return { role: CL.role };
 };
-if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnPropertyDescriptors({ CL, CLASS_NET, CL_BAR, CL_POINTS, showClassPick, clHostStart, clJoinStart, clOff, clAddBots, clStartGame, clNextRound, clSkip, clEndNow, clToLobby, clPhoneOn, clPhoneOff, clStuList, clStuAnswer, clStuJoin, clWithQ, clNextQ, clQcfgOk, clMakeMonster, clFreeMonster, clState, clLoadTrack, clStuRender, clFromUrl, clCatch, clUnits, clNhSrc, CL_GRADE, clRaceEnd, clOnFinish, clStuInput, clStuUse, clStuDrive, CL_GAP, giveItem, SFX, get racers() { return racers; }, get live() { return live; }, get boxes() { return boxes; }, get kart() { return kart; }, get scene() { return scene; } }));
+if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnPropertyDescriptors({ CL, CLASS_NET, CL_BAR, CL_POINTS, showClassPick, clHostStart, clJoinStart, clOff, clAddBots, clStartGame, clNextRound, clSkip, clEndNow, clToLobby, clPhoneOn, clPhoneOff, clStuList, clStuAnswer, clStuJoin, clWithQ, clNextQ, clQcfgOk, clMakeMonster, clFreeMonster, clState, clLoadTrack, clStuRender, clFromUrl, clCatch, clUnits, clNhSrc, CL_GRADE, clRaceEnd, clOnFinish, clStuInput, clStuUse, clStuDrive, CL_GAP, giveItem, clSpecSet, clSpecStep, clSpecView, SFX, get racers() { return racers; }, get live() { return live; }, get boxes() { return boxes; }, get kart() { return kart; }, get scene() { return scene; } }));
 
 /* =========================================================
    CLASS GAME, TABLET RACE (Dec 15, Moe): after the chase each student drives their own kart on their own device.
