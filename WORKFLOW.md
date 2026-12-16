@@ -777,3 +777,10 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - Versions: 0.22.0-big-class-jump-tracks / 0.22.0-big-class-class-jump-tracks. Built by `patch26.py` in `pino-kart-prototype/v26-class-fix/`.
 - Tested: jump track test (no falls into gaps), and 22 emulated tablets on the Firebase emulator (every 3rd at about 7 fps, every 7th paused 6 s): no stuck karts, slow tablets kept pace. Not yet tested on real school tablets.
 - Undo: revert this commit.
+
+## Questions in 2 Players and English Challenge; no dash after hit questions (Dec 16)
+- Moe's ask: after a hit question, no dash. 2 Players Quick Race and English Challenge (1 or 2 players) also get 10 questions before the start, one every 20 seconds and hit questions.
+- Hit questions (solo, Class Game tablets, 2 Players) never give a turbo; feedback says "Back to the race!". Right answers to 20 s questions still give a turbo.
+- 2 Players: MQ module. Each player's card is on their own half (#ebAsk / #ebAsk2), both answer at once, the race waits while any card is up, per-player 20 s timers and hit cool-downs. Questions use the 2 Players menu's English level row (now shown for Quick Race too). P1 answers with W/A/S/D + E/Q/Space or 1-9; P2 with the arrows + Enter or the number pad.
+- English Challenge: the 20 s questions replace the halfway checkpoint question; item-box questions stay (on the player's own half in 2 Players). Answers count in the English score.
+- Versions 0.23.0-mp-english-questions / 0.23.0-class-mp-english-questions. Tests: t-mpq.mjs, t-rq24.mjs, t-rq24-class.mjs, t-dash24.mjs (backup v27-mp-english-questions). Revert this commit to go back to 561f3a5.

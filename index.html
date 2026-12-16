@@ -1386,7 +1386,7 @@ body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
   <h2 id="mpmTitle">2 Players</h2><p>Two players on one screen, each with their own half and their own keys. Computer racers fill the other places.</p>
   <h3 class="eh">Game</h3>
   <div class="seg" role="radiogroup" aria-label="Game">
-    <button type="button" role="radio" id="mpGrace">Quick Race<small>3 laps, first one home</small></button>
+    <button type="button" role="radio" id="mpGrace">Quick Race<small>3 laps, with English questions</small></button>
     <button type="button" role="radio" id="mpGbattle">Battle<small>Pop each other’s balloons</small></button>
     <button type="button" role="radio" id="mpGenglish">English<small>Each player gets questions</small></button>
   </div>
@@ -7068,7 +7068,7 @@ function hitRacer(r, kind, from, label) {
   if (r.isPlayer) { toast(from && from !== r ? from.name + (label ? "'s " + label : '') + ' hit you!' : 'Oops! ' + (label ? 'Your own ' + label + '!' : '')); shake = Math.max(shake, kind === 'boom' ? .5 : .2); }
   else if (from && from.isPlayer) toast('You hit ' + r.name + (label ? ' with ' + label : '') + '!');
   logEvent({ type: 'hit', who: r.name, kind, by: from ? from.name : null, item: label || null });
-  if (r.isPlayer) rqOnHit(r, from, label); else if (CL.on && CL.h) clHitOut(r, kind, from, label); // Class Game: tell the student's tablet
+  if (MP.on && (r.isPlayer || r.human)) mqOnHit(r, from, label); else if (r.isPlayer) rqOnHit(r, from, label); else if (CL.on && CL.h) clHitOut(r, kind, from, label); // Class Game: tell the student's tablet
   if (ARENA && mode === 'race' && RM.kind === 'battle') battleHit(r, kind, from, label);
   charHit(r);
   return 'hit';
@@ -7563,7 +7563,7 @@ function resetRacer(r, u, lat) {
   if (!r.isPlayer) refreshBadge(r);
 }
 function setupGrid() {
-  rqStop();
+  rqStop(); mqStop();
   if (ARENA) leaveArena();
   if (RM.kind === 'tt') { setupSolo(); return; } // Time Trial: no racers are loaded at all
   buildRacers();
@@ -8208,7 +8208,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.22.0-big-class-jump-tracks',
+  version: '0.23.0-mp-english-questions',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -9003,6 +9003,7 @@ function modeUI(st) {
 }
 function modeUpdate(dt, st) {
   if (mpUpdate(dt, st)) return true;
+  if (mqUpdate(dt, st)) return true; // 2 Players: English questions on each half
   if (rqUpdate(dt, st)) return true; // solo races: English questions
   if (RM.kind === 'english' && enUpdate(dt, st)) return true;
   if (RM.kind === 'battle' && battleUpdate(dt, st)) return true; // returns true when the mode code handled this frame
@@ -11199,6 +11200,7 @@ function enAsk(src = 'box', who = player) { // an item box or a checkpoint asks 
   return true;
 }
 function enBox() { // collectBox asks this first: true means the box asked a question instead of spinning the roulette
+  if (MP.on && MQ.active) return mqBox(player); // 2 Players: on Player 1's own half
   return RM.kind === 'english' && mode === 'race' && race.state === 'racing' && !player.done && !!EN.run && race.time >= EN.run.nextT && enAsk();
 }
 const EN_PRAISE = ['Great!', 'Correct!', 'Well done!', 'Nice!', 'Perfect!', 'You got it!'];
@@ -11263,11 +11265,11 @@ function enUpdate(dt, st) { // called first by modeUpdate; true means this frame
   if (EN.ask) { enAskFrame(dt); return true; }
   if (st === 'emenu') { menuCam(dt); updateBurst(dt); engines(); updateConfetti(dt); return true; }
   const run = EN.run; // the halfway checkpoint on each lap
-  if (st === 'racing' && run && !player.done && player.s.prog >= run.gate * LEN && race.time >= run.nextT) {
+  if (st === 'racing' && run && !player.done && !(RQ && RQ.run === run) && !(MP.on && MQ.active) && player.s.prog >= run.gate * LEN && race.time >= run.nextT) { // Moe (Dec 16): no halfway question when the 20-second questions are on
     run.gate = Math.floor(player.s.prog / LEN) + 1.5;
     if (enAsk('gate')) return true;
   }
-  if (MP.on && mpEnGate(st)) return true;
+  if (MP.on && !MQ.active && mpEnGate(st)) return true;
   return false;
 }
 
@@ -11422,7 +11424,7 @@ var RQ = { on: true, run: null, ask: null, pick: false, from: null, wn: 0, go: n
 const RQ_PRE = 10, RQ_EVERY = 20, RQ_N = 5, RQ_FIRST = 20, RQ_WARN = 3, RQ_GAP = 12, RQ_AT = [.32, .52, .72, .88], RQ_HIT_COOL = 6;
 const RQ_HITS = new Set(['Homing Rocket', 'Leader Missile', 'Bouncing Ball', 'Fireball', 'Time Bomb', 'Rocket Mode']);
 const RQ_KINDS = new Set(['quick', 'gp', 'tt']), RQ_RES = new Set(['results', 'gpres', 'ttres', 'podium']);
-const rqEligible = () => !!RQ && RQ.on && mode === 'race' && RQ_KINDS.has(RM.kind) && !MP.on && !CL.on && !ARENA;
+const rqEligible = () => !!RQ && RQ.on && mode === 'race' && (RQ_KINDS.has(RM.kind) || RM.kind === 'english') && !MP.on && !CL.on && !ARENA; // Moe (Dec 16): English Challenge too
 function rqLevel() { // the saved choice, else the last English Challenge level, else NH Interactive
   const p = prefs().rq, l = p && EN_LEVELS[p.level] ? p.level : null, nh = nhReady();
   if (l) return l === 'nh' && !nh ? 'es' : l;
@@ -11439,10 +11441,14 @@ function rqBegin() { // startGo (or the countdown, for the questions before the 
   if (RQ.run && RQ.run.preStage) { RQ.run.preStage = false; rqHud(); return; } // the run that asked the questions before the race goes on
   rqStop();
   if (!rqEligible()) return;
-  enPacks(); const lv = rqLevel(), keep = [EN.level, EN.topic];
-  EN.level = lv; if (lv !== 'nh') EN.topic = 'all';
-  let run; try { run = newEnRun(); } finally { EN.level = keep[0]; EN.topic = keep[1]; }
-  if (!run.bag.length) return;
+  let run;
+  if (RM.kind === 'english') run = EN.run; // English Challenge: its own level, topic and score
+  else {
+    enPacks(); const lv = rqLevel(), keep = [EN.level, EN.topic];
+    EN.level = lv; if (lv !== 'nh') EN.topic = 'all';
+    try { run = newEnRun(); } finally { EN.level = keep[0]; EN.topic = keep[1]; }
+  }
+  if (!run || !run.bag.length) return;
   RQ.run = Object.assign(run, { kind: RM.kind, nextAt: RQ_EVERY, pre: 0, preRight: 0, preStage: false, planned: 0, rightP: 0, hits: 0, hitRight: 0, warnT: 0, gapT: 0, cool: 0, hit: null, reported: false });
   rqHud();
 }
@@ -11467,6 +11473,7 @@ function rqUpdate(dt, st) { // called by modeUpdate; true means the race waits t
     if (!EN.ask) { rqCardGone(); return false; }
     enAskFrame(dt); return true;
   }
+  if (EN.ask) return false; // an English Challenge item-box card is up: the race questions wait
   if (st === 'countdown' && !RQ.preDone) return rqPreUpdate(dt);
   const run = RQ.run; if (!run || mode !== 'race' || (st !== 'racing' && st !== 'finish')) return false;
   if (st === 'racing' && !player.done) {
@@ -11510,14 +11517,14 @@ function rqAsk(src) {
   $('eaNum').textContent = src === 'pre' ? 'Before the race · Question ' + run.pre + ' of ' + RQ_PRE : src === 'hit' ? '💥 Hit! Answer to get going' : src === 'hit2' ? 'One more question' : 'Race question ' + run.planned;
   rqHud(); return true;
 }
-const rqTurbo = a => a.cls ? !!a.cls.drv && a.cls.ph === 'race' && !player.done : !!RQ.run && RQ.run.kind !== 'tt' && a.src !== 'end' && race.state === 'racing' && !player.done;
+const rqTurbo = a => a.src === 'hit' || a.src === 'hit2' ? false /* Moe: no dash after a hit question */ : a.cls ? !!a.cls.drv && a.cls.ph === 'race' && !player.done : !!RQ.run && RQ.run.kind !== 'tt' && a.src !== 'end' && race.state === 'racing' && !player.done;
 function rqFb(ok) { // enChoose: after an answer
   const a = RQ.ask, run = RQ.run; if (!a) return;
   a.ok = ok;
   if (ok && run && !a.cls) { if (a.src === 'pre') run.preRight++; else if (a.src === 'hit' || a.src === 'hit2') run.hitRight++; else run.rightP++; }
   let fb = $('eaFb').textContent;
-  if (ok && !rqTurbo(a)) fb = fb.replace(/ Turbo!$/, '');
-  else if (ok && (a.src === 'hit' || a.src === 'hit2')) fb = fb.replace(/ Turbo!$/, ' Turbo to get back in the race!');
+  if (ok && (a.src === 'hit' || a.src === 'hit2')) fb = fb.replace(/ Turbo!$/, '') + ' Back to the race!';
+  else if (ok && !rqTurbo(a)) fb = fb.replace(/ Turbo!$/, '');
   if (!ok && a.src === 'hit') { fb += ' One more question!'; $('eaGo').textContent = 'Next question'; }
   $('eaFb').textContent = fb; rqHud(ok);
 }
@@ -11569,7 +11576,7 @@ function rqUI(st) { // modeUI: HUD pill, menu rows, picker
   if (!RQ) return;
   const driving = DRIVE_STATES.has(st);
   if (RQ.run && !driving && !RQ_RES.has(st)) rqStop(); // back in a menu: this race's questions are over
-  $('rqBox').hidden = !(RQ.run && driving && st !== 'finish');
+  $('rqBox').hidden = !(RQ.run && driving && st !== 'finish' && RM.kind !== 'english'); // English Challenge shows its own score
   if (!driving || st === 'finish') rqWarn(0);
   if (!RQ_RES.has(st)) $('rqRes').hidden = true;
   const menu = { menu: 'R', cups: 'C', ttmenu: 'T' }[st];
@@ -11827,6 +11834,7 @@ function mpEnCard() {
   $('eaKeys').textContent = isTouch ? 'Tap an answer. The race waits for you.' : 'Press 1 to ' + EN.ask.opts.length + ', or pick with ' + (p2 ? 'the arrows and Enter' : 'W, S and E') + '. The race waits.';
 }
 function mpEnBox(r) {
+  if (MQ.active) return mqBox(r); // on Player 2's own half
   return RM.kind === 'english' && mode === 'race' && (race.state === 'racing' || race.state === 'finish') && !r.done && !!(MP.runs && MP.runs[1]) && race.time >= MP.runs[1].nextT && enAsk('box', r);
 }
 function mpEnGate(st) { // the halfway checkpoint question for Player 2
@@ -11848,7 +11856,9 @@ function mpCardKey(e) { // extra keys on the question card: W/A/S/D to move, E o
 
 /* ---------- keys and game controllers ---------- */
 on(window, 'keydown', e => { // capture: in a 2-player game the two key sets go to their own player
-  if (!MP.on || mode !== 'race' || !steering()) return;
+  if (!MP.on || mode !== 'race') return;
+  if (mqKey(e)) return; // 2 Players: keys for an open race question card go to that player's card
+  if (!steering()) return;
   if (EB.mp && ebMpKey(e)) return; // English Battle: keys for an open question card go to that player's card
   const m = MP_CODE.get(e.code); if (!m) return;
   e.stopImmediatePropagation(); e.preventDefault();
@@ -12048,6 +12058,7 @@ function mpStart(sync) {
 function mpOff() { // back to one player
   EB.mp = false; if (EB.card || EB.card2) ebClose();
   if (EN.who) mpEnEnd();
+  mqStop();
   mpSplitOff();
   const had = !!MP.p2;
   MP.on = false; MP.runs = null; MP.keys = [{}, {}]; MP.pad = [{}, {}]; MP.spect = null;
@@ -12073,14 +12084,14 @@ function mpResults() {
       .map((x, k) => ({ r: x.r, place: k + 1, txt: x.est ? '<em title="Still racing: estimated time">~' + fmt(x.time) + '</em>' : fmt(x.time) }));
     win = rows.findIndex(x => x.r === player) < rows.findIndex(x => x.r === p2) ? 1 : 2;
   }
-  const p1Place = rows.find(x => x.r === player).place, runs = MP.runs;
+  const p1Place = rows.find(x => x.r === player).place, runs = MP.runs || (MQ.run[0] && MQ.run[1] ? MQ.run : null);
   enDrop(); race.state = 'mres'; mpSplitOff(); raceUI('mres');
   const coins = battle ? 0 : bankCoins(player.coins) && player.coins; // only Player 1's road coins are banked, as in a one-player race
   const rec = mpSaveRecord(win), where = battle ? ARENA.name : TR.name;
   $('mprTitle').textContent = win === 1 ? 'Player 1 wins!' : win === 2 ? 'Player 2 wins!' : 'It’s a draw!';
   $('mprSub').textContent = MP_GAME_NAME[MP.game] + ' · ' + DIFF[race.diff].label + ' · ' + where;
   const sc = $('mprScore');
-  if (MP.game === 'english' && runs) {
+  if (runs) {
     sc.innerHTML = [0, 1].map(k => '<span style="--pc:' + (k ? p2.col : racerColor(player)) + '"><b>Player ' + (k + 1) + '</b>' + runs[k].right + ' of ' + runs[k].asked + ' right</span>').join(''); sc.hidden = false;
   } else { sc.innerHTML = ''; sc.hidden = true; }
   $('mprList').innerHTML = rows.map(x => {
@@ -12117,7 +12128,7 @@ function renderMultiMenu() {
   mpRadio(['mpR2', 'mpR4', 'mpR6'], 'mpR' + MP.rivals);
   mpRadio(['mpSside', 'mpSstack'], 'mpS' + MP.layout);
   setDiff(race.diff);
-  $('mpLevelRow').hidden = g !== 'english';
+  $('mpLevelRow').hidden = !(g === 'english' || (g === 'race' && RQ.on)); // Moe (Dec 16): the 2-player Quick Race asks questions too
   $('mpWhereH').textContent = battle ? 'Arena' : 'Track';
   const box = $('mpWhere'), list = battle ? ARENAS : TRACKS, sel = battle ? MP.arena : MP.track; box.innerHTML = ''; box.setAttribute('aria-label', battle ? 'Arena' : 'Track');
   for (const d of list) {
@@ -12187,6 +12198,223 @@ $('mpBack').onclick = () => showModes();
 $('mpAgain').onclick = () => mpStart();
 $('mpSet').onclick = () => showMultiMenu();
 $('mpModes').onclick = () => showModes();
+
+
+/* ---------- 2 Players (Moe, Dec 16): English questions in Quick Race and English Challenge, each on that player's own half ----------
+   RQ_PRE questions for each player while the countdown waits, then one every RQ_EVERY seconds of racing for each player
+   (after a RQ_WARN-second warning), and one after a rocket or shot hit (a wrong answer asks one more, no dash after a
+   hit question). The whole race waits while a card is up, as in one-player races. English Challenge item boxes ask on the
+   player's own half too. The cards are English Battle's two half-screen cards (#ebAsk, #ebAsk2). */
+var MQ = { active: false, run: [null, null], st: [null, null], card: [null, null], hit: [null, null], cool: [0, 0], next: [RQ_EVERY, RQ_EVERY], preDone: false, preT: 0, auto: null, padH: [{}, {}] };
+const mqOn = () => !!RQ && RQ.on && MP.on && mode === 'race' && !ARENA && !CL.on && !!MP.p2 && (RM.kind === 'quick' || RM.kind === 'english');
+const mqRacer = p => p ? MP.p2 : player;
+const mqBusy = () => !!(MQ.card[0] || MQ.card[1]);
+const mqStat = () => ({ pre: 0, preRight: 0, planned: 0, rightP: 0, hits: 0, hitRight: 0, boxes: 0, boxRight: 0 });
+function mqBegin() { // the countdown of a 2-player race: each player's own question list
+  if (!mqOn()) return false;
+  let runs;
+  if (RM.kind === 'english' && MP.runs && MP.runs[0] && MP.runs[1]) runs = [MP.runs[0], MP.runs[1]];
+  else {
+    enPacks(); const keep = [EN.level, EN.topic];
+    EN.level = EN_LEVELS[MP.level] && (MP.level !== 'nh' || nhReady()) ? MP.level : 'es'; EN.topic = 'all';
+    try { runs = [newEnRun(), newEnRun()]; } finally { EN.level = keep[0]; EN.topic = keep[1]; }
+  }
+  if (!runs[0].bag.length || !runs[1].bag.length) return false;
+  MQ.run = runs; MQ.st = [mqStat(), mqStat()]; MQ.hit = [null, null]; MQ.cool = [0, 0]; MQ.next = [RQ_EVERY, RQ_EVERY]; MQ.preT = 0; MQ.active = true;
+  return true;
+}
+function mqStop() { // setupGrid, back to one player, or the race was left
+  mqClose(0); mqClose(1);
+  MQ.active = false; MQ.run = [null, null]; MQ.st = [null, null]; MQ.hit = [null, null]; MQ.preDone = false; MQ.preT = 0;
+  if (RQ && !RQ.run) rqWarn(0);
+}
+function mqOpen(p, src) {
+  const r = mqRacer(p), run = MQ.run[p], s = MQ.st[p]; if (!r || !run || !s || MQ.card[p]) return false;
+  const keep = [EN.run, EN.level, EN.topic]; let q = null;
+  try { EN.run = run; EN.level = run.level; EN.topic = run.topic; q = enNext(); } finally { EN.run = keep[0]; EN.level = keep[1]; EN.topic = keep[2]; }
+  if (!q) return false;
+  q.src = src; run.qn++;
+  if (src === 'pre') s.pre++; else if (src === 'plan') s.planned++; else if (src === 'box') s.boxes++; else s.hits++;
+  MQ.card[p] = { p, r, q, src, phase: 'q', openT: performance.now(), sel: -1, btns: [], ok: null, fbLeft: 0, fbAt: 0 };
+  if (p) MP.keys[1] = {}; else for (const k in input) input[k] = false; // keys still held press again after the card
+  SFX.engineOff(); SFX.play('eask'); mqRender(p); ebE(p, 'ebAsk').hidden = false;
+  if (q.sayFirst) enSay(q.sayFirst);
+  logEvent({ type: 'question', pack: q.pid, item: q.k, kind: q.type, mode: 'mpRace', from: src, who: p ? 'Player 2' : 'Player 1' });
+  return true;
+}
+function mqTag(p) {
+  const C = MQ.card[p], s = MQ.st[p];
+  return (p ? 'P2 · ' : 'P1 · ') + (C.src === 'pre' ? 'Before the race · ' + s.pre + ' of ' + RQ_PRE : C.src === 'hit' ? '💥 Hit! Answer to get going' : C.src === 'hit2' ? 'One more question' : C.src === 'box' ? 'Item box question' : 'Race question ' + s.planned);
+}
+function mqRender(p) {
+  const C = MQ.card[p], q = C.q;
+  ebE(p, 'ebCard').className = 'ecard ebcard mpc p' + (p + 1);
+  ebE(p, 'ebTag').textContent = mqTag(p); ebE(p, 'ebTime').textContent = ''; ebE(p, 'ebBar').style.width = '0%';
+  const pic = ebE(p, 'ebPic'); pic.innerHTML = '';
+  if (q.pic) pic.appendChild(enPicEl(q.pic));
+  else if (q.type === 'word') pic.appendChild(enSpan('eword', q.word));
+  else if (q.big) pic.appendChild(enSpan('eword nhbig' + (q.big.length > 12 ? ' long' : ''), q.big));
+  else if (q.sayFirst) { const b = document.createElement('button'); b.type = 'button'; b.className = 'eabig'; b.textContent = '🔊'; b.setAttribute('aria-label', 'Hear it again'); b.onclick = () => enSay(q.sayFirst); pic.appendChild(b); }
+  pic.hidden = !pic.children.length && !pic.firstChild;
+  const h = ebE(p, 'ebQt'); h.innerHTML = '';
+  if (q.type === 'fill') { const [a, b] = q.prompt.split('___'); h.appendChild(enSpan('', a)); h.appendChild(enSpan('blank', '___')); h.appendChild(enSpan('', b)); }
+  else h.textContent = q.prompt;
+  ebE(p, 'ebSpell').hidden = true;
+  const box = ebE(p, 'ebOpts'); box.innerHTML = ''; box.hidden = false; C.btns = [];
+  box.className = 'eaopts' + (q.opts.some(o => o.t && o.t.length > 14) ? ' long' : q.opts.length === 3 ? ' three' : '');
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'eaopt' + (o.pic ? ' pic' : '');
+    b.appendChild(o.pic ? enPicEl(o.pic) : enSpan('', o.t));
+    b.setAttribute('aria-label', (i + 1) + ': ' + (o.t || 'picture ' + (i + 1)));
+    b.onclick = () => mqChoose(p, i, false);
+    box.appendChild(b); C.btns.push(b);
+  });
+  ebE(p, 'ebFb').textContent = ''; ebE(p, 'ebSay').hidden = !(q.sayFirst && enSpeechOK());
+  ebE(p, 'ebKeys').textContent = (isTouch ? 'Tap an answer.' : p ? 'Press 1 to ' + q.opts.length + ' on the number pad, or pick with the arrows and Enter.' : 'Press 1 to ' + q.opts.length + ', or pick with W, S and E.') + ' The race waits.';
+}
+const mqTurbo = C => (C.src === 'plan' || C.src === 'box') && (race.state === 'racing' || race.state === 'finish') && !!C.r && !C.r.done;
+function mqChoose(p, i, force) {
+  const C = MQ.card[p]; if (!C || C.phase !== 'q' || !(i >= 0 && i < C.q.opts.length)) return false;
+  if (!force && performance.now() - C.openT < 300) return false; // no answer from a key that was meant for driving
+  const q = C.q, ok = i === q.ans, run = MQ.run[p], s = MQ.st[p], hit = C.src === 'hit' || C.src === 'hit2';
+  run.asked++;
+  if (ok) { run.right++; run.streak++; run.best = Math.max(run.best, run.streak); }
+  else {
+    run.streak = 0;
+    run.missed.push({ pid: q.pid, k: q.k, type: q.type, pic: q.answerPic || q.pic || null, prompt: q.prompt, answer: q.answer, full: q.full || null, say: q.sayAfter, en: q.en || null, ja: q.ja || null });
+    run.bag.splice(Math.min(3, run.bag.length), 0, [q.pid, q.k]); // a missed question comes back a little later
+  }
+  run.log.push(Object.freeze({ pack: q.pid, item: q.k, type: q.type, from: C.src, right: ok }));
+  if (ok) { if (C.src === 'pre') s.preRight++; else if (C.src === 'plan') s.rightP++; else if (C.src === 'box') s.boxRight++; else s.hitRight++; }
+  C.phase = 'fb'; C.ok = ok; C.fbLeft = ok ? 1.6 : 3.4; C.fbAt = performance.now(); C.sel = -1;
+  C.btns.forEach((b, k) => { b.disabled = true; b.classList.remove('sel', 'kfocus'); if (k === q.ans) b.classList.add('good'); else if (k === i) b.classList.add('bad'); });
+  ebE(p, 'ebCard').classList.add(ok ? 'right' : 'wrong');
+  if (q.type === 'listen' || q.type === 'word') { const pic = ebE(p, 'ebPic'); pic.innerHTML = ''; pic.appendChild(enPicEl(q.answerPic)); pic.appendChild(enSpan('eword small', q.answer)); pic.hidden = false; }
+  else if (q.en && q.ja) { const pic = ebE(p, 'ebPic'); pic.innerHTML = ''; pic.appendChild(enSpan('eword small', q.en)); pic.appendChild(enSpan('nhja', q.ja)); pic.hidden = false; }
+  if (q.type === 'fill') { const h = ebE(p, 'ebQt'), [a, b] = q.prompt.split('___'); h.innerHTML = ''; h.appendChild(enSpan('', a)); h.appendChild(enSpan('blank done', q.answer)); h.appendChild(enSpan('', b)); }
+  ebE(p, 'ebFb').textContent = ok
+    ? EN_PRAISE[Math.floor(Math.random() * EN_PRAISE.length)] + (run.streak >= 3 ? ' ' + run.streak + ' in a row!' : '') + (mqTurbo(C) ? ' Turbo!' : hit ? ' Back to the race!' : '')
+    : 'Nice try! ' + (q.type === 'reply' ? 'The best answer is “' + q.answer + '”.' : 'The answer is “' + q.answer + '”.') + (C.src === 'hit' ? ' One more question!' : '');
+  ebE(p, 'ebSay').hidden = !enSpeechOK();
+  ebE(p, 'ebKeys').textContent = isTouch ? '' : p ? 'Press Enter to go on.' : 'Press E to go on.';
+  SFX.play(ok ? 'eright' : 'ewrong'); enSay(q.sayAfter);
+  logEvent({ type: 'answer', pack: q.pid, right: ok, mode: 'mpRace', from: C.src });
+  return true;
+}
+function mqClose(p) {
+  if (!MQ.card[p]) return;
+  MQ.card[p] = null; ebE(p, 'ebAsk').hidden = true;
+  if (p) MP.keys[1] = {}; else for (const k in input) input[k] = false;
+  if (!mqBusy()) enHush();
+}
+function mqDone(p) { // the feedback is over: close the card, then the turbo (race and item-box questions), an item, or one more question
+  const C = MQ.card[p]; if (!C) return;
+  const r = C.r, ok = C.ok, src = C.src, run = MQ.run[p], turbo = mqTurbo(C);
+  mqClose(p);
+  if (!r || r.done || !run) return;
+  if (src === 'box') {
+    const empty = !r.item && !r.rolling && !r.pending; run.nextT = race.time + 2; // the next box in the same row does not ask straight away
+    if (ok && turbo) { const lvl = run.streak >= 3 && run.streak % 3 === 0 ? 2 : 1; startBoost(r, LVL_BOOST[lvl], lvl); SFX.play('boost'); if (empty) landItem(r, enStrongItem()); }
+    else if (!ok && empty) startRoulette(r);
+  } else if (src === 'plan') {
+    if (ok && turbo) { const lvl = run.streak >= 3 && run.streak % 3 === 0 ? 2 : 1; startBoost(r, LVL_BOOST[lvl], lvl); SFX.play('boost'); }
+  } else if (src === 'hit' || src === 'hit2') { // Moe: no dash after a hit question
+    MQ.cool[p] = race.time + RQ_HIT_COOL; MQ.next[p] = Math.max(MQ.next[p], race.time + RQ_HIT_COOL);
+    if (!ok && src === 'hit') MQ.hit[p] = { t: .35, n: 2 };
+  }
+}
+function mqCardFrame(p, dt) {
+  const C = MQ.card[p]; if (!C) return;
+  const auto = MQ.auto || EN.auto;
+  if (auto && C.phase === 'q' && performance.now() - C.openT > 350) { const n = C.q.opts.length; mqChoose(p, auto === 'right' || (auto === 'mix' && Math.random() < .7) ? C.q.ans : (C.q.ans + 1) % n, true); }
+  if (C.phase === 'fb' && (C.fbLeft -= dt) <= 0) mqDone(p);
+}
+function mqPre(dt) { // each player answers RQ_PRE questions while the countdown waits
+  if (!MQ.active && !mqBegin()) { MQ.preDone = true; return false; }
+  if ((MQ.preT += dt) < .5) return true; // a moment on the start grid first
+  for (const p of [0, 1]) if (!MQ.card[p] && MQ.st[p].pre < RQ_PRE) mqOpen(p, 'pre');
+  if (mqBusy()) return true;
+  MQ.preDone = true;
+  for (const p of [0, 1]) { const r = mqRacer(p), s = MQ.st[p]; if (r && s.pre) mpPop(r, 'English: ' + s.preRight + ' of ' + s.pre + ' right. Get ready!', '#22b35e'); }
+  return false;
+}
+function mqUpdate(dt, st) { // called by modeUpdate after mpUpdate; true means the race waits this frame
+  if (!MP.on) return false;
+  const busy = mqBusy();
+  if (busy) { mqPad(); mqCardFrame(0, dt); mqCardFrame(1, dt); }
+  if (!mqOn()) { if (busy && !DRIVE_STATES.has(st)) { mqClose(0); mqClose(1); } return busy && mqBusy(); }
+  if (st === 'countdown' && !MQ.preDone) return mqPre(dt) || mqBusy();
+  if (busy || mqBusy()) return true;
+  if (!MQ.active || (st !== 'racing' && st !== 'finish')) { if (!MQ.active) rqWarn(0); return false; }
+  let asked = false, warn = 0;
+  for (const p of [0, 1]) {
+    const r = mqRacer(p); if (!r || r.done) { MQ.hit[p] = null; continue; }
+    const h = MQ.hit[p];
+    if (h) {
+      if (r.fx && r.fx.spin > 0) continue; // the question comes once the spin has stopped
+      if ((h.t -= dt) > 0) continue;
+      MQ.hit[p] = null; if (mqOpen(p, h.n === 1 ? 'hit' : 'hit2')) asked = true;
+      continue;
+    }
+    if (race.time < MQ.cool[p]) continue;
+    const left = MQ.next[p] - race.time;
+    if (left <= 0) { if (mqOpen(p, 'plan')) asked = true; MQ.next[p] = race.time + RQ_EVERY; }
+    else if (left <= RQ_WARN) warn = Math.max(warn, Math.ceil(left));
+  }
+  rqWarn(asked ? 0 : warn);
+  return asked;
+}
+function mqOnHit(r, from, label) { // hitRacer: another kart's rocket or shot hit a player
+  if (!MQ.active || !mqOn() || !RQ_HITS.has(label) || !from || from === r || r.done || (race.state !== 'racing' && race.state !== 'finish')) return;
+  const p = r.human ? 1 : 0;
+  if (MQ.hit[p] || MQ.card[p] || race.time < MQ.cool[p]) return;
+  MQ.hit[p] = { t: .2, n: 1 };
+}
+function mqBox(r) { // English Challenge for two: an item box asks on that player's own half
+  const p = r && r.human ? 1 : 0, run = MQ.run[p];
+  if (RM.kind !== 'english' || !run || !r || r.done || MQ.card[p] || race.time < run.nextT || (race.state !== 'racing' && race.state !== 'finish')) return false;
+  return mqOpen(p, 'box');
+}
+/* keys and controllers on the cards: Player 1 W/A/S/D to move, E/Q/Space to choose, 1-9; Player 2 the arrows, Enter, the number pad */
+function mqMark(p) { const C = MQ.card[p]; if (C) C.btns.forEach((b, k) => b.classList.toggle('kfocus', k === C.sel)); }
+function mqMove(p, d) { const C = MQ.card[p]; if (!C || C.phase !== 'q' || !C.btns.length) return; const n = C.btns.length; C.sel = C.sel < 0 ? (d > 0 ? 0 : n - 1) : (C.sel + d + n) % n; mqMark(p); SFX.play('tick', .35); }
+function mqOk(p) {
+  const C = MQ.card[p]; if (!C) return;
+  if (C.phase === 'fb') { if (performance.now() - C.fbAt > 400) C.fbLeft = 0; return; }
+  if (C.sel < 0) { mqMove(p, 1); return; }
+  mqChoose(p, C.sel, false);
+}
+function mqNum(p, n) { const C = MQ.card[p]; if (!C) return; if (C.phase === 'fb') mqOk(p); else if (n <= C.q.opts.length) mqChoose(p, n - 1, false); }
+function mqKey(e) {
+  const C1 = MQ.card[0], C2 = MQ.card[1]; if (!C1 && !C2) return false;
+  const c = e.code, MV = [{ KeyW: -1, KeyA: -1, KeyS: 1, KeyD: 1 }, { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }];
+  const OK = [['KeyE', 'KeyQ', 'Space', 'ShiftLeft'], ['Enter', 'NumpadEnter', 'Period', 'Slash', 'ShiftRight']];
+  let p = -1, act = null, arg = 0;
+  if (C2 && c in MV[1]) { p = 1; act = 'mv'; arg = MV[1][c]; }
+  else if (C2 && OK[1].includes(c)) { p = 1; act = 'ok'; }
+  else if (C2 && /^Numpad[1-9]$/.test(c)) { p = 1; act = 'n'; arg = +c.slice(6); }
+  else if (C1 && c in MV[0]) { p = 0; act = 'mv'; arg = MV[0][c]; }
+  else if (C1 && OK[0].includes(c)) { p = 0; act = 'ok'; }
+  else if (C1 && /^Digit[1-9]$/.test(c)) { p = 0; act = 'n'; arg = +c.slice(5); }
+  else if (MP_CODE.has(c)) { e.stopImmediatePropagation(); e.preventDefault(); return true; } // other driving keys wait while a card is up
+  if (p < 0) return false;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (e.repeat && act !== 'mv') return true;
+  if (act === 'mv') mqMove(p, arg); else if (act === 'ok') mqOk(p); else mqNum(p, arg);
+  return true;
+}
+function mqPad() { // game controllers: d-pad or stick to move, A to choose
+  const gp = mpPadList(), map = gp.length >= 2 ? [gp[0], gp[1]] : [null, gp[0] || null];
+  for (let p = 0; p < 2; p++) {
+    const g = map[p], H = MQ.padH[p];
+    if (!g) { MQ.padH[p] = {}; continue; }
+    const b = i => !!(g.buttons && g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > .5)), ax = (g.axes && g.axes[0]) || 0, ay = (g.axes && g.axes[1]) || 0;
+    const mv = b(12) || b(14) || ax < -.6 || ay < -.6 ? -1 : b(13) || b(15) || ax > .6 || ay > .6 ? 1 : 0, ok = b(0);
+    if (MQ.card[p]) { if (mv && mv !== H.mv) mqMove(p, mv); if (ok && !H.ok) mqOk(p); }
+    H.mv = mv; H.ok = ok;
+  }
+}
+if (window.__pinoTest) Object.assign(window.__pinoTest, { MQ, mqOn, mqBegin, mqStop, mqOpen, mqChoose, mqUpdate, mqOnHit, mqBox, mqKey });
 
 if (window.__pinoTest) Object.assign(window.__pinoTest, { MP, MP_ONLINE, MP_KEYS, mpStart, mpOff, mpLeave, mpResults, showMultiMenu, renderMultiMenu, mpSnapshot, mpStats, mpDrive, mpRender, mpResize, mpSplitOn, mpSplitOff, mpAdapt, mpPadPoll, mpEnBox, mpEnGate, mpRaceOver, mpUpdate, mpHudTick, input, camera, sun, renderer, adaptQuality, steering });
 
@@ -14406,7 +14634,7 @@ on(window, 'keydown', e => {
   if (d && +d[1] <= C.q.opts.length) ebChoose(+d[1] - 1);
 }, true);
 for (const p of [0, 1]) {
-  ebE(p, 'ebSay').onclick = () => { const C = ebCard(p); if (C) enSay(C.phase === 'q' ? C.q.sayFirst : C.q.sayAfter); };
+  ebE(p, 'ebSay').onclick = () => { const M = MQ.card[p]; if (M) { enSay(M.phase === 'q' ? M.q.sayFirst : M.q.sayAfter); return; } const C = ebCard(p); if (C) enSay(C.phase === 'q' ? C.q.sayFirst : C.q.sayAfter); };
   ebE(p, 'ebDel').onclick = () => ebUndo(p);
 }
 
