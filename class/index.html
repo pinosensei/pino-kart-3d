@@ -8173,7 +8173,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.26.0-class-coins',
+  version: '0.26.1-class-coins',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -9250,8 +9250,8 @@ const InvStore = Object.freeze({
   read() { try { const v = JSON.parse(localStorage.getItem(INV_KEY) || 'null'); return v && typeof v === 'object' && v.v === 1 ? v : null; } catch (e) { return null; } },
   write(o) { try { localStorage.setItem(INV_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
 });
-const INV = { owned: new Set(), kept: new Set(), other: [], pending: null, log: [], created: null, migrated: null, recovered: null, freeKept: null };
-const invSnapshot = () => ({ v: 1, owned: [...INV.owned, ...INV.other], kept: [...INV.kept], pending: INV.pending, log: INV.log.slice(-40), created: INV.created, migrated: INV.migrated, freeKept: INV.freeKept, updated: new Date().toISOString() });
+const INV = { owned: new Set(), kept: new Set(), other: [], pending: null, log: [], created: null, migrated: null, recovered: null, freeKept: null, freeUndone: null };
+const invSnapshot = () => ({ v: 1, owned: [...INV.owned, ...INV.other], kept: [...INV.kept], pending: INV.pending, log: INV.log.slice(-40), created: INV.created, migrated: INV.migrated, freeKept: INV.freeKept, freeUndone: INV.freeUndone, updated: new Date().toISOString() });
 const invSave = () => InvStore.write(invSnapshot());
 function invFrom(raw) { // read a saved inventory (unknown ids are kept as they are, never thrown away)
   INV.owned.clear(); INV.kept.clear(); INV.other = [];
@@ -9259,7 +9259,7 @@ function invFrom(raw) { // read a saved inventory (unknown ids are kept as they 
   for (const id of Array.isArray(raw.kept) ? raw.kept : []) if (SHOP_ITEM[id]) INV.kept.add(id);
   const p = raw.pending; INV.pending = p && typeof p === 'object' && typeof p.tx === 'string' && typeof p.id === 'string' ? p : null;
   INV.log = Array.isArray(raw.log) ? raw.log.filter(x => x && typeof x === 'object') : [];
-  INV.created = raw.created || null; INV.migrated = raw.migrated || null; INV.freeKept = raw.freeKept || null;
+  INV.created = raw.created || null; INV.migrated = raw.migrated || null; INV.freeKept = raw.freeKept || null; INV.freeUndone = raw.freeUndone || null;
 }
 const coinsRaw = () => { const r = PracticeStore.read('coins.v1', {}); return r && typeof r === 'object' ? r : {}; };
 {
@@ -9278,7 +9278,7 @@ const coinsRaw = () => { const r = PracticeStore.read('coins.v1', {}); return r 
       if (CHAR_BY[CHAR_SAVED.selected]) cand.push(charSid(CHAR_SAVED.selected));
       if (Array.isArray(CHAR_SAVED.owned)) cand.push(...CHAR_SAVED.owned.filter(id => CHAR_BY[id]).map(charSid));
     }
-    for (const id of cand) { const it = SHOP_ITEM[id]; if (it && !shopStarter(it)) INV.kept.add(id); }
+    void cand; // Dec 18 (Moe): nothing is kept for free any more. Only bought items and starters are yours.
     if (GARAGE_SAVED || CHAR_SAVED) INV.migrated = { from: '0.8.0-garage', at: now, kept: [...INV.kept] };
     invSave();
   }
@@ -9290,15 +9290,17 @@ const coinsRaw = () => { const r = PracticeStore.read('coins.v1', {}); return r 
     INV.pending = null; invSave();
   }
 }
-// Dec 18 (coins test): the free days are over. The racer and kart parts this device has on right now
-// stay its own (kept), once, so nobody loses what they picked while everything was free.
-if (!SHOP_CONFIG.allFree && !INV.freeKept) {
-  const on = [], c = kartCfg(GARAGE_SAVED && GARAGE_SAVED.equipped);
-  for (const sl of KART_SLOTS) on.push(c[sl.key]);
-  if (CHAR_SAVED && CHAR_BY[CHAR_SAVED.selected]) on.push(charSid(CHAR_SAVED.selected));
-  const kept = [];
-  for (const id of on) { const it = SHOP_ITEM[id]; if (it && !shopStarter(it) && !INV.owned.has(id) && !INV.kept.has(id)) { INV.kept.add(id); kept.push(id); } }
-  INV.freeKept = { at: new Date().toISOString(), kept };
+// Dec 18 (Moe): no free items after the free days. Anything this device kept without buying it
+// (kept by the coins update, or copied on a first run after the shop went public on Dec 13) goes back to the shop, once.
+// Bought items (INV.owned), starters, coins and every other save stay as they are.
+let FREE_UNDONE_NOW = false;
+if (!INV.freeUndone) {
+  const take = new Set(INV.freeKept && Array.isArray(INV.freeKept.kept) ? INV.freeKept.kept : []);
+  const m = INV.migrated; if (m && Array.isArray(m.kept) && String(m.at || '') >= '2026-12-13') for (const id of m.kept) take.add(id);
+  const removed = [];
+  for (const id of take) if (INV.kept.has(id) && !INV.owned.has(id)) { INV.kept.delete(id); removed.push(id); }
+  INV.freeUndone = { at: new Date().toISOString(), removed };
+  FREE_UNDONE_NOW = true;
   invSave();
 }
 const invOwns = sid => { const it = SHOP_ITEM[sid]; return !!it && (shopStarter(it) || INV.owned.has(sid) || INV.kept.has(sid)); };
@@ -9833,7 +9835,7 @@ if (SHOP_CONFIG.devTools && /[?&#](dev=1|pinodev)\b/i.test(String((typeof locati
 // load: anything equipped must be in the inventory (only possible if the saved data was edited by hand)
 {
   const fixed = shopEnforceEquip();
-  if (fixed.length) setTimeout(() => toast(fixed.join(', ') + (fixed.length === 1 ? ' is' : ' are') + ' not in your inventory, so the starter item is back on.'), 1600);
+  if (fixed.length) setTimeout(() => toast(FREE_UNDONE_NOW ? 'The free days are over: ' + fixed.join(', ') + (fixed.length === 1 ? ' is' : ' are') + ' back in the shop. Earn coins to buy ' + (fixed.length === 1 ? 'it' : 'them') + '!' : fixed.join(', ') + (fixed.length === 1 ? ' is' : ' are') + ' not in your inventory, so the starter item is back on.'), 1600);
   if (INV.recovered === 'undone') setTimeout(() => toast('A purchase was interrupted before coins were taken, so it was undone.'), 2400);
 }
 shopCoinsChanged();
