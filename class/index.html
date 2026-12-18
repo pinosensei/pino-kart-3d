@@ -5074,8 +5074,8 @@ const SKIN = { fair: '#ffe3cf', light: '#ffd7bb', peach: '#f6c6a0', warm: '#e8b0
 // tier: starter (free from the start), shop / limited / mascot / seasonal (future shop), rival (AI only)
 const CHARS = [
   { id: 'daichi', name: 'Daichi', kind: 'boy', tier: 'starter', price: 0, color: '#ff7a1a', tag: 'Fearless go-getter', bio: 'First to the start line and first to try a new shortcut.', line: 'Full speed ahead!',
-    look: { skin: SKIN.peach, fw: 1.02, hair: { style: 'spiky', col: '#22232f', col2: '#ff4b2b' }, eyes: { col: '#9a4a17', size: 1, shape: 'bold' }, brows: { thick: 1.1, tilt: .18, col: '#22232f' }, nose: 'button', mouth: 'grin', cheeks: 0, plaster: true,
-      outfit: { style: 'suit', main: '#ff7a1a', second: '#ffffff', trim: '#22232f', pants: '#ff7a1a', shoes: '#ffffff', sole: '#ff4b2b', gloves: '#22232f', emblem: 'bolt', emblemCol: '#ffd23f', bands: '#ffd23f' } } },
+    look: { skin: SKIN.peach, fw: 1.02, hair: { style: 'clumps', col: '#2a2628', streak: '#e0452b' }, eyes: { col: '#9a4a17', size: 1.14, shape: 'bold' }, brows: { thick: 1.35, tilt: .22, col: '#22232f' }, nose: 'button', mouth: 'biggrin', cheeks: 0, plaster: 'big', smooth: 1.6, // Dec 18: closer to Moe's figurine picture
+      outfit: { style: 'race', main: '#ff7a1a', second: '#ffffff', trim: '#22232f', pants: '#ff7a1a', shoes: '#ffffff', sole: '#ff4b2b', gloves: '#34353d', strap: '#2a2b33', emblem: 'bolt', emblemCol: '#ffd23f' } } },
   { id: 'ren', name: 'Ren', kind: 'boy', tier: 'starter', price: 0, color: '#2d4aa0', tag: 'Calm strategist', bio: 'Plans the perfect racing line before the countdown ends.', line: 'Every corner is a puzzle.',
     look: { skin: SKIN.light, fw: .97, hair: { style: 'sidepart', col: '#262a44' }, eyes: { col: '#3d6fb0', size: .92, shape: 'round' }, brows: { thick: .8, tilt: 0, col: '#262a44' }, nose: 'small', mouth: 'small', cheeks: 0, glasses: '#3048a8',
       outfit: { style: 'jacket', main: '#24336b', second: '#c9d3e6', trim: '#7fd3ff', pants: '#1b2550', shoes: '#c9d3e6', sole: '#24336b', gloves: '#ffffff', emblem: 'gear', emblemCol: '#c9d3e6' } } },
@@ -5200,7 +5200,7 @@ const cCap = (q, r, len) => cgeo('c' + r + ',' + len + ',' + q, () => new THREE.
 const cCyl = (q, rt, rb, h, open = false) => cgeo('y' + [rt, rb, h, open, q].join(','), () => new THREE.CylinderGeometry(rt, rb, h, Math.max(8, Math.round(20 * q)), 1, open));
 const cCone = (q, r, h, rs = 12) => cgeo('k' + [r, h, Math.round(rs * q)].join(','), () => new THREE.ConeGeometry(r, h, Math.max(5, Math.round(rs * q))));
 const cTor = (q, r, tube, arc = TAU, rs = 8, ts = 24) => cgeo('t' + [r, tube, +arc.toFixed(3), Math.round(rs * q), Math.round(ts * q)].join(','), () => new THREE.TorusGeometry(r, tube, Math.max(4, Math.round(rs * q)), Math.max(8, Math.round(ts * q)), arc));
-const cBox = (q, x, y, z, r) => cgeo('b' + [x, y, z, r, q].join(','), () => new RoundedBoxGeometry(x, y, z, q < 1 ? 1 : 2, r));
+const cBox = (q, x, y, z, r) => cgeo('b' + [x, y, z, r, q].join(','), () => new RoundedBoxGeometry(x, y, z, q < 1 ? 1 : q > 1.4 ? 3 : 2, r));
 const cCirc = (q, r, s0 = 0, len = TAU) => cgeo('o' + [r, s0, +len.toFixed(3), q].join(','), () => new THREE.CircleGeometry(r, Math.max(8, Math.round(20 * q)), s0, len));
 function cShape(name) { // flat emblems, extruded a little
   return cgeo('e:' + name, () => {
@@ -5258,6 +5258,23 @@ const C_TAILS = {
   pigtails: { A: [.32, .42, -.12], C: [-.32, .42, -.12] }, puffs: { A: [.22, .54, -.04], C: [-.22, .54, -.04] }, ponytail: { A: [0, .55, -.33], B: [0, -.1, -.2] },
   braid: { A: [.22, .22, -.2], B: [.06, -.24, .08] }, long: { A: [0, .36, -.22] }, beret: { A: [0, .36, -.22] }, curlylong: { A: [0, .36, -.22] }, cap: { C: [0, .64, -.02] }, beanie: { C: [0, .7, 0] }
 };
+// a soft clump of hair: round at the base, tapering to a rounded tip, bent so the tip curls toward local +z
+const cClump = (q, r, h, bend) => cgeo('cl' + [r, h, bend, q].join(','), () => {
+  const pts = [], n = Math.max(5, Math.round(9 * q));
+  for (let i = 0; i <= n; i++) { const t = i / n; pts.push(new THREE.Vector2(r * Math.pow(1 - t, .78) * Math.sqrt(Math.sin(Math.min(1, t / .22) * Math.PI / 2)), t * h)); }
+  const g = new THREE.LatheGeometry(pts, Math.max(5, Math.round(9 * q))), p = g.attributes.position, Rb = h / bend;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), z = p.getZ(i), a = bend * y / h;
+    p.setY(i, (Rb - z) * Math.sin(a) - h * .42); p.setZ(i, Rb - (Rb - z) * Math.cos(a));
+  }
+  g.computeVertexNormals(); return g;
+});
+// place a clump on the head pointing along dir, its tip curling toward the world direction curl
+function hairClump(P, geo, col, dir, dist, scl, curl, at) {
+  const d = hdir(...dir), c = new V3(...curl), z = c.addScaledVector(d, -c.dot(d)).normalize(), x = new V3().crossVectors(d, z);
+  const qq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, d, z)), b = at || P.hc([0, 0, 0]);
+  return P.add('h', geo, CB.head, col, [b[0] + d.x * dist, b[1] + d.y * dist, b[2] + d.z * dist], scl, null, qq);
+}
 function hairCrown(P, col, edgeY = .13, R = .362, fw = 1, dz = -.012) {
   const th = Math.acos(THREE.MathUtils.clamp(edgeY / R, -1, 1));
   P.add('h', cSp(P.q, 32, 18, 0, TAU, 0, th), CB.head, col, P.hc([0, .012, dz]), [R * fw, R * .97, R * 1.01]);
@@ -5278,6 +5295,29 @@ function buildHair(P, look) {
   const H = look.hair, c = H.col, c2 = H.col2 || shade(c, 1.25), fw = look.fw || 1, q = P.q, full = P.full;
   const sph = cS(q, 16, 12);
   switch (H.style) {
+    case 'clumps': { // big, soft swept-back clumps with bangs and one red streak (Daichi, from Moe's picture)
+      const sh2 = shade(c, 1.22);
+      hairCrown(P, c, .08, .378, fw); hairBack(P, c, -.2, 1.02, .385, fw);
+      const big = cClump(q, .17, .56, .85), mid = cClump(q, .14, .42, .8), sm = cClump(q, .09, .24, .8);
+      // [direction, distance from head centre, clump, scale (width, length, thickness)]
+      const tufts = [
+        [[.05, 1, -.2], .35, big, [1.25, 1, .62]], [[-.4, .9, -.3], .35, big, [1.2, 1, .62]], [[.42, .88, -.28], .35, big, [1.2, .95, .62]],
+        [[.12, .7, -.75], .34, big, [1.25, 1, .62]], [[-.3, .55, -.85], .34, big, [1.15, .92, .62]], [[.45, .45, -.8], .3, mid, [1.2, 1, .65]],
+        [[-.85, .6, -.2], .34, big, [1.15, .95, .62]], [[.85, .55, -.15], .34, big, [1.15, .95, .62]],
+        [[-.95, .2, -.25], .3, mid, [1.2, 1, .65]], [[.95, .15, -.3], .3, mid, [1.2, 1, .65]],
+        [[-.6, .2, -.8], .3, mid, [1.2, .95, .65]], [[.6, .2, -.8], .3, mid, [1.2, .95, .65]], [[0, .1, -1], .31, mid, [1.3, 1, .65]],
+        [[-.5, .95, .25], .32, mid, [1.2, 1, .62]], [[.45, .95, .3], .32, mid, [1.2, .95, .62]], [[-.12, 1, .12], .35, big, [1.1, .9, .6]]
+      ];
+      tufts.forEach(([d, r, g, s], k) => hairClump(P, g, k % 3 === 1 ? sh2 : c, d, r, s, [d[0] * .9, -.15, -1]));
+      // bangs: chunky locks falling over the forehead, curling out at the tips
+      const bangs = [[-.22, .24, .27, -.35], [-.09, .27, .3, -.12], [.05, .27, .3, .12], [.17, .25, .28, .35], [.28, .17, .22, .6]];
+      for (const [x, y, z, sw] of bangs) hairClump(P, mid, c, [sw * .5, -.9, .4], .07, [1.05, .7, .55], [sw * 1.5, .2, 1], P.hc([x, y, z]));
+      // sideburns
+      for (const s of [-1, 1]) hairClump(P, sm, c, [s * .25, -1, .1], .06, [1, 1, .7], [s, 0, .3], P.hc([s * .32 * fw, .02, .08]));
+      // one red streak on his right-side bangs
+      hairClump(P, cClump(q, .055, .22, .8), H.streak || '#e0452b', [-.2, -.9, .42], .08, [1, 1, .55], [-.6, .2, 1], P.hc([-.2, .25, .312]));
+      break;
+    }
     case 'spiky': {
       hairCrown(P, c, .17, .36, fw); hairBack(P, c, -.17, 1.15, .366, fw);
       const dirs = [[0, 1, -.15], [.48, .85, -.15], [-.48, .85, -.15], [0, .72, -.72], [.55, .58, -.6], [-.55, .58, -.6], [.86, .42, -.2], [-.86, .42, -.2], [0, .3, -.95], [.3, .95, .25], [-.3, .95, .25]];
@@ -5533,7 +5573,10 @@ function buildFace(P, look) {
   if (look.freckles && full) for (const s of [-1, 1]) for (const [x, y] of [[.15, -.075], [.19, -.06], [.225, -.085], [.175, -.1]]) {
     const z = Math.sqrt(Math.max(0, .328 * .328 - x * x - y * y)) + .004; P.add('m', cS(q, 6, 4), CB.head, look.freckles, P.hc([s * x * fw, y, z]), .011);
   }
-  if (look.plaster) P.add('m', cBox(q, .1, .036, .02, .008), CB.head, '#fff0d8', P.hc([.205 * fw, -.06, .262]), 1, [0, .62, -.35]);
+  if (look.plaster === 'big') { // a bigger bandage with two little dots, like the figurine
+    P.add('m', cBox(q, .13, .05, .02, .01), CB.head, '#f3cf9e', P.hc([.205 * fw, -.075, .262]), 1, [0, .62, -.35]);
+    for (const k of [-1, 1]) P.add('m', cS(q, 6, 4), CB.head, '#d9a873', P.hc([(.205 + k * .022) * fw, -.075 - k * .009, .276 - k * .014]), .007);
+  } else if (look.plaster) P.add('m', cBox(q, .1, .036, .02, .008), CB.head, '#fff0d8', P.hc([.205 * fw, -.06, .262]), 1, [0, .62, -.35]);
   if (look.earrings) for (const s of [-1, 1]) P.add('g', cS(q, 8, 6), CB.head, look.earrings, P.hc([s * .335 * fw, -.13, .0]), .022);
   // eyes (one bone, so a blink squashes both)
   const shp = { round: [1, 1.14], soft: [1, 1.02], bold: [1.02, 1.0], sharp: [1.06, .86] }[E.shape || 'round'];
@@ -5553,7 +5596,11 @@ function buildFace(P, look) {
   for (const [bone, s] of [[CB.browL, 1], [CB.browR, -1]]) P.add('h', cCap(q, .017 * bt, .07), bone, B.col || look.hair.col, [0, 0, 0], [1, 1, .7], [0, s * .32, Math.PI / 2 + s * (B.tilt || 0), 'YXZ']);
   // mouth
   const M = look.mouth || 'smile', mc = '#7a2a38';
-  if (M === 'grin') {
+  if (M === 'biggrin') { // a wide toothy grin
+    P.add('m', cCirc(q, .088, Math.PI, Math.PI), CB.mouth, mc, [0, .016, .012], [1, .72, 1], [-.2, 0, 0]);
+    P.add('m', cBox(q, .13, .028, .01, .005), CB.mouth, '#ffffff', [0, .002, .017], 1, [-.2, 0, 0]);
+    if (full) P.add('m', cS(q, 10, 6), CB.mouth, '#ff8a8a', [0, -.036, .007], [.034, .013, .008]);
+  } else if (M === 'grin') {
     P.add('m', cCirc(q, .07, Math.PI, Math.PI), CB.mouth, mc, [0, .012, .012], [1, .9, 1], [-.2, 0, 0]);
     P.add('m', cBox(q, .1, .02, .01, .004), CB.mouth, '#ffffff', [0, -.002, .016], 1, [-.2, 0, 0]);
     if (full) P.add('m', cS(q, 10, 6), CB.mouth, '#ff8a8a', [0, -.035, .006], [.03, .014, .008]);
@@ -5589,13 +5636,13 @@ function buildFace(P, look) {
   }
 }
 function buildBody(P, look) {
-  const q = P.q, full = P.full, O = look.outfit, st = O.style, main = O.main, sec = O.second, trim = O.trim;
+  const q = P.q, full = P.full, O = look.outfit, race = O.style === 'race', st = race ? 'suit' : O.style, main = O.main, sec = O.second, trim = O.trim;
   const sleeve = st === 'vest' || st === 'overalls' ? sec : main, pants = O.pants || main, torsoCol = st === 'overalls' ? sec : main;
   // torso and hips
   P.add('m', cCap(q, .2, .16), CB.chest, torsoCol, [0, .2, 0], [1.1, 1, .84]);
   P.add('m', cS(q, 20, 14), CB.pelvis, pants, [0, -.01, 0], [.21, .15, .18]);
   for (const s of [-1, 1]) P.add('m', cS(q, 14, 10), CB.chest, sleeve, [s * .215, .33, 0], .1);
-  P.add('m', cTor(q, .2, .028, TAU, 6, 28), CB.chest, st === 'overalls' ? main : trim, [0, .03, 0], [1.1, .84, 1], [Math.PI / 2, 0, 0]);
+  P.add('m', cTor(q, .2, race ? .034 : .028, TAU, 6, 28), CB.chest, st === 'overalls' ? main : race ? shade(main, .88) : trim, [0, .03, 0], [1.1, .84, 1], [Math.PI / 2, 0, 0]);
   if (st === 'suit') {
     P.add('m', cCyl(q, .223, .223, .075, true), CB.chest, sec, [0, .29, 0], [1.1, 1, .845]);
     P.add('m', cTor(q, .1, .034, TAU, 6, 20), CB.chest, trim, [0, .41, 0], 1, [Math.PI / 2, 0, 0]);
@@ -5624,7 +5671,7 @@ function buildBody(P, look) {
     P.add('m', cTor(q, .1, .03, TAU, 6, 20), CB.chest, sec, [0, .41, 0], 1, [Math.PI / 2, 0, 0]);
   }
   // emblem on the chest
-  if (O.emblem) buildEmblem(P, O.emblem, O.emblemCol || '#ffffff', st === 'overalls' ? [0, .17, .174] : [.085, .27, .162]);
+  if (O.emblem) buildEmblem(P, O.emblem, O.emblemCol || '#ffffff', st === 'overalls' ? [0, .17, .174] : race ? [.08, .285, .185] : [.085, .27, .162], race ? .09 : undefined);
   // arms
   for (const [ua, fa, hd, s] of [[CB.uaL, CB.faL, CB.hdL, 1], [CB.uaR, CB.faR, CB.hdR, -1]]) {
     P.add('m', cCap(q, .064, .18), ua, sleeve, [0, -.14, 0]);
@@ -5632,8 +5679,14 @@ function buildBody(P, look) {
     P.add('m', cCap(q, .058, .16), fa, sleeve, [0, -.12, 0]);
     if (st === 'suit' || st === 'jacket') P.add('m', cTor(q, .062, .018, TAU, 6, 16), ua, sec, [0, -.06, 0], 1, [Math.PI / 2, 0, 0]);
     P.add('m', cTor(q, .059, .02, TAU, 6, 16), fa, st === 'vest' || st === 'overalls' ? sec : trim, [0, -.22, 0], 1, [Math.PI / 2, 0, 0]);
+    if (race) { // chunky padded gloves with a cuff
+      P.add('m', cS(q, 14, 10), hd, O.gloves, [0, -.072, .008], [.094, .1, .1]);
+      P.add('m', cS(q, 10, 8), hd, O.gloves, [s * -.03, -.05, .07], [.04, .05, .04]);
+      P.add('m', cCyl(q, .075, .085, .06), hd, shade(O.gloves, 1.25), [0, .0, 0]);
+    } else {
     P.add('m', cS(q, 14, 10), hd, O.gloves || '#ffffff', [0, -.065, .005], [.078, .085, .088]);
     P.add('m', cS(q, 10, 8), hd, O.gloves || '#ffffff', [s * -.02, -.045, .06], [.032, .042, .034]);
+    }
     if (O.bands) P.add('m', cTor(q, .06, .022, TAU, 6, 16), hd, O.bands, [0, -.012, 0], 1, [Math.PI / 2, 0, 0]);
   }
   // legs
@@ -5641,9 +5694,28 @@ function buildBody(P, look) {
     P.add('m', cCap(q, .088, .16), th, pants, [0, -.15, 0]);
     P.add('m', cS(q, 12, 9), sh, pants, [0, 0, 0], .085);
     P.add('m', cCap(q, .077, .15), sh, pants, [0, -.13, 0]);
+    if (race) { // chunky sneakers: white, red sole, dark strap, and a baggy cuff above
+      P.add('m', cBox(q, .175, .13, .285, .06), ft, O.shoes, [0, -.02, .06]);
+      P.add('m', cBox(q, .185, .05, .3, .02), ft, O.sole, [0, -.085, .06]);
+      P.add('m', cBox(q, .182, .035, .085, .015), ft, O.strap || '#2a2b33', [0, .03, .1], 1, [-.25, 0, 0]);
+      P.add('m', cS(q, 14, 9), sh, pants, [0, -.235, 0], [.1, .06, .1]);
+    } else {
     P.add('m', cBox(q, .155, .11, .26, .05), ft, O.shoes || '#ffffff', [0, -.03, .055]);
     P.add('m', cBox(q, .16, .035, .27, .015), ft, O.sole || '#ffffff', [0, -.085, .055]);
+    }
     if (full) P.add('m', cTor(q, .075, .018, TAU, 6, 16), sh, O.shoes || '#ffffff', [0, -.25, 0], 1, [Math.PI / 2, 0, 0]);
+  }
+  if (race) { // racing-suit details: high dark collar, belt buckle, white stripes down the arms and legs
+    P.add('m', cCyl(q, .102, .12, .11), CB.chest, trim, [0, .455, 0]);
+    P.add('m', cBox(q, .07, .045, .02, .008), CB.chest, shade(main, .82), [0, .03, .188]);
+    for (const [ua, fa, s] of [[CB.uaL, CB.faL, 1], [CB.uaR, CB.faR, -1]]) {
+      P.add('m', cCap(q, .02, .17), ua, sec, [s * .052, -.14, .012]);
+      P.add('m', cCap(q, .018, .15), fa, sec, [s * .047, -.12, .01]);
+    }
+    for (const [th, sh, s] of [[CB.thL, CB.shL, 1], [CB.thR, CB.shR, -1]]) {
+      P.add('m', cCap(q, .024, .17), th, sec, [s * .074, -.15, .02]);
+      P.add('m', cCap(q, .022, .15), sh, sec, [s * .065, -.13, .02]);
+    }
   }
   // around the neck
   if (look.bowtie) { // Dec 18 (phase 32)
@@ -5656,9 +5728,9 @@ function buildBody(P, look) {
     for (const s of [-1, 1]) { P.add('m', cCyl(q, .072, .072, .05), CB.chest, hc, [s * .15, .43, .045], 1, [0, 0, Math.PI / 2 - s * .3]); P.add('m', cCyl(q, .05, .05, .055), CB.chest, hc2, [s * .172, .425, .045], 1, [0, 0, Math.PI / 2 - s * .3]); }
   }
 }
-function buildEmblem(P, name, col, at) {
+function buildEmblem(P, name, col, at, sz = .055) {
   const q = P.q, b = CB.chest, rot = [-.12, .25, 0];
-  if (name === 'bolt' || name === 'heart' || name === 'flame' || name === 'star') { P.add('m', cShape(name), b, col, at, .055, rot); return; }
+  if (name === 'bolt' || name === 'heart' || name === 'flame' || name === 'star') { P.add('m', cShape(name), b, col, at, sz, rot); return; }
   if (name === 'gear') { P.add('m', cTor(q, .035, .014, TAU, 6, 16), b, col, at, 1, rot); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; P.add('m', cBox(q, .022, .022, .018, .005), b, col, [at[0] + Math.cos(a) * .05, at[1] + Math.sin(a) * .05, at[2] - Math.cos(a) * .012], 1, [rot[0], rot[1], a]); } return; }
   if (name === 'smile') { P.add('m', cCirc(q, .055), b, col, [at[0], at[1], at[2] + .006], 1, rot); P.add('m', cTor(q, .03, .007, Math.PI, 4, 10), b, '#2a2f3d', [at[0], at[1] - .005, at[2] + .012], 1, [rot[0], rot[1], Math.PI]); for (const s of [-1, 1]) P.add('m', cS(q, 6, 4), b, '#2a2f3d', [at[0] + s * .018, at[1] + .018, at[2] + .012], .008); return; }
   if (name === 'note') { P.add('m', cS(q, 10, 8), b, col, [at[0] - .015, at[1] - .03, at[2]], [.026, .02, .012], [0, 0, -.4]); P.add('m', cBox(q, .012, .08, .012, .004), b, col, [at[0] + .007, at[1] + .01, at[2]], 1); P.add('m', cBox(q, .035, .012, .012, .004), b, col, [at[0] + .022, at[1] + .046, at[2]], 1, [0, 0, -.35]); return; }
@@ -5682,6 +5754,7 @@ function charGeometry(def, lod) {
   const key = def.id + '|' + lod; let e = CHAR_GEOS.get(key);
   if (!e) {
     const look = def.look, tails = C_TAILS[look.hair.style] || {}, rest = charRest(tails), P = new CParts(lod, charRestWorld(rest));
+    if (look.smooth && lod === 'full') P.q = look.smooth;
     buildFace(P, look); buildHair(P, look); buildBody(P, look);
     let geo = P.merge();
     if (lod === 'lite') { const all = mergeGeometries(['m', 'h', 'g', 's'].filter(k => geo[k]).map(k => geo[k])); for (const k in geo) geo[k].dispose(); geo = { all }; }
@@ -5706,13 +5779,13 @@ function makeCharacter(idOrDef, lod = 'full', o = {}) {
   root.add(bones[0]); root.updateMatrixWorld(true);
   const skel = new THREE.Skeleton(bones), mats = [], meshes = [];
   const kinds = lod === 'lite' ? [['all', charMat({ roughness: .55, side: THREE.DoubleSide })]] : [
-    ['m', charMat({ roughness: .62 })], ['h', charMat({ roughness: .4, side: THREE.DoubleSide })], ['g', charMat({ roughness: .1, metalness: 0 })], ['s', new THREE.MeshBasicMaterial({ vertexColors: true })]];
+    ['m', charMat({ roughness: def.look.smooth ? .42 : .62 })], ['h', charMat({ roughness: def.look.smooth ? .32 : .4, side: THREE.DoubleSide })], ['g', charMat({ roughness: .1, metalness: 0 })], ['s', new THREE.MeshBasicMaterial({ vertexColors: true })]];
   for (const [k, mat] of kinds) {
     if (!G.geo[k]) { mat.dispose(); continue; }
     const m = new THREE.SkinnedMesh(G.geo[k], mat); m.bind(skel); m.boundingSphere = C_SPHERE;
     m.castShadow = k === 'm' || k === 'h' || k === 'all'; m.receiveShadow = false; root.add(m); meshes.push(m); mats.push(mat);
   }
-  const C = { def, id: def.id, lod, root, bones, skel, meshes, mats, rest: G.rest, tails: G.tails, seated: o.seated !== false,
+  const C = { def, id: def.id, lod, root, bones, skel, meshes, mats, rest: G.rest, tails: G.tails, seated: o.seated !== false, eager: !!o.eager,
     an: { t: Math.random() * 10, blink: 1 + Math.random() * 2, bt: 0, act: null, loop: null, loopW: 0, spin: 0, sm: { steer: 0, drift: 0, boost: 0, sp: 0 } },
     pose: newCharPose(), disposed: false };
   C.dispose = () => { if (C.disposed) return; C.disposed = true; if (root.parent) root.parent.remove(root); mats.forEach(m => m.dispose()); skel.dispose(); releaseCharGeometry(def, lod); };
@@ -5734,7 +5807,7 @@ function newCharPose() {
     hand: [new V3(), new V3()], hPole: [new V3(), new V3()], foot: [new V3(), new V3()], fPole: [new V3(), new V3()], wrist: [0, 0] };
 }
 // moves you can ask for: one-shots end by themselves, loops keep going until charLoop(C, null)
-const CHAR_MOVES = { wave: 2.4, celebrate: 1.7, hit: 1.25, turbo: .9, cheer: 2.2 };
+const CHAR_MOVES = { wave: 2.4, celebrate: 1.7, hit: 1.25, turbo: .9, cheer: 2.2, fistpump: 1.15 };
 function charPlay(C, name) { if (!C || C.disposed) return; C.an.act = { name, t: 0, dur: CHAR_MOVES[name] || 1.5 }; }
 function charLoop(C, name) { if (!C || C.disposed) return; if (C.an.loop !== name) { C.an.loop = name; C.an.loopT = 0; if (name) C.an.loopW = Math.min(C.an.loopW, .2); } }
 const CW = { // the steering wheel in seat space (the seat point is kart (0, .70, -.48))
@@ -5771,6 +5844,7 @@ function charUpdate(C, dt, I = {}) {
   }
   P.spin = 0;
   P.eyes = d > .3 ? 1 - d * .25 : 1 + b * .12; P.browY = b * .012; P.browT = d * .2; P.mS = 1 + b * .5; P.mW = 1; P.frown = 0;
+  if (C.eager && !seated) charEagerPose(C, P, dt, t, breath);
   // ---- loops (victory, sad, clap, drive demo) ----
   if (A.loop) { A.loopT = (A.loopT || 0) + dt; A.loopW = Math.min(1, A.loopW + dt * 3); } else A.loopW = Math.max(0, A.loopW - dt * 3);
   const lw = A.loopW * A.loopW * (3 - 2 * A.loopW), L = A.loop || A.lastLoop; if (A.loop) A.lastLoop = A.loop;
@@ -5805,8 +5879,39 @@ function charLoopPose(C, P, L, w, t, seated) {
     lerpK(P, 'eyes', 1 - dr * .3, w); lerpK(P, 'browT', dr * .25, w); lerpK(P, 'tRz', -st * .3, w); lerpK(P, 'tRx', -.3, w);
   }
 }
+// Daichi in the picker: weight a little forward, knees soft, a quick look toward the track now and then.
+// Feet keep their usual targets, so they stay planted. Breathing and blinking are untouched.
+function charEagerPose(C, P, dt, t, breath) {
+  const A = C.an;
+  P.pY -= .022; P.pY += .004 * Math.sin(t * 3.1); P.pZ += .035; P.pRx += .05;
+  P.cRx += .11; P.hRx -= .1; P.pRy *= .6;
+  for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1; P.hand[i].x -= sg * .025; P.hand[i].y += .035; P.hand[i].z += .07; }
+  P.mS = 1.15; P.browY = .005; P.eyes = 1.04;
+  // the glance: only while he is idle (no move playing), every 5 to 8 seconds
+  if (A.glNext === undefined) A.glNext = 2.6;
+  const busy = A.act || A.loopW > .01;
+  if (busy) { A.glNext = Math.max(A.glNext, 1.6); if (A.glT !== undefined) A.glT = Math.max(A.glT, 1.2); }
+  if (A.glT === undefined) { if (!busy && (A.glNext -= dt) <= 0) { A.glT = 0; A.glNext = 5 + Math.random() * 3; } }
+  else {
+    A.glT += dt; const f = A.glT / 1.35;
+    if (f >= 1) A.glT = undefined;
+    else {
+      const w0 = env(f, .14, .32), w = w0 * w0 * (3 - 2 * w0);
+      lerpK(P, 'hRy', -.6, w); lerpK(P, 'hRx', P.hRx + .07, w); lerpK(P, 'hRz', .04, w); lerpK(P, 'cRy', -.1, w);
+      lerpK(P, 'eyes', .86, w); lerpK(P, 'browT', .14, w); lerpK(P, 'mS', 1.25, w);
+    }
+  }
+}
 function charActPose(C, P, name, at, f, seated) {
-  if (name === 'wave') {
+  if (name === 'fistpump') { // a quick, confident fist pump with his left hand; the right hand stays relaxed
+    const w0 = env(f, .13, .3), w = w0 * w0 * (3 - 2 * w0), oy = seated ? -.16 : 0;
+    const tug = at > .2 && at < .44 ? Math.sin((at - .2) / .24 * Math.PI) : 0;
+    P.hand[0].lerp(_cv.set(.4, .43 + oy - tug * .07, .13 + tug * .02), w); P.hPole[0].lerp(_cv2.set(.8, -1, 0), w); P.wrist[0] = -.25 * w;
+    P.pY += (at < .16 ? -Math.sin(at / .16 * Math.PI) * .012 : 0) * w - tug * .006;
+    lerpK(P, 'cRx', P.cRx + .05 + tug * .04, w); lerpK(P, 'cRy', .12, w); lerpK(P, 'cRz', -.04, w);
+    lerpK(P, 'hRx', P.hRx - .05 + tug * .05, w); lerpK(P, 'hRy', .1, w); lerpK(P, 'hRz', -.07, w);
+    lerpK(P, 'eyes', .6, w); lerpK(P, 'mS', 1.65, w); lerpK(P, 'mW', 1.1, w); lerpK(P, 'browY', .016, w); lerpK(P, 'browT', .06, w);
+  } else if (name === 'wave') {
     const w = env(f, .14, .16), sw = Math.sin(at * 11);
     P.hand[1].lerp(_cv.set(-.36 + sw * .07, (seated ? .8 : .96) + Math.abs(sw) * .03, .14), w); P.hPole[1].lerp(_cv2.set(-1, -.4, -.2), w); P.wrist[1] = sw * .5 * w;
     if (!seated) { P.hand[0].lerp(_cv.set(.27, .1, .12), w * .6); }
@@ -6016,7 +6121,7 @@ function csShow(id) {
   const def = CHAR_BY[id]; if (!def) return;
   CS.view = id;
   if (CS.C) CS.C.dispose();
-  CS.C = makeCharacter(def, 'full', { seated: CS.inKart }); (CS.inKart ? CS.seat : CS.pivot).add(CS.C.root);
+  CS.C = makeCharacter(def, 'full', { seated: CS.inKart, eager: def.id === 'daichi' }); (CS.inKart ? CS.seat : CS.pivot).add(CS.C.root);
   CS.table.material.color.copy(csCol(def.color, .25)); CS.ring.material.color.set(def.color); CS.scene.background.copy(csCol(def.color, .78));
   $('csName').textContent = def.name; $('csTag').textContent = def.tag; $('csBio').textContent = def.bio; $('csLine').textContent = '“' + def.line + '”';
   CS.tiles.forEach(b => { const on = b.dataset.id === id; b.classList.toggle('view', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -6050,13 +6155,13 @@ function csView(id, quiet) {
   if (!CHAR_BY[id] || (CS.view === id && CS.C)) return;
   const kart = CS.inKart; csShow(id);
   if (kart) { CS.inKart = false; csSetKart(true); csMove(CS.move || 'drive'); }
-  else { CS.move = null; document.querySelectorAll('#csMoves button').forEach(b => b.classList.remove('on')); if (!quiet) charPlay(CS.C, 'wave'); }
+  else { CS.move = null; document.querySelectorAll('#csMoves button').forEach(b => b.classList.remove('on')); if (!quiet) charPlay(CS.C, CS.C.eager ? 'fistpump' : 'wave'); }
   if (!quiet) SFX.play('pick');
 }
 function csSelect() {
   if (CS.pick === CS.view) return;
   if (!charOwned(CHAR_BY[CS.view])) { const id = CS.view; csClose(); openShop('char', charSid(id), 'shop'); return; }
-  CS.pick = CS.view; csButtons(); csSetKart(false); charPlay(CS.C, 'celebrate'); SFX.play('select');
+  CS.pick = CS.view; csButtons(); csSetKart(false); charPlay(CS.C, CS.C.eager ? 'fistpump' : 'celebrate'); SFX.play('select');
   document.querySelectorAll('#csMoves button').forEach(b => b.classList.remove('on')); CS.move = null;
 }
 function csConfirm() {

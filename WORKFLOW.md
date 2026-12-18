@@ -800,3 +800,13 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - Versions 0.27.1-famous-guide-lang / 0.27.1-class-famous-guide-lang. Build script and word lists in pino-kart-prototype/v33-lang (patch33-lang.py). Not yet tried on a real tablet.
 - Natural voice is still demo only.
 - Undo: revert this commit.
+
+## Daichi's new look and picker fist pump (Dec 18)
+- Moe's ask: a livelier Daichi that looks closer to his figurine picture, without a model file. Approved on the private preview "Daichi before and after".
+- Look (everywhere Daichi appears): soft curved hair clumps that sweep back with one red streak, bigger brown eyes, bolder brows, a wide toothy grin, a bigger cheek bandage, and a racing suit with white arm and leg stripes, a big yellow bolt, a dark high collar, chunky dark gloves and chunky white sneakers with red soles. He is built with more segments (`smooth: 1.6`) and a slightly glossier finish.
+- Weight: Daichi in full detail goes from about 18,500 to 54,600 vertices, still 4 draw calls; his far-away version (lite) from 6,400 to 8,500. Other racers unchanged.
+- Picker only: Daichi stands with his weight a little forward, glances toward the track every 5 to 8 seconds while idle, and picking his tile or pressing Select plays one short fist pump (instead of the wave and the jump). In the kart and in races he moves exactly as before.
+- New look keys used only by Daichi: hair `clumps`, mouth `biggrin`, plaster `big`, outfit style `race`, `smooth`. New move `fistpump`; `eager` option on makeCharacter.
+- Built by `patch35-daichi-live.py` in `pino-kart-prototype/v35-daichi-live/` (backups of both pages before and after). Checked: all 22 racers build and move the same as before except Daichi's new shape. Not yet tried on a real tablet.
+- Natural voice is still demo only.
+- Undo: revert this commit.
