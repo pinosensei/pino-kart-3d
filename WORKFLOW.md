@@ -792,3 +792,11 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - English Challenge menu text fixed to match the real rules (10 questions first, then one every 20 seconds; 5 coins a right answer, +30 for a win).
 - Natural voice is still demo only.
 - Undo: revert this commit.
+
+## Japanese button: English / 日本語 (Dec 18)
+- A "🌐 日本語" button next to the sound button on both pages. It switches menus, buttons, mode rules, the How to play guide, the shop, results, messages and fun facts into kid-friendly Japanese, and back. Each device remembers the choice (localStorage pinoKart.lang.v1).
+- English quiz questions and answers stay English on purpose, because they are the lesson. Racer names stay as they are.
+- How it works: one small script before the game module translates page text with a word list and patterns, keeps the English, and restores it exactly when switched back. It stops watching the page while English is on. The guide has its own Japanese pages that read the same numbers from the game code. Adds about 95 KB.
+- Versions 0.27.1-famous-guide-lang / 0.27.1-class-famous-guide-lang. Build script and word lists in pino-kart-prototype/v33-lang (patch33-lang.py). Not yet tried on a real tablet.
+- Natural voice is still demo only.
+- Undo: revert this commit.
