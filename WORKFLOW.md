@@ -784,3 +784,11 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - 2 Players: MQ module. Each player's card is on their own half (#ebAsk / #ebAsk2), both answer at once, the race waits while any card is up, per-player 20 s timers and hit cool-downs. Questions use the 2 Players menu's English level row (now shown for Quick Race too). P1 answers with W/A/S/D + E/Q/Space or 1-9; P2 with the arrows + Enter or the number pad.
 - English Challenge: the 20 s questions replace the halfway checkpoint question; item-box questions stay (on the player's own half in 2 Players). Answers count in the English score.
 - Versions 0.23.0-mp-english-questions / 0.23.0-class-mp-english-questions. Tests: t-mpq.mjs, t-rq24.mjs, t-rq24-class.mjs, t-dash24.mjs (backup v27-mp-english-questions). Revert this commit to go back to 561f3a5.
+
+## Famous racers and a How to play guide (Dec 18)
+- 12 famous racers in the shop under a "★ Famous racers" tab, next to the normal Racers tab. Bought with coins like other racers.
+- A "❓ How to play" button on the main menu and on the class pick screen. It opens a guide with six pages: Start, Modes, Questions, Coins, Shop, Items. The guide reads its numbers (coin rules, cup points, prices, items) from the game code, so it stays right when those change.
+- While the guide is open, game keys are blocked. Esc or the backdrop closes it.
+- English Challenge menu text fixed to match the real rules (10 questions first, then one every 20 seconds; 5 coins a right answer, +30 for a win).
+- Natural voice is still demo only.
+- Undo: revert this commit.

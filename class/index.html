@@ -295,6 +295,9 @@ body.csopen .bar,body.csopen .hud,body.csopen .ihud,body.csopen .dock,body.csope
 .csside h2{margin:0;font-size:28px;line-height:1.1}
 .cssub{margin:-6px 0 0;color:#56607e;font-size:15px}
 .csgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cstabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef2fa;border-radius:14px;padding:4px}
+.cstabs button{min-height:46px;border-radius:11px;background:transparent;font-size:16px;font-weight:800;color:#56607e}
+.cstabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(20,40,90,.15)}
 .cst{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 4px;min-height:0;border-radius:16px;background:#f3f6fc;box-shadow:inset 0 0 0 3px transparent;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
 .cst canvas{width:100%;aspect-ratio:1;border-radius:12px;background:color-mix(in srgb,var(--cc,#9ad6ff) 30%,#fff)}
 .cst b{font-size:14px;line-height:1.2;margin-top:2px}
@@ -959,6 +962,42 @@ body.mp2 .ebitems .ebitem{min-height:88px}
 .ebrt b{font-size:28px}.ebrt span{font-weight:800}.ebrt small{color:#56607e}
 .ebtt{font-style:normal;font-size:12px;font-weight:800;border-radius:8px;padding:1px 6px;margin-left:4px;color:#fff}
 .ebtt.t0{background:#ef4444}.ebtt.t1{background:#3b82f6}
+
+/* ---------- Dec 18 (phase 32): How to play guide ---------- */
+.gdbtn{background:var(--accent)!important;color:var(--ink)!important;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.gd{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px 10px;background:rgba(20,30,60,.5)}
+.gd[hidden]{display:none}
+.gdbox{background:#fff;color:var(--ink);border-radius:24px;width:min(780px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 14px 40px rgba(20,40,90,.4);overflow:hidden}
+.gdhead{display:flex;align-items:center;gap:10px;padding:14px 16px 4px 20px}
+.gdhead h2{margin:0;flex:1;font-size:24px}
+.gdhead button{background:#eef3ff;min-width:44px;font-size:20px;border-radius:999px}
+.gdtabs{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 10px;border-bottom:2px solid #eef1f8;scrollbar-width:thin}
+.gdtabs button{background:#eef3ff;border-radius:999px;white-space:nowrap;min-height:42px;font-size:15px;padding:0 14px;flex:0 0 auto}
+.gdtabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.gdbody{overflow:auto;padding:6px 18px 18px;font-size:16px;line-height:1.45;-webkit-overflow-scrolling:touch}
+.gdbody h3{margin:14px 0 6px;font-size:19px}
+.gdbody p{margin:6px 0}
+.gdbody ul{margin:4px 0;padding-left:22px}
+.gdbody li{margin:2px 0}
+.gdcard{display:flex;gap:12px;align-items:flex-start;background:#f6f8ff;border-radius:16px;padding:12px;margin:10px 0}
+.gdcard>div{min-width:0;flex:1}
+.gdcard h3{margin:0 0 2px;font-size:18px}
+.gdico{flex:0 0 52px;width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:28px;box-shadow:0 3px 8px rgba(0,0,0,.12);border:3px solid var(--c0,#ffd23f)}
+.gdico svg{width:36px;height:36px}
+.gdico img{width:38px;height:38px;object-fit:contain}
+.gdcoin{display:inline-block;background:#fff6d6;color:#7a4b00;border-radius:10px;padding:3px 9px;font-weight:800;margin-top:6px}
+.gdkeys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:6px 0}
+.gd kbd{display:inline-block;background:#fff;border:2px solid #d5dcec;border-bottom-width:4px;border-radius:8px;padding:0 7px;margin:1px 2px;font:800 14px/1.6 inherit;color:var(--ink);white-space:nowrap}
+.gdpad{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:1px 9px;margin:1px 2px;font-weight:800;font-size:14px}
+.gdrows{width:100%;border-collapse:collapse;margin:6px 0}
+.gdrows td{padding:6px 4px;border-bottom:1px solid #eef1f8;vertical-align:top}
+.gdrows td:last-child{text-align:right;font-weight:800;white-space:nowrap;color:#7a4b00}
+.gdnote{background:#eef7ff;border-radius:12px;padding:8px 12px;margin:10px 0;font-size:15px}
+.gditems{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}
+.gditems .gdcard{margin:0;padding:8px;align-items:center}
+.gditems .gdico{flex-basis:44px;width:44px;height:44px;font-size:22px}
+@media (max-width:600px){.gdbox{border-radius:18px}.gdhead h2{font-size:20px}.gdbody{padding:4px 12px 14px;font-size:15px}.gdico{flex-basis:42px;width:42px;height:42px}.gdico svg{width:30px;height:30px}}
+@media (prefers-reduced-motion:no-preference){.gd:not([hidden]) .gdbox{animation:gdIn .18s ease-out}@keyframes gdIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -1007,6 +1046,13 @@ body.mp2 .ebitems .ebitem{min-height:88px}
 <div class="count" id="count" aria-live="assertive"></div>
 <div class="rqwarn" id="rqWarn" role="status" aria-live="assertive" hidden><span>📝 English question in</span><b id="rqWarnN">3</b></div>
 <canvas class="confetti" id="confetti" hidden></canvas>
+<div class="gd" id="guide" role="dialog" aria-modal="true" aria-labelledby="gdTitle" hidden>
+ <div class="gdbox">
+  <div class="gdhead"><h2 id="gdTitle">❓ How to play</h2><button type="button" id="gdClose" aria-label="Close the guide" title="Close (Esc)">✕</button></div>
+  <div class="gdtabs" id="gdTabs" role="tablist" aria-label="Guide pages"></div>
+  <div class="gdbody" id="gdBody" role="tabpanel" tabindex="0"></div>
+ </div>
+</div>
 <div class="panel" id="raceMenu" role="dialog" aria-labelledby="rmTitle" hidden>
   <h2 id="rmTitle">Race</h2><p id="rmDesc">Three laps around the circuit against seven racers. You start at the back of the grid.</p>
   <div class="trk" id="rmTrack"><canvas id="rmThumb" width="208" height="130" aria-hidden="true"></canvas><div><b id="rmTName">Pino Circuit</b><small id="rmTInfo"></small></div><button type="button" id="rmTBtn">Change track</button></div>
@@ -1041,7 +1087,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <div class="trk cpick"><canvas id="mmKartPic" width="130" height="130" aria-hidden="true"></canvas><div><b id="mmKartName"></b><small id="mmKartTag"></small></div><button type="button" id="mmKartBtn">Kart garage</button></div>
   <div class="mgrid" id="mGrid"></div>
   <div class="wallet" id="wallet"></div>
-  <div class="row"><button type="button" class="go" id="mmShop">Shop</button><button type="button" id="mmInv">Inventory</button><button type="button" id="mmClear">Clear practice data</button></div>
+  <div class="row"><button type="button" class="go" id="mmShop">Shop</button><button type="button" class="gdbtn" id="mmHelp">❓ How to play</button><button type="button" id="mmInv">Inventory</button><button type="button" id="mmClear">Clear practice data</button></div>
   <p class="note">Practice Coins, trophies, cup progress and records stay on this device only. Clearing practice data keeps what you unlocked in the shop. All of it is separate from NH Interactive student coins and rewards.</p>
 </div>
 <div class="panel wide" id="cupMenu" role="dialog" aria-labelledby="cmTitle" hidden>
@@ -1119,7 +1165,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <p class="note">Practice record: saved on this device only. Coins: 30 for the winner, 10 for everyone else.</p>
 </div>
 <div class="panel wide" id="eMenu" role="dialog" aria-labelledby="emTitle" hidden>
-  <h2 id="emTitle">English Challenge</h2><p>Item boxes and a checkpoint on every lap ask English questions. The race waits while you answer.</p>
+  <h2 id="emTitle">English Challenge</h2><p>Answer 10 English questions before the race, then one every 20 seconds. Item boxes ask questions too. The race waits while you answer.</p>
   <div class="trk"><canvas id="eThumb" width="208" height="130" aria-hidden="true"></canvas><div><b id="eTName"></b><small id="eTInfo"></small></div><button type="button" id="eTBtn">Change track</button></div>
   <div class="eopts">
     <div><h3>Level</h3><div class="seg" role="radiogroup" aria-label="Level">
@@ -1153,7 +1199,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
     <p class="nhsrc" id="nhSrc" aria-live="polite"></p><button type="button" id="nhRetry" hidden>Try again</button>
   </div>
   <label class="dev" id="eVoiceRow"><input type="checkbox" id="eVoice" checked> Read questions and answers aloud</label>
-  <ul class="rules"><li>3 laps</li><li>Item boxes ask questions</li><li>A checkpoint question every lap</li><li>Right: turbo + strong item</li><li>Wrong: see the answer, normal item</li><li>Coins as in Quick Race</li></ul>
+  <ul class="rules"><li>3 laps</li><li>Item boxes ask questions</li><li>10 questions first, then 1 every 20 s</li><li>Right: turbo + strong item</li><li>Wrong: see the answer, normal item</li><li>Coins: 5 a right answer · win +30</li></ul>
   <p class="erec" id="eRec"></p>
   <div class="row"><button type="button" class="go" id="eStart">Start English Race</button><button type="button" id="eBack">All modes</button></div>
   <p class="note">English results are saved on this device only, not to student accounts.</p>
@@ -1211,7 +1257,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
     <button type="button" id="clHostBtn"><i aria-hidden="true">🖥️</i>Host a game<small>For the teacher's big screen</small></button>
     <button type="button" id="clJoinBtn"><i aria-hidden="true">📱</i>Join a game<small>For a student's device</small></button>
   </div>
-  <div class="row"><button type="button" id="clPickBack">Back</button></div>
+  <div class="row"><button type="button" class="gdbtn" id="clPickHelp">❓ How to play</button><button type="button" id="clPickBack">Back</button></div>
   <p class="note">Test version: games stay on this device or between tabs of this browser. Nothing goes to the internet, Firebase or student data.</p>
 </div>
 <div class="panel wide cl" id="clLobby" role="dialog" aria-labelledby="clLobbyT" hidden>
@@ -1407,6 +1453,7 @@ body.mp2 .ebitems .ebitem{min-height:88px}
   <aside class="csside">
     <h2 id="csTitle">Choose your racer</h2>
     <p class="cssub">Tap a racer to meet them. Daichi and Mei are free, and the others are in the Shop.</p>
+    <div class="cstabs" id="csTabs" role="tablist" aria-label="Racer groups"><button type="button" role="tab" id="csTabMain" aria-selected="true">Racers</button><button type="button" role="tab" id="csTabFam" aria-selected="false">★ Famous racers</button></div>
     <div class="csgrid" id="csGrid" role="listbox" aria-label="Racers"></div>
     <div class="csinfo"><span id="csLine"></span><p id="csBio"></p></div>
     <div class="csbtns"><button type="button" id="csSelect">Select</button><button type="button" class="go" id="csConfirm">Confirm</button></div>
@@ -4826,7 +4873,7 @@ addRacerVis(player);
 
 /* =========================================================
    CHARACTERS (Phase 7)
-   Ten original racers you can choose, plus new looks for the seven rival racers.
+   Ten original racers you can choose (and, from Dec 18, twelve famous racers), plus new looks for the seven rival racers.
    - Every character uses the same skeleton and the same cached basic shapes (spheres,
      capsules, cones...). Parts are merged into a few skinned meshes coloured with
      vertex colours, so no textures or model files are loaded at all.
@@ -4868,7 +4915,46 @@ const CHARS = [
       outfit: { style: 'vest', main: '#ff8a1e', second: '#2fc4b2', trim: '#ffffff', pants: '#1f6f78', shoes: '#ffffff', sole: '#ff8a1e', gloves: '#2fc4b2', emblem: 'sun', emblemCol: '#ffd23f' } } },
   { id: 'freya', name: 'Freya', kind: 'girl', tier: 'starter', price: 0, color: '#58b4ff', tag: 'Cool and focused', bio: 'Stays calm on icy roads and in close finishes.', line: 'Stay cool, stay sharp.',
     look: { skin: SKIN.fair, fw: .96, hair: { style: 'braid', col: '#f0a96e', clip: '#ffffff' }, eyes: { col: '#3a7ab8', size: .96, shape: 'soft', lashes: true }, brows: { thick: .75, tilt: .1, col: '#d08a52' }, nose: 'small', mouth: 'small', cheeks: .6,
-      outfit: { style: 'suit', main: '#7cc8ff', second: '#ffffff', trim: '#2a6fb0', pants: '#7cc8ff', shoes: '#2a6fb0', sole: '#ffffff', gloves: '#ffffff', emblem: 'snow', emblemCol: '#ffffff' } } }
+      outfit: { style: 'suit', main: '#7cc8ff', second: '#ffffff', trim: '#2a6fb0', pants: '#7cc8ff', shoes: '#2a6fb0', sole: '#ffffff', gloves: '#ffffff', emblem: 'snow', emblemCol: '#ffffff' } } },
+  // ---- Dec 18 (phase 32): famous racers. Cartoon versions of famous people from history that students know.
+  // quark and dex are original characters INSPIRED BY Albert Einstein and Michael Jackson (their names and
+  // looks are still licensed), so they have their own names and looks. The others lived long ago and use their real names.
+  { id: 'quark', name: 'Dr. Quark', kind: 'boy', famous: true, color: '#7c8cff', tag: 'Wild-haired genius', bio: 'A cartoon scientist inspired by the great thinkers of physics. Thinks about light, space and time all day.', line: 'Imagination is my turbo!',
+    look: { skin: SKIN.fair, fw: 1.02, hair: { style: 'wild', col: '#eef0f4', puff: .1 }, eyes: { col: '#5a4a3a', size: .9, shape: 'soft' }, brows: { thick: 1.6, tilt: -.12, col: '#e4e6ec' }, nose: 'round', mouth: 'smile', cheeks: .5, mustache: { col: '#e4e6ec', big: 1.35 },
+      outfit: { style: 'jacket', main: '#8a7a6a', second: '#f4f1ea', trim: '#5a4c3e', pants: '#5a4c3e', shoes: '#3a2f26', sole: '#1e1a16', gloves: '#ffffff', emblem: 'atom', emblemCol: '#ffd23f' } } },
+  { id: 'dex', name: 'Dex Moonstep', kind: 'boy', famous: true, color: '#2a2a35', tag: 'Pop star dancer', bio: 'A cartoon pop star inspired by the kings of pop music. Can glide backwards across any stage.', line: 'Feel the beat!',
+    look: { skin: SKIN.brown, fw: .97, hair: { style: 'fedora', col: '#16121a', hat: '#1b1b22', hat2: '#f4f4f4' }, eyes: { col: '#2a1a10', size: 1, shape: 'sharp' }, brows: { thick: .9, tilt: .15, col: '#16121a' }, nose: 'small', mouth: 'grin', cheeks: .2,
+      outfit: { style: 'jacket', main: '#1b1b22', second: '#ffffff', trim: '#ffd23f', pants: '#1b1b22', shoes: '#1b1b22', sole: '#ffffff', gloves: '#ffffff', emblem: 'star', emblemCol: '#ffd23f', bands: '#ffd23f' } } },
+  { id: 'leonardo', name: 'Leonardo da Vinci', kind: 'boy', famous: true, color: '#8a5a2b', tag: 'Artist and inventor', bio: 'Fun fact: He painted the Mona Lisa and drew plans for flying machines 500 years ago.', line: "Let's invent something!",
+    look: { skin: SKIN.light, fw: 1, hair: { style: 'beret', col: '#d9d4cc', hat: '#3a2a4a' }, eyes: { col: '#4a3a2a', size: .9, shape: 'soft' }, brows: { thick: 1.2, tilt: -.05, col: '#cfc8bd' }, nose: 'round', mouth: 'small', cheeks: .3, beard: { col: '#e2ddd5', len: 2 },
+      outfit: { style: 'jacket', main: '#8a3a2a', second: '#d9b46a', trim: '#4a2a1a', pants: '#4a2a1a', shoes: '#3a2a1a', sole: '#1e1610', gloves: '#d9b46a', emblem: 'palette', emblemCol: '#f4ead8' } } },
+  { id: 'mozart', name: 'Mozart', kind: 'boy', famous: true, color: '#e0457b', tag: 'Music genius', bio: 'Fun fact: Wolfgang Amadeus Mozart wrote his first music when he was five years old.', line: 'Faster, like a symphony!',
+    look: { skin: SKIN.fair, fw: .98, hair: { style: 'wig', col: '#f3f1ee', tie: '#1b1b22' }, eyes: { col: '#3a5a8a', size: 1.04, shape: 'round' }, brows: { thick: .8, tilt: -.1, col: '#8a7a6a' }, nose: 'small', mouth: 'smirk', cheeks: .9, bowtie: '#ffffff',
+      outfit: { style: 'jacket', main: '#e0457b', second: '#fff4f8', trim: '#ffd23f', pants: '#f4f0e6', shoes: '#1b1b22', sole: '#ffd23f', gloves: '#ffffff', emblem: 'note', emblemCol: '#ffd23f' } } },
+  { id: 'beethoven', name: 'Beethoven', kind: 'boy', famous: true, color: '#3a4a7a', tag: 'Powerful composer', bio: 'Fun fact: Ludwig van Beethoven kept writing great music even after he lost his hearing.', line: 'Da-da-da-DUM!',
+    look: { skin: SKIN.light, fw: 1.03, hair: { style: 'wild', col: '#5a5660', puff: .05 }, eyes: { col: '#3a3a4a', size: .92, shape: 'bold' }, brows: { thick: 1.4, tilt: .3, col: '#4a4650' }, nose: 'round', mouth: 'small', cheeks: .6, bowtie: '#ffffff',
+      outfit: { style: 'jacket', main: '#2a3458', second: '#f4f1ea', trim: '#c9a64a', pants: '#2a2a35', shoes: '#1b1b22', sole: '#3a3a45', gloves: '#ffffff', emblem: 'note', emblemCol: '#ffd23f' } } },
+  { id: 'newton', name: 'Isaac Newton', kind: 'boy', famous: true, color: '#c0392b', tag: 'Gravity thinker', bio: 'Fun fact: Watching an apple fall helped him think about gravity.', line: 'What goes up must come down!',
+    look: { skin: SKIN.peach, fw: .97, hair: { style: 'curlylong', col: '#d8d2c8', flower: false }, eyes: { col: '#4a3a2a', size: .96, shape: 'soft' }, brows: { thick: .9, tilt: .05, col: '#8a7a6a' }, nose: 'round', mouth: 'small', cheeks: .4, bowtie: '#ffffff',
+      outfit: { style: 'vest', main: '#5a3a2a', second: '#f4f1ea', trim: '#c9a64a', pants: '#3a2a20', shoes: '#1b1b22', sole: '#c9a64a', gloves: '#ffffff', emblem: 'apple', emblemCol: '#e53935' } } },
+  { id: 'edison', name: 'Thomas Edison', kind: 'boy', famous: true, color: '#f2b705', tag: 'Busy inventor', bio: 'Fun fact: He had more than 1,000 patents for his inventions, like a better light bulb.', line: 'Try, try again!',
+    look: { skin: SKIN.peach, fw: 1, hair: { style: 'sidepart', col: '#a8a4a0' }, eyes: { col: '#4a5a7a', size: .96, shape: 'round' }, brows: { thick: 1.1, tilt: .1, col: '#8a8680' }, nose: 'round', mouth: 'smile', cheeks: .35, bowtie: '#1b1b22',
+      outfit: { style: 'vest', main: '#3a3a45', second: '#f4f1ea', trim: '#f2b705', pants: '#3a3a45', shoes: '#3a2a1a', sole: '#1e1610', gloves: '#ffffff', emblem: 'bulb', emblemCol: '#ffe066' } } },
+  { id: 'nobunaga', name: 'Oda Nobunaga', kind: 'boy', famous: true, color: '#b3202a', tag: 'Bold samurai leader', bio: 'Fun fact: He was a famous samurai warlord who worked to unite Japan in the 1500s.', line: 'Charge!',
+    look: { skin: SKIN.peach, fw: 1.01, hair: { style: 'chonmage', col: '#1a1620', tie: '#f4f4f4' }, eyes: { col: '#2a1a10', size: .96, shape: 'sharp' }, brows: { thick: 1.3, tilt: .3, col: '#1a1620' }, nose: 'button', mouth: 'smirk', cheeks: .2, mustache: { col: '#1a1620', big: .8 },
+      outfit: { style: 'vest', main: '#b3202a', second: '#2a2a35', trim: '#ffd23f', pants: '#2a2a35', shoes: '#4a3a2a', sole: '#1e1610', gloves: '#2a2a35', emblem: 'mon', emblemCol: '#ffd23f', bands: '#ffd23f' } } },
+  { id: 'curie', name: 'Marie Curie', kind: 'girl', famous: true, color: '#2fb8a0', tag: 'Brave scientist', bio: 'Fun fact: She was the first person to win two Nobel Prizes.', line: 'Be curious!',
+    look: { skin: SKIN.fair, fw: .97, hair: { style: 'bun', col: '#8a6a4a' }, eyes: { col: '#5a6a7a', size: 1, shape: 'soft', lashes: true }, brows: { thick: .8, tilt: -.05, col: '#6a4a30' }, nose: 'small', mouth: 'small', cheeks: .6,
+      outfit: { style: 'jacket', main: '#2a2a35', second: '#f4f1ea', trim: '#2fb8a0', pants: '#2a2a35', shoes: '#1b1b22', sole: '#2fb8a0', gloves: '#ffffff', emblem: 'atom', emblemCol: '#5ff2c8' } } },
+  { id: 'cleopatra', name: 'Cleopatra', kind: 'girl', famous: true, color: '#d4a017', tag: 'Queen of Egypt', bio: 'Fun fact: She was the last queen of ancient Egypt, and she spoke many languages.', line: 'Make way for the queen!',
+    look: { skin: SKIN.tan, fw: .98, hair: { style: 'queen', col: '#141018', band: '#ffcc33' }, eyes: { col: '#2a1a10', size: 1.04, shape: 'sharp', lashes: true }, brows: { thick: .9, tilt: .12, col: '#141018' }, nose: 'small', mouth: 'smile', cheeks: .3, earrings: '#ffcc33',
+      outfit: { style: 'suit', main: '#f4efe2', second: '#ffcc33', trim: '#1fa3a3', pants: '#f4efe2', shoes: '#ffcc33', sole: '#1fa3a3', gloves: '#ffcc33', emblem: 'sun', emblemCol: '#ffcc33', bands: '#ffcc33' } } },
+  { id: 'murasaki', name: 'Murasaki Shikibu', kind: 'girl', famous: true, color: '#8a4fbf', tag: 'Great storyteller', bio: 'Fun fact: She wrote The Tale of Genji in Japan more than 1,000 years ago.', line: 'Every race is a story!',
+    look: { skin: SKIN.fair, fw: .97, hair: { style: 'long', col: '#141018', band: false }, eyes: { col: '#2a1a20', size: 1, shape: 'soft', lashes: true }, brows: { thick: .7, tilt: -.1, col: '#141018' }, nose: 'small', mouth: 'small', cheeks: .8,
+      outfit: { style: 'jacket', main: '#8a4fbf', second: '#e8476a', trim: '#5fbf8a', pants: '#e8476a', shoes: '#f4f1ea', sole: '#8a4fbf', gloves: '#f4f1ea', emblem: 'book', emblemCol: '#f4f1ea' } } },
+  { id: 'umeko', name: 'Tsuda Umeko', kind: 'girl', famous: true, color: '#3a7bd5', tag: 'English learning pioneer', bio: 'Fun fact: She studied in America from age six, started a school for women in Tokyo, and is on the 5,000 yen note.', line: "Let's speak English!",
+    look: { skin: SKIN.light, fw: .98, hair: { style: 'bun', col: '#1e1820', high: true }, eyes: { col: '#2a1a14', size: 1.02, shape: 'round', lashes: true }, brows: { thick: .8, tilt: -.05, col: '#1e1820' }, nose: 'small', mouth: 'smile', cheeks: .7,
+      outfit: { style: 'jacket', main: '#3a7bd5', second: '#f4f1ea', trim: '#1e3a6a', pants: '#2a3a5a', shoes: '#1b1b22', sole: '#3a7bd5', gloves: '#ffffff', emblem: 'book', emblemCol: '#ffd23f' } } }
 ];
 // the seven rival racers keep their names, colours and racing styles; only their look is new
 const RIVAL_LOOKS = {
@@ -4884,8 +4970,7 @@ const RIVAL_LOOKS = {
 const CHAR_SLOTS = [
   { tier: 'mascot', label: 'Animal mascots', icon: 'paw' },
   { tier: 'seasonal', label: 'Seasonal racers', icon: 'snow' },
-  { tier: 'limited', label: 'Limited edition', icon: 'star' },
-  { tier: 'shop', label: 'Shop racers', icon: 'coin' }
+  { tier: 'limited', label: 'Limited edition', icon: 'star' }
 ];
 const CHAR_BY = Object.fromEntries(CHARS.map(c => [c.id, c]));
 const DEFAULT_CHAR = 'daichi';
@@ -4984,7 +5069,7 @@ class CParts {
 /* ---------- hairstyles (head-bone space; head centre is C_HC, radius about .34) ---------- */
 const C_TAILS = {
   pigtails: { A: [.32, .42, -.12], C: [-.32, .42, -.12] }, puffs: { A: [.22, .54, -.04], C: [-.22, .54, -.04] }, ponytail: { A: [0, .55, -.33], B: [0, -.1, -.2] },
-  braid: { A: [.22, .22, -.2], B: [.06, -.24, .08] }, long: { A: [0, .36, -.22] }, curlylong: { A: [0, .36, -.22] }, cap: { C: [0, .64, -.02] }, beanie: { C: [0, .7, 0] }
+  braid: { A: [.22, .22, -.2], B: [.06, -.24, .08] }, long: { A: [0, .36, -.22] }, beret: { A: [0, .36, -.22] }, curlylong: { A: [0, .36, -.22] }, cap: { C: [0, .64, -.02] }, beanie: { C: [0, .7, 0] }
 };
 function hairCrown(P, col, edgeY = .13, R = .362, fw = 1, dz = -.012) {
   const th = Math.acos(THREE.MathUtils.clamp(edgeY / R, -1, 1));
@@ -5042,10 +5127,12 @@ function buildHair(P, look) {
           const y = -.02 - row * .12, x = k * .11 * (1 - row * .06);
           P.add('h', curl, CB.tailA, (k + row) % 2 ? c : shade(c, 1.15), [x, y - .1, -.03 - Math.abs(k) * .03 + row * .01], .1 - row * .006);
         }
-        // flower
+        // flower (Dec 18: flower false means none)
+        if (H.flower !== false) {
         const fc = H.flower || '#ff7a2e', f0 = P.hc([-.27 * fw, .2, .14]);
         for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; P.add('m', cS(q, 10, 8), CB.head, fc, [f0[0] + Math.cos(a) * .055 * .3, f0[1] + Math.sin(a) * .055, f0[2] + Math.cos(a) * .055 * .9], .045); }
         P.add('m', cS(q, 10, 8), CB.head, H.flower2 || '#ffd23f', [f0[0] - .02, f0[1], f0[2] + .03], .035);
+        }
       }
       break;
     }
@@ -5092,7 +5179,7 @@ function buildHair(P, look) {
       for (const s of [-1, 1]) P.add('h', sph, CB.head, c, P.hc([s * .3 * fw, -.12, .1]), [.07, .2, .08], [0, 0, s * .06]);
       P.add('h', sph, CB.head, c, P.hc([.07, .21, .22]), [.21, .085, .12], [-.45, .1, -.2]);
       P.add('h', sph, CB.head, shade(c, 1.12), P.hc([-.13, .2, .23]), [.12, .07, .1], [-.45, -.3, .35]);
-      P.add('m', cTor(q, .366, .026, Math.PI * 1.04, 6, 30), CB.head, H.band || '#9d7bff', P.hc([0, .0, .0]), [fw, 1.02, 1], [-.62, 0, -.02]);
+      if (H.band !== false) P.add('m', cTor(q, .366, .026, Math.PI * 1.04, 6, 30), CB.head, H.band || '#9d7bff', P.hc([0, .0, .0]), [fw, 1.02, 1], [-.62, 0, -.02]);
       break;
     }
     case 'ponytail': {
@@ -5131,6 +5218,76 @@ function buildHair(P, look) {
       const sc = P.hc([-.21 * fw, .2, .22]), w = H.clip || '#ffffff';
       for (let k = 0; k < 3; k++) P.add('m', cBox(q, .13, .022, .022, .008), CB.head, w, sc, 1, [-.4, -.55, k * Math.PI / 3, 'YXZ']);
       P.add('g', cS(q, 8, 6), CB.head, '#9fdcff', [sc[0] + .01, sc[1], sc[2] + .015], .024);
+      break;
+    }
+    // ---- Dec 18 (phase 32): hairstyles for the famous racers ----
+    case 'wild': { // big untidy hair that sticks out all round (a wild-haired professor, a stormy composer)
+      hairCrown(P, c, .12, .36, fw); hairBack(P, c, -.2, 1.15, .37, fw);
+      const tuft = cS(q, 12, 9), n = full ? 34 : 18, pf = H.puff || .1;
+      for (let k = 0; k < n; k++) {
+        const y = .95 - (k + .5) / n * 1.3, r = Math.sqrt(Math.max(0, 1 - y * y)), a = k * 2.39996, d = new V3(Math.cos(a) * r, y, Math.sin(a) * r);
+        if (d.z > .2 && d.y < .5) continue; // keep the face clear
+        const o = .35 + pf * (1 + (k % 3) * .4);
+        P.add('h', tuft, CB.head, k % 3 ? c : shade(c, k % 2 ? 1.08 : .88), P.hc([d.x * o * fw, d.y * o + .02, d.z * o - .02]), [.12, .085, .12], [k * .9, k * 1.7, k * .4]);
+      }
+      for (const s of [-1, 1]) P.add('h', tuft, CB.head, c, P.hc([s * (.38 + pf * .6) * fw, -.04, -.04]), [.13, .17, .17]);
+      break;
+    }
+    case 'wig': { // a powdered wig: rolled curls over the ears and a ribbon at the back (1700s)
+      hairCrown(P, c, .08, .366, fw); hairBack(P, c, -.14, 1.15, .37, fw);
+      P.add('h', sph, CB.head, c, P.hc([0, .25, .19]), [.25 * fw, .09, .13], [-.5, 0, 0]);
+      for (const s of [-1, 1]) for (const [y, z] of [[.03, -.02], [-.09, -.04]]) P.add('h', cCap(q, .052, .16), CB.head, shade(c, y > 0 ? 1 : .96), P.hc([s * .345 * fw, y, z]), 1, [Math.PI / 2, 0, 0]);
+      const b0 = P.hc([0, -.1, -.36]), tc = H.tie || '#1b1b22';
+      for (const s of [-1, 1]) P.add('m', cCone(q, .07, .15, 10), CB.head, tc, [b0[0] + s * .08, b0[1], b0[2]], [1, 1, .5], [0, 0, s * Math.PI / 2]);
+      P.add('m', cS(q, 10, 8), CB.head, tc, b0, .04);
+      P.add('h', cCap(q, .045, .16), CB.head, c, [b0[0], b0[1] - .16, b0[2] + .02], 1);
+      break;
+    }
+    case 'bun': { // hair parted in the middle and pinned in a bun (high: on top)
+      hairCrown(P, c, .13, .362, fw); hairBack(P, c, -.14, 1.12, .368, fw);
+      for (const s of [-1, 1]) P.add('h', sph, CB.head, s > 0 ? c : shade(c, 1.1), P.hc([s * .14 * fw, .24, .2]), [.17, .08, .11], [-.5, s * .4, s * -.5]);
+      for (const s of [-1, 1]) P.add('h', sph, CB.head, c, P.hc([s * .31 * fw, -.02, .06]), [.06, .12, .09]);
+      const bp = P.hc(H.high ? [0, .4, -.1] : [0, .12, -.36]);
+      P.add('h', cS(q, 18, 12), CB.head, shade(c, 1.08), bp, [.15, .13, .14]);
+      P.add('h', cTor(q, .11, .035, TAU, 6, 18), CB.head, c, bp, 1, [H.high ? Math.PI / 2 - .3 : 0, 0, 0]);
+      break;
+    }
+    case 'chonmage': { // samurai top-knot: shaved crown, hair at the sides and back, a knot lying forward on top
+      hairBack(P, c, -.16, 1.25, .368, fw, .33);
+      P.add('m', cSp(q, 26, 10, 0, TAU, 0, Math.PI * .34), CB.head, mixC(look.skin, '#8a9ab8', .38), P.hc([0, .006, -.008]), [.344 * fw, .33, .336]);
+      for (const s of [-1, 1]) P.add('h', sph, CB.head, c, P.hc([s * .31 * fw, .02, -.08]), [.05, .13, .15]);
+      P.add('h', cS(q, 12, 9), CB.head, c, P.hc([0, .3, -.22]), [.09, .08, .1]);
+      P.add('h', cCap(q, .05, .24), CB.head, c, P.hc([0, .39, -.02]), 1, [Math.PI / 2 - .2, 0, 0]);
+      P.add('m', cTor(q, .046, .014, TAU, 6, 12), CB.head, H.tie || '#f4f4f4', P.hc([0, .37, -.14]), 1, [-.2, 0, 0]);
+      break;
+    }
+    case 'queen': { // straight black hair with a heavy fringe, a gold band and a gold jewel at the front
+      hairCrown(P, c, .1, .37, fw); hairBack(P, c, -.3, .95, .39, fw * 1.03, .3);
+      P.add('h', cBox(q, .5, .1, .14, .03), CB.head, c, P.hc([0, .19, .26]), [fw, 1, 1], [-.5, 0, 0]);
+      for (const s of [-1, 1]) P.add('h', cBox(q, .09, .42, .18, .04), CB.head, c, P.hc([s * .34 * fw, -.12, .07]), 1, [0, 0, s * .04]);
+      const gc = H.band || '#ffcc33';
+      P.add('m', cTor(q, .385, .022, TAU, 6, 30), CB.head, gc, P.hc([0, .17, -.01]), [fw * 1.03, 1, 1.03], [Math.PI / 2 + .12, 0, 0]);
+      P.add('g', cCirc(q, .05), CB.head, gc, P.hc([0, .29, .3]), 1, [-.6, 0, 0]);
+      P.add('g', cS(q, 8, 6), CB.head, '#1fa3a3', P.hc([0, .29, .31]), .025);
+      break;
+    }
+    case 'fedora': { // a hat with a brim and a band, short hair under it
+      hairCrown(P, c, .02, .352, fw, -.006); hairBack(P, c, -.22, 1.15, .362, fw);
+      for (const s of [-1, 1]) P.add('h', sph, CB.head, c, P.hc([s * .3 * fw, -.06, .06]), [.06, .15, .09]);
+      const hc0 = H.hat || '#1b1b22', tl = [-.1, 0, .12];
+      P.add('m', cCyl(q, .52, .52, .03), CB.head, hc0, P.hc([0, .24, -.01]), [fw, 1, 1], tl);
+      P.add('m', cCyl(q, .29, .34, .26), CB.head, hc0, P.hc([.03, .38, -.01]), [fw, 1, 1], tl);
+      P.add('m', cCyl(q, .346, .346, .06, true), CB.head, H.hat2 || '#f4f4f4', P.hc([.015, .3, -.01]), [fw, 1, 1], tl);
+      break;
+    }
+    case 'beret': { // long hair to the shoulders under a soft cap (an artist from the 1500s)
+      hairCrown(P, c, .1, .362, fw); hairBack(P, c, -.28, 1.05, .37, fw);
+      P.add('h', cSp(q, 24, 14, 0, Math.PI, 0, Math.PI), CB.tailA, c, [0, -.25, -.03], [.31 * fw, .46, .13], [0, Math.PI, 0]);
+      P.add('h', cS(q, 20, 14), CB.tailA, shade(c, .92), [0, -.28, -.02], [.3 * fw, .44, .12]);
+      for (const s of [-1, 1]) P.add('h', sph, CB.head, c, P.hc([s * .3 * fw, -.14, .08]), [.075, .24, .09]);
+      const cc = H.hat || '#3a2a4a';
+      P.add('m', cS(q, 24, 12), CB.head, cc, P.hc([0, .3, -.04]), [.41 * fw, .14, .39], [-.12, 0, .1]);
+      P.add('m', cTor(q, .335, .03, TAU, 6, 28), CB.head, shade(cc, .8), P.hc([0, .23, -.01]), [fw, 1, 1], [Math.PI / 2 - .12, 0, 0]);
       break;
     }
     case 'bob': {
@@ -5217,6 +5374,17 @@ function buildFace(P, look) {
     const [r, tb, arc, rz, dx] = { smile: [.06, .014, Math.PI, Math.PI, 0], small: [.042, .012, Math.PI, Math.PI, 0], wide: [.078, .016, Math.PI, Math.PI, 0], smirk: [.05, .014, Math.PI * .8, Math.PI + .5, .015] }[M] || [.06, .014, Math.PI, Math.PI, 0];
     P.add('m', cTor(q, r, tb, arc, 6, 16), CB.mouth, mc, [dx, .02, .005], [1, .9, 1], [-.22, 0, rz]);
   }
+  // Dec 18 (phase 32): moustache and beard
+  if (look.beard) {
+    const bc = look.beard.col || look.hair.col, L = look.beard.len || 1;
+    P.add('h', cS(q, 18, 12), CB.head, bc, P.hc([0, -.27, .17]), [.24 * fw, .13, .17], [.25, 0, 0]);
+    for (const s of [-1, 1]) P.add('h', cS(q, 14, 10), CB.head, bc, P.hc([s * .25 * fw, -.15, .12]), [.08, .15, .1], [0, 0, s * .25]);
+    if (L > 1.3) P.add('h', cCone(q, .17, .26 * L, 12), CB.head, shade(bc, 1.05), P.hc([0, -.36 - .1 * L, .19]), [fw, 1, .65], [Math.PI + .3, 0, 0]);
+  }
+  if (look.mustache) {
+    const mc2 = look.mustache.col || look.hair.col, big = look.mustache.big || 1;
+    for (const s of [-1, 1]) P.add('h', cS(q, 12, 9), CB.head, mc2, P.hc([s * .058 * big, -.108, .318]), [.07 * big, .032 * big, .034], [0, s * .35, s * -.32]);
+  }
   // accessories on the face
   if (look.glasses) {
     for (const s of [-1, 1]) P.add('g', cTor(q, .085, .013, TAU, 6, 22), CB.head, look.glasses, P.hc([s * .125 * fw, -.02, .34]), 1, [0, s * .3, 0]);
@@ -5291,6 +5459,10 @@ function buildBody(P, look) {
     if (full) P.add('m', cTor(q, .075, .018, TAU, 6, 16), sh, O.shoes || '#ffffff', [0, -.25, 0], 1, [Math.PI / 2, 0, 0]);
   }
   // around the neck
+  if (look.bowtie) { // Dec 18 (phase 32)
+    for (const s of [-1, 1]) P.add('m', cCone(q, .055, .1, 8), CB.chest, look.bowtie, [s * .05, .4, .145], [1, 1, .55], [0, 0, s * Math.PI / 2]);
+    P.add('m', cS(q, 8, 6), CB.chest, look.bowtie, [0, .4, .155], .025);
+  }
   if (look.headphones) {
     const [hc, hc2] = look.headphones;
     P.add('m', cTor(q, .15, .026, Math.PI * 1.25, 6, 22), CB.chest, hc2, [0, .44, .01], 1, [Math.PI / 2 - .35, 0, Math.PI * .875 + Math.PI]);
@@ -5306,6 +5478,12 @@ function buildEmblem(P, name, col, at) {
   if (name === 'wrench') { P.add('m', cBox(q, .018, .08, .014, .005), b, col, at, 1, [rot[0], rot[1], .6]); P.add('m', cTor(q, .022, .009, Math.PI * 1.5, 4, 10), b, col, [at[0] - .026, at[1] + .036, at[2]], 1, [rot[0], rot[1], -.2]); return; }
   if (name === 'palette') { P.add('m', cCirc(q, .055), b, col, [at[0], at[1], at[2] + .006], [1, .82, 1], rot); ['#ff5a36', '#2fb8ff', '#ffd23f', '#22b35e'].forEach((c, k) => P.add('m', cS(q, 6, 4), b, c, [at[0] - .025 + k * .017, at[1] + .012 - (k % 2) * .02, at[2] + .012], .011)); return; }
   if (name === 'sun') { P.add('m', cCirc(q, .03), b, col, [at[0], at[1], at[2] + .008], 1, rot); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; P.add('m', cBox(q, .012, .022, .01, .004), b, col, [at[0] + Math.cos(a) * .047, at[1] + Math.sin(a) * .047, at[2] + .004], 1, [rot[0], rot[1], a - Math.PI / 2]); } return; }
+  // Dec 18 (phase 32)
+  if (name === 'bulb') { P.add('m', cS(q, 10, 8), b, col, [at[0], at[1] + .012, at[2]], [.038, .044, .02], rot); P.add('m', cBox(q, .032, .03, .02, .006), b, '#8a8f9e', [at[0], at[1] - .04, at[2]], 1, rot); return; }
+  if (name === 'apple') { P.add('m', cS(q, 10, 8), b, col, at, [.048, .044, .02], rot); P.add('m', cBox(q, .008, .03, .01, .003), b, '#6b4423', [at[0], at[1] + .05, at[2]], 1, rot); P.add('m', cS(q, 6, 4), b, '#3fb950', [at[0] + .022, at[1] + .052, at[2]], [.022, .01, .008], rot); return; }
+  if (name === 'atom') { for (let k = 0; k < 3; k++) P.add('m', cTor(q, .052, .007, TAU, 4, 16), b, col, at, [1, .38, 1], [rot[0], rot[1], k * Math.PI / 3]); P.add('m', cS(q, 8, 6), b, col, at, .015); return; }
+  if (name === 'mon') { P.add('m', cCirc(q, .055), b, col, [at[0], at[1], at[2] + .004], 1, rot); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + Math.PI / 2; P.add('m', cS(q, 8, 6), b, '#2a2f3d', [at[0] + Math.cos(a) * .026, at[1] + Math.sin(a) * .026, at[2] + .012], [.017, .017, .006], rot); } return; }
+  if (name === 'book') { P.add('m', cBox(q, .09, .065, .014, .004), b, col, at, 1, rot); P.add('m', cBox(q, .006, .066, .02, .002), b, '#2a2f3d', at, 1, rot); return; }
   if (name === 'snow') { for (let k = 0; k < 3; k++) P.add('m', cBox(q, .1, .014, .012, .005), b, col, [at[0], at[1], at[2] + .004], 1, [rot[0], rot[1], k * Math.PI / 3]); return; }
 }
 
@@ -5498,7 +5676,7 @@ function charApply(C, P, dt) {
   if (st === 'pigtails' || st === 'puffs') { B[CB.tailA].rotation.set(P.tRx * .6, 0, .25 + P.tRz * .5); B[CB.tailC].rotation.set(P.tRx * .6, 0, -.25 + P.tRz * .5); }
   else if (st === 'ponytail') { B[CB.tailA].rotation.set(.35 + P.tRx * .5, 0, P.tRz * .6); B[CB.tailB].rotation.set(.4 + P.tRx * .4, 0, P.tRz * .5); }
   else if (st === 'braid') { B[CB.tailA].rotation.set(P.tRx * .3, 0, P.tRz * .3); B[CB.tailB].rotation.set(P.tRx * .25, 0, P.tRz * .3); }
-  else if (st === 'long' || st === 'curlylong') { B[CB.tailA].rotation.set(Math.min(0, P.tRx) * .4 - P.hRx * .5, 0, P.tRz * .15 - P.hRz * .4); }
+  else if (st === 'long' || st === 'curlylong' || st === 'beret') { B[CB.tailA].rotation.set(Math.min(0, P.tRx) * .4 - P.hRx * .5, 0, P.tRz * .15 - P.hRz * .4); }
   else if (st === 'cap') { B[CB.tailC].rotation.set(P.tRx * .5 + Math.sin(A.t * 6) * .08, 0, P.tRz * .6 + Math.sin(A.t * 4.3) * .1); }
   else if (st === 'beanie') { A.spin += dt * (3 + A.sm.sp * 24 + A.sm.boost * 20); B[CB.tailC].rotation.set(0, A.spin, 0); }
   // limbs: targets are in root space; solve in the chest (arms) and pelvis (legs) spaces
@@ -5710,7 +5888,7 @@ function openCharSelect() {
   CS.table.visible = CS.ring.visible = CS.shadow.visible = true; CS.move = null;
   for (const c of CHARS) if (!CS.pics[c.id] && !CS.queue.includes(c.id)) CS.queue.push(c.id);
   if (CS.C) { CS.C.dispose(); CS.C = null; }
-  csShow(myCharId); charPlay(CS.C, 'wave');
+  csShow(myCharId); charPlay(CS.C, 'wave'); csGroup(CHAR_BY[myCharId] && CHAR_BY[myCharId].famous ? 'fam' : 'main', true);
   document.querySelectorAll('#csMoves button').forEach(b => b.classList.remove('on'));
   $('charSel').hidden = false; SFX.engineOff(); document.body.classList.add('csopen');
   for (const k in input) if (typeof input[k] === 'boolean') input[k] = false;
@@ -5763,16 +5941,26 @@ function csBuildTiles() {
     b.innerHTML = '<canvas width="160" height="160" aria-hidden="true"></canvas><b>' + esc(def.name) + '</b><span class="ok" aria-hidden="true">✓</span><span class="pr"></span>';
     b.setAttribute('aria-label', def.name + ', ' + def.tag);
     on(b, 'click', () => csView(def.id)); on(b, 'dblclick', () => { csView(def.id, true); csSelect(); });
+    b.dataset.grp = def.famous ? 'fam' : 'main';
     grid.appendChild(b); CS.tiles.push(b);
   }
   for (const s of CHAR_SLOTS) {
     const d = document.createElement('button'); d.type = 'button'; d.className = 'cst lock'; d.setAttribute('aria-disabled', 'true'); d.tabIndex = -1;
     d.innerHTML = '<span class="lk" aria-hidden="true">' + ({ paw: '🐾', snow: '❄', star: '★', coin: '●' }[s.icon] || '?') + '</span><b>Coming soon</b><small>' + esc(s.label) + '</small>';
-    on(d, 'click', () => toast(s.label + ' are coming soon.')); grid.appendChild(d);
+    d.dataset.grp = 'main'; on(d, 'click', () => toast(s.label + ' are coming soon.')); grid.appendChild(d);
   }
+  on($('csTabMain'), 'click', () => csGroup('main')); on($('csTabFam'), 'click', () => csGroup('fam'));
   for (const id in CS.pics) csPaintPic(id);
   const mv = $('csMoves'); mv.innerHTML = '';
   for (const m of CS_MOVES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m.id; b.textContent = m.label; if (m.kart) b.classList.add('k'); on(b, 'click', () => csMove(m.id)); mv.appendChild(b); }
+}
+// Dec 18 (phase 32b): the two tabs. Each shows its own racers; picking a tab shows its first racer.
+function csGroup(g, quiet) {
+  CS.grp = g;
+  for (const e of Array.from($('csGrid').children)) if (e.dataset && e.dataset.grp) e.hidden = e.dataset.grp !== g;
+  $('csTabMain').setAttribute('aria-selected', g === 'main'); $('csTabFam').setAttribute('aria-selected', g === 'fam');
+  const cur = CHAR_BY[CS.view];
+  if (!quiet && cur && !!cur.famous !== (g === 'fam')) { const b = CS.tiles.find(x => !x.hidden); if (b) csView(b.dataset.id); }
 }
 const _csI = {};
 function csFrame(dt) {
@@ -5828,9 +6016,9 @@ function updateCharUI() {
     const inGrid = e.target && e.target.classList && e.target.classList.contains('cst');
     if (inGrid && /^Arrow/.test(e.code)) {
       e.preventDefault();
-      const i = CS.tiles.indexOf(e.target), cols = Math.max(1, Math.round($('csGrid').clientWidth / Math.max(1, e.target.offsetWidth + 8)));
+      const vt = CS.tiles.filter(x => !x.hidden), i = vt.indexOf(e.target), cols = Math.max(1, Math.round($('csGrid').clientWidth / Math.max(1, e.target.offsetWidth + 8)));
       const n = e.code === 'ArrowRight' ? i + 1 : e.code === 'ArrowLeft' ? i - 1 : e.code === 'ArrowDown' ? i + cols : i - cols;
-      const b = CS.tiles[Math.max(0, Math.min(CS.tiles.length - 1, n))]; if (b) { b.focus(); csView(b.dataset.id); }
+      const b = vt[Math.max(0, Math.min(vt.length - 1, n))]; if (b) { b.focus(); csView(b.dataset.id); }
     } else if (!inGrid && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && e.target === $('csStage')) { CS.vy = e.code === 'ArrowLeft' ? -4 : 4; CS.idle = 0; }
   }, true);
 }
@@ -8173,7 +8361,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.26.1-class-coins',
+  version: '0.27.1-class-famous-guide',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -9141,7 +9329,12 @@ const SHOP_PRICES = {
     ollie: [400, 'common'], hana: [450, 'common'], kofi: [500, 'common'],
     ren: [650, 'rare'], amara: [750, 'rare'],
     yuto: [900, 'epic'], freya: [1100, 'epic'],
-    lucia: [1300, 'legendary']
+    lucia: [1300, 'legendary'],
+    // Dec 18 (phase 32): famous racers, same 400 to 1,300 range
+    edison: [450, 'common'], newton: [500, 'common'], umeko: [500, 'common'],
+    curie: [650, 'rare'], murasaki: [650, 'rare'], mozart: [700, 'rare'], beethoven: [700, 'rare'], cleopatra: [750, 'rare'],
+    leonardo: [900, 'epic'], nobunaga: [1000, 'epic'], dex: [1100, 'epic'],
+    quark: [1300, 'legendary']
   },
   // kart bodies: the prices Moe set
   body: {
@@ -15627,7 +15820,7 @@ function frame() {
   if (!autoDone && t > 1.5) { autoT += dt; autoFrames++; if (autoT > 3) { autoDone = true; if (autoFrames / autoT < 32 && quality === 'high') setQuality('fast', true); } }
   adaptQuality();
 }
-if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnPropertyDescriptors({ GAR, GK, KTS, DECAL, GarageStore, KART_BODIES, KART_SLOTS, KART_ITEM, KART_DEFAULT, kartCfg, kartBody, kartParts, kartStatMul, kartTemplate, applyKart, openGarage, garClose, garConfirm, garReset, garPick, garTab, garFrame, ttKey, get myKart() { return myKart; }, set myKart(v) { myKart = v; }, CS, CHARS, CHAR_BY, RIVAL_LOOKS, CharStore, CHAR_KEY, openCharSelect, csClose, csView, csSelect, csConfirm, csMove, csFrame, setPlayerChar, charOf, canPickChar, get myChar() { return myChar; }, get myCharId() { return myCharId; }, get ghostObj() { return GHOST; }, get podiumObj() { return PODIUM; }, CHAR_GEOS, CGEO, makeCharacter, charUpdate }));
+if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnPropertyDescriptors({ GAR, GK, KTS, DECAL, GarageStore, KART_BODIES, KART_SLOTS, KART_ITEM, KART_DEFAULT, kartCfg, kartBody, kartParts, kartStatMul, kartTemplate, applyKart, openGarage, garClose, garConfirm, garReset, garPick, garTab, garFrame, ttKey, get myKart() { return myKart; }, set myKart(v) { myKart = v; }, CS, CHARS, CHAR_BY, RIVAL_LOOKS, CharStore, CHAR_KEY, openCharSelect, csClose, csView, csGroup, csSelect, csConfirm, csMove, csFrame, setPlayerChar, charOf, canPickChar, get myChar() { return myChar; }, get myCharId() { return myCharId; }, get ghostObj() { return GHOST; }, get podiumObj() { return PODIUM; }, CHAR_GEOS, CGEO, makeCharacter, charUpdate }));
 updateCharUI();
 on(window, 'keydown', e => { if (!CS.open && !GAR.open && e.code === 'KeyC' && !e.repeat && !(e.target && e.target.closest && e.target.closest('input,textarea')) && canPickChar()) { e.preventDefault(); openCharSelect(); } });
 loadTrack(savedTrack());
@@ -15635,6 +15828,156 @@ setQuality('high');
 setMode('preview');
 resize();
 renderer.setAnimationLoop(frame);
+/* ---------- Dec 18 (phase 32): How to play guide ----------
+   Moe asked for one button that explains everything: each mode's rules, how many coins you get,
+   the shop. Every number below is read from the game's own tables (COIN_RULES, CUP_POINTS, CUPS,
+   SHOP_PRICES, SHOP_CATS, ITEM_LIST), so the guide always says what the game does.
+   A page is built only when its tab is opened; nothing runs while the guide is closed. */
+const GUIDE = { open: false, tab: 'start', back: null };
+const GUIDE_TABS = [['start', '🎮 Start'], ['modes', '🏁 Modes'], ['questions', '📝 Questions'], ['coins', '🪙 Coins'], ['shop', '🛒 Shop'], ['items', '🎁 Items']];
+const gdEsc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const gdK = (...k) => k.map(x => '<kbd>' + gdEsc(x) + '</kbd>').join('');
+const gdP = t => '<span class="gdpad">' + gdEsc(t) + '</span>';
+const gdN = n => Number(n).toLocaleString('en-US');
+const gdCoin = t => '<span class="gdcoin">🪙 ' + t + '</span>';
+const gdOrd = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+function gdCard(ico, title, body, col) { return '<div class="gdcard"><span class="gdico" style="--c0:' + (col || '#ffd23f') + '" aria-hidden="true">' + ico + '</span><div><h3>' + title + '</h3>' + body + '</div></div>'; }
+const gdUl = a => '<ul>' + a.filter(Boolean).map(x => '<li>' + x + '</li>').join('') + '</ul>';
+function gdPlaces() { const R = COIN_RULES; return R.place.map((c, i) => gdOrd(i + 1) + ' ' + c).join(' · ') + ' · others ' + R.finish; }
+function gdRaceCoins() { const R = COIN_RULES; return gdCoin('Place: ' + gdPlaces() + ' + ' + R.right + ' for each right answer + road coins'); }
+function gdEnCoins(road) { const R = COIN_RULES; return gdCoin(R.right + ' for each right answer · win +' + R.win + ' · every ' + R.streakOf + ' in a row +' + R.streak + (road ? ' + road coins' : '')); }
+function gdModeIco(id, emoji) { const m = MODES.find(x => x.id === id); return [m && MODE_ICONS[m.icon] ? '<svg viewBox="0 0 48 48">' + MODE_ICONS[m.icon] + '</svg>' : emoji, m ? m.col[1] : '#ffd23f', m ? m.name : id]; }
+
+const GUIDE_PAGES = {
+  start() {
+    return '<h3>🚗 Drive your kart</h3>'
+      + '<div class="gdkeys">'
+      + '<span>' + gdK('W') + 'or' + gdK('↑') + '</span><span>Go</span>'
+      + '<span>' + gdK('S') + 'or' + gdK('↓') + '</span><span>Brake and go back</span>'
+      + '<span>' + gdK('A', 'D') + 'or' + gdK('←', '→') + '</span><span>Turn left and right</span>'
+      + '<span>' + gdK('Shift') + 'or' + gdK('Space') + '</span><span>Drift (slide in a turn)</span>'
+      + '<span>' + gdK('E') + '</span><span>Use your item</span>'
+      + '<span>' + gdK('R') + '</span><span>Back on the road</span>'
+      + '</div>'
+      + '<p>📱 On a tablet, use the buttons on the screen: ' + gdP('Go') + gdP('Brake') + gdP('◀') + gdP('▶') + gdP('Drift') + gdP('Item') + '.</p>'
+      + '<h3>✨ Drift for a boost</h3>'
+      + gdUl(['Hold <b>Drift</b> while you turn.', 'Sparks grow: <b>yellow</b>, then <b>orange</b>, then <b>rainbow</b> 🌈.', 'Let go for a speed boost. Longer drift = bigger boost!'])
+      + '<h3>🎁 Item boxes</h3>'
+      + gdUl(['Drive into an item box to get an item.', 'Press ' + gdK('E') + ' or ' + gdP('Item') + ' to use it.', 'Karts at the back get stronger items.'])
+      + '<h3>⌨️ Menu keys</h3>'
+      + gdUl([gdK('B') + ' Shop', gdK('K') + ' Kart garage', gdK('C') + ' Choose your racer', gdK('Esc') + ' Close this guide'])
+      + '<p class="gdnote">Racers change how you look, never how fast you go. Only the <b>kart body</b> changes how your kart drives.</p>';
+  },
+  modes() {
+    const R = COIN_RULES, card = (id, emoji, body) => { const [ico, col, name] = gdModeIco(id, emoji); return gdCard(ico, gdEsc(name), body, col); };
+    const cups = CUPS.map(c => c.name).join(', ');
+    return '<p>Pick a mode on the <b>Choose a mode</b> screen. Here are the rules.</p>'
+      + card('quick', '🏁', gdUl(['3 laps against 7 computer racers.', 'Pick a track and Easy, Normal or Hard.', 'Answer 10 English questions first, then race.', 'Pick up gold coins on the road.']) + gdRaceCoins())
+      + card('gp', '🏆', gdUl(['4 races in a row (a cup): ' + gdEsc(cups) + '.', 'Points in every race: ' + CUP_POINTS.map((p, i) => gdOrd(i + 1) + ' ' + p).join(', ') + '.', 'Most points after 4 races wins the cup.', 'Top 3 win a <b>gold</b>, <b>silver</b> or <b>bronze</b> trophy.']) + gdCoin('Every race: ' + gdPlaces() + ' + ' + R.right + ' for each right answer + road coins'))
+      + card('tt', '⏱️', gdUl(['3 laps on your own. No other racers.', 'You get 3 Nitro Bottles. No item boxes.', 'Race your ghost ' + gdK('G') + '. Restart with ' + gdK('Backspace') + '.', 'Answer 10 questions first. Right answers give no turbo here.']) + gdCoin(R.right + ' for each right answer'))
+      + card('free', '🚙', gdUl(['Drive any track at your own pace.', 'No race, no questions.', 'Change track with ' + gdK('T') + '.']) + gdCoin('No coins'))
+      + card('battle', '🎈', gdUl(['Everyone has 3 balloons.', 'An item hit pops one balloon.', 'Last kart with balloons wins.', 'After 3 minutes, the most balloons wins.', 'No English questions.']) + gdCoin('Win ' + R.battleWin + ' · everyone else ' + R.battleTry))
+      + card('ebattle', '💎', gdUl(['Drive into question crystals. Answer, then pick an item.', '<b>Blue</b> = word questions. <b>Purple</b> = harder. <b>Golden</b> = spelling, every 45 seconds.', 'You are safe while you answer.', '3 hearts. Lose them all and you are back in 5 seconds.', 'Points: right answer +10 · hit +5 · knock-out +15 · block +5.', '<b>Team</b>: Red against Blue. No hits on your team. Repair or Shield a teammate +5.', 'When time is up, the most points wins. 1 or 2 players.']) + gdEnCoins(false))
+      + card('multi', '👫', gdUl(['Two players on one screen. Each player has half.', 'Play Quick Race, Battle or English.', '<b>Player 1</b>: ' + gdK('W', 'A', 'S', 'D') + ' drive · ' + gdK('Shift') + 'or' + gdK('Space') + ' drift · ' + gdK('E') + ' item · ' + gdK('R') + ' road', '<b>Player 2</b>: ' + gdK('↑', '←', '↓', '→') + ' drive · ' + gdK('/') + ' drift · ' + gdK('Enter') + ' item · ' + gdK('Backspace') + ' road', 'Each player answers questions on their own half.']) + gdCoin('Same as the game you play, but only Player 1 keeps the coins'))
+      + card('english', '🔤', gdUl(['3 laps against computer racers.', 'Answer 10 questions first, then one every 20 seconds.', 'Item boxes ask a question too.', 'Right: turbo + a strong item. Wrong: see the answer, normal item.']) + gdEnCoins(true))
+      + card('class', '👾', gdUl(['The teacher picks <b>Class Game → Host a game</b> on the big screen.', 'Students pick <b>Class Game → Join a game</b> and type the room code.', '<b>Monster chase</b>: answer together on your devices to fill the safety bar and escape. Wrong answers let the monster get closer!', '<b>Race</b>: drive your own kart on your tablet. It goes by itself. Steer with ' + gdP('◀') + gdP('▶') + ', hold ' + gdP('Drift') + ', tap ' + gdP('Use item') + '.', 'The teacher can also pick <b>English Battle</b> for the class.']) + gdCoin('+' + R.classSafe + ' on your own device each time your class escapes the monster'));
+  },
+  questions() {
+    return '<h3>📝 Questions in races</h3>'
+      + gdUl(['<b>Before the race</b>: answer 10 English questions.', '<b>In the race</b>: a question every 20 seconds. You see 3-2-1 first.', '<b>Right answer</b> = turbo boost! 🚀 (not in Time Trial)', '<b>Hit</b> by a rocket, missile, ball, fireball or bomb? Answer 1 question. Wrong = 1 more.', 'After a hit question there is no turbo. Just back to the race!', 'The race waits while you answer. Take your time.'])
+      + '<p>This happens in Quick Race, Grand Prix, Time Trial, English Challenge and 2 Players races.</p>'
+      + '<h3>🎓 Pick your grade</h3>'
+      + gdUl(['Tap <b>English questions → Change</b> before a race.', '<b>NH Interactive</b>: Grade 7 to 9, by unit.', '<b>Elementary</b>: words and pictures. <b>Junior High</b>: grammar and sentences.', 'The game remembers your last choice.'])
+      + '<h3>⌨️ Answer keys</h3>'
+      + gdUl(['Tap an answer, or press ' + gdK('1') + ' to ' + gdK('4') + '.', 'Or move with the arrows and press ' + gdK('Enter') + '.'])
+      + '<p class="gdnote">Every right answer also gives you ' + COIN_RULES.right + ' coins in most modes. See the 🪙 Coins page.</p>';
+  },
+  coins() {
+    const R = COIN_RULES, row = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
+    return '<p>Win <b>Practice Coins</b> when you finish a game. Spend them in the 🛒 Shop.</p>'
+      + '<table class="gdrows"><tbody>'
+      + row('🏁 Quick Race and every Grand Prix race', R.place.map((c, i) => gdOrd(i + 1) + ' ' + c).join(', ') + ', others ' + R.finish)
+      + row('📝 Each right answer', '+' + R.right)
+      + row('🪙 Gold coins on the road', '+1 each')
+      + row('🎁 Gold Coin item', '+5')
+      + row('🔤 English Challenge or 💎 English Battle: win', '+' + R.win)
+      + row('🔥 Every ' + R.streakOf + ' right answers in a row (English Challenge and English Battle)', '+' + R.streak)
+      + row('⏱️ Time Trial', 'right answers only')
+      + row('🎈 Classic Battle', 'win ' + R.battleWin + ', others ' + R.battleTry)
+      + row('👾 Class Game: your class escapes the monster', '+' + R.classSafe)
+      + row('👫 2 Players', 'Player 1 only')
+      + row('🚙 Free Drive', 'no coins')
+      + row('🌅 First game of the day', '+' + R.firstGame)
+      + '</tbody></table>'
+      + '<h3>📅 Daily limit</h3>'
+      + gdUl(['You can win up to <b>' + gdN(R.dailyMax) + ' coins a day</b> on each device.', 'After that, you can still play. More coins tomorrow!', 'The results screen shows how many you won today.'])
+      + '<p class="gdnote">Practice Coins stay on this device. They are not NH Interactive coins. In the Class Game, only students\u2019 own devices get coins, and the class race and class English Battle give no coins.</p>';
+  },
+  shop() {
+    const range = cat => { const t = cat.key === 'char' ? SHOP_PRICES.characters : SHOP_PRICES[cat.key]; if (!t) return ''; const p = Object.values(t).map(r => Math.floor(+r[0] || 0)), paid = p.filter(x => x > 0), free = p.length - paid.length; return paid.length ? gdN(Math.min(...paid)) + (Math.max(...paid) > Math.min(...paid) ? ' to ' + gdN(Math.max(...paid)) : '') + (free ? ' · ' + free + ' free' : '') : 'free'; };
+    const row = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
+    return '<h3>🛒 How to buy</h3>'
+      + gdUl(['Win Practice Coins in games.', 'Open the <b>Shop</b> (or press ' + gdK('B') + ').', 'Tap an item, then <b>Buy</b>.', 'Your items are in <b>Inventory</b>. Tap one, then <b>Equip</b>.'])
+      + '<h3>🏷️ Prices</h3>'
+      + '<table class="gdrows"><tbody>' + SHOP_CATS.map(c => row(gdEsc(c.name), range(c) + ' 🪙')).join('') + '</tbody></table>'
+      + '<p class="gdnote">Free from the start: Daichi and Mei, the Classic Kart and 12 paint colours. Racers and looks are just for fun. Only the kart body changes how your kart drives.</p>'
+      + '<p class="gdnote">Shop items stay on this device. <b>Clear practice data</b> keeps what you bought.</p>';
+  },
+  items() {
+    const ico = it => it.icon ? '<img src="' + gdEsc(it.icon) + '" alt="">' : '🎁';
+    return '<p>Drive into item boxes to get these. Press ' + gdK('E') + ' or ' + gdP('Item') + ' to use one.</p>'
+      + '<div class="gditems">' + ITEM_LIST.map(it => '<div class="gdcard"><span class="gdico" style="--c0:' + gdEsc(it.col) + '" aria-hidden="true">' + ico(it) + '</span><div><b>' + gdEsc(it.name) + '</b><br><small>' + gdEsc(it.desc) + '</small></div></div>').join('') + '</div>'
+      + '<p class="gdnote">A hit from a Homing Rocket, Leader Missile, Bouncing Ball, Fireball, Time Bomb or Rocket Mode asks you an English question in races.</p>';
+  }
+};
+
+function guideTab(id, focus) {
+  if (!GUIDE_PAGES[id]) id = 'start';
+  GUIDE.tab = id;
+  for (const b of $('gdTabs').children) { const on = b.dataset.t === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); }
+  const body = $('gdBody'); body.innerHTML = GUIDE_PAGES[id](); body.scrollTop = 0;
+  body.setAttribute('aria-label', (GUIDE_TABS.find(t => t[0] === id) || ['', ''])[1]);
+}
+function openGuide(tab) {
+  const box = $('guide'); if (!box) return;
+  const tabs = $('gdTabs');
+  if (!tabs.children.length) for (const [id, label] of GUIDE_TABS) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.t = id; b.textContent = label;
+    b.onclick = () => guideTab(id); tabs.appendChild(b);
+  }
+  GUIDE.back = document.activeElement; GUIDE.open = true; box.hidden = false;
+  guideTab(tab || GUIDE.tab, true);
+  try { SFX.play('tick'); } catch (e) {}
+}
+function closeGuide() {
+  const box = $('guide'); if (!box || !GUIDE.open) return;
+  GUIDE.open = false; box.hidden = true; $('gdBody').innerHTML = ''; // free the page; it is rebuilt on the next open
+  const b = GUIDE.back; GUIDE.back = null; if (b && b.focus) try { b.focus(); } catch (e) {}
+}
+// while the guide is open, no key reaches the game (B, K, C, R...); Esc closes, Tab stays inside, arrows switch tabs
+on(window, 'keydown', e => {
+  if (!GUIDE.open) return;
+  e.stopPropagation();
+  if (e.code === 'Escape') { closeGuide(); e.preventDefault(); return; }
+  const act = document.activeElement;
+  if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && act && act.getAttribute && act.getAttribute('role') === 'tab') {
+    const k = GUIDE_TABS.findIndex(t => t[0] === GUIDE.tab), n = GUIDE_TABS.length;
+    guideTab(GUIDE_TABS[(k + (e.code === 'ArrowRight' ? 1 : n - 1)) % n][0], true); e.preventDefault(); return;
+  }
+  if (e.code === 'Tab') {
+    const f = [...$('guide').querySelectorAll('button:not([tabindex="-1"]),[tabindex="0"]')];
+    if (f.length) { const i = f.indexOf(act); if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } }
+  }
+}, true);
+{
+  const g = $('guide');
+  if (g) on(g, 'click', e => { if (e.target === g) closeGuide(); });
+  const x = $('gdClose'); if (x) on(x, 'click', closeGuide);
+  const b = $('mmHelp'); if (b) on(b, 'click', () => openGuide());
+  const c = $('clPickHelp'); if (c) on(c, 'click', () => openGuide('modes'));
+}
+if (window.__pinoTest) Object.assign(window.__pinoTest, { GUIDE, GUIDE_PAGES, GUIDE_TABS, openGuide, closeGuide, guideTab });
+
 window.PinoKart = PinoKartAPI;
 clFromUrl(); // ?class=host or ?class=join&room=1234
 requestAnimationFrame(() => requestAnimationFrame(() => $('loading').classList.add('done')));
