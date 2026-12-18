@@ -511,6 +511,8 @@ em.r-common{color:#56607e}em.r-rare{color:#2f7bff}em.r-epic{color:#8a4dff}em.r-l
 .trk .rqico{width:104px;height:65px;flex:none;display:flex;align-items:center;justify-content:center;font-size:38px;background:#e6f0ff;border-radius:10px}
 .trk.rqrow b{font-size:17px}
 .panel p.rqres{margin:8px 0 0;text-align:center;font-weight:700;font-size:16px;background:#eef5ff;border-radius:14px;padding:8px 12px;color:#1d3f8f}
+.panel p.rqres.coinres{background:#fff6d6;color:#7a4b00}
+.panel p.rqres.coinres small{color:#7a5a1e}
 .panel p.rqres small{display:block;font-weight:600;font-size:13px;color:#56607e;margin-top:2px}
 #rqMenu{z-index:9}
 #rqMenu .rqlv{margin:12px 0}
@@ -1067,7 +1069,7 @@ body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
   <div class="row"><button type="button" class="go" id="tmGo">Next: choose difficulty</button><button type="button" id="tmBack">Back</button></div>
 </div>
 <div class="panel" id="results" role="dialog" aria-labelledby="resTitle" hidden>
-  <h2 id="resTitle">Results</h2><p id="resSub"></p><p class="rqres" id="rqRes" hidden></p>
+  <h2 id="resTitle">Results</h2><p id="resSub"></p><p class="rqres" id="rqRes" hidden></p><p class="rqres coinres" id="coinRes" hidden></p>
   <ol class="res" id="resList"></ol>
   <p class="tip" id="resBest"></p>
   <p class="note">Practice race: coins are kept on this device only and are not saved to student accounts.</p>
@@ -1144,7 +1146,7 @@ body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
       <button type="button" role="radio" data-d="hard">Hard<small>Sharp aim, quick items</small></button>
     </div></div>
   </div>
-  <ul class="rules"><li>3 balloons each</li><li>An item hit pops one</li><li>Last kart with balloons wins</li><li>3 minute timer: most balloons wins</li><li>No Practice Coins</li></ul>
+  <ul class="rules"><li>3 balloons each</li><li>An item hit pops one</li><li>Last kart with balloons wins</li><li>3 minute timer: most balloons wins</li><li>Coins: win 30, everyone else 10</li></ul>
   <p class="brec" id="bRec"></p>
   <div class="row"><button type="button" class="go" id="bStart">Start Battle</button><button type="button" id="bBack">All modes</button></div>
   <p class="note">Battle results are saved on this device only, not to student accounts.</p>
@@ -1154,7 +1156,7 @@ body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
   <ol class="res" id="brList"></ol>
   <p class="note" id="brRec"></p>
   <div class="row"><button type="button" class="go" id="bAgain">Battle Again</button><button type="button" id="bArena">Change arena</button><button type="button" id="bModes">All modes</button></div>
-  <p class="note">Practice record: saved on this device only. Battle Mode gives no Practice Coins.</p>
+  <p class="note">Practice record: saved on this device only. Coins: 30 for the winner, 10 for everyone else.</p>
 </div>
 <div class="panel wide" id="eMenu" role="dialog" aria-labelledby="emTitle" hidden>
   <h2 id="emTitle">English Challenge</h2><p>Item boxes and a checkpoint on every lap ask English questions. The race waits while you answer.</p>
@@ -1203,7 +1205,7 @@ body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
   <ol class="res" id="erList"></ol>
   <p class="note" id="erRec"></p>
   <div class="row"><button type="button" class="go" id="eAgain">Race Again</button><button type="button" id="eSet">Change settings</button><button type="button" id="eModes">All modes</button></div>
-  <p class="note">Practice record: saved on this device only. Answers give no Practice Coins; road coins are banked as in a Quick Race.</p>
+  <p class="note">Practice record: saved on this device only. Coins: 5 for each right answer, 30 for a win, 10 for every 5 in a row, plus road coins.</p>
 </div>
 <div class="panel wide" id="rqMenu" role="dialog" aria-labelledby="rqTitle" hidden>
   <h2 id="rqTitle">English questions</h2><p id="rqLead">Answer 10 English questions before every race. During the race, a question comes every 20 seconds. A hit from a rocket or a shot asks one more. The race waits while you answer.</p>
@@ -1335,7 +1337,7 @@ body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
       <button type="button" role="radio" id="ebQ0">No limit<small>Take your time</small></button>
     </div></div>
   </div>
-  <ul class="rules"><li><b class="cb">Blue</b> word questions</li><li><b class="cp">Purple</b> harder questions</li><li><b class="cg">Golden</b> spelling, every 45 s</li><li>Safe while you answer</li><li>3 hearts, back in 5 s</li><li>Right +10 · hit +5 · knock-out +15 · block +5</li><li id="ebTeamRule" hidden>Team: no hits on your own team · Repair or Shield a teammate +5</li><li>No Practice Coins</li></ul>
+  <ul class="rules"><li><b class="cb">Blue</b> word questions</li><li><b class="cp">Purple</b> harder questions</li><li><b class="cg">Golden</b> spelling, every 45 s</li><li>Safe while you answer</li><li>3 hearts, back in 5 s</li><li>Right +10 · hit +5 · knock-out +15 · block +5</li><li id="ebTeamRule" hidden>Team: no hits on your own team · Repair or Shield a teammate +5</li><li>Coins: 5 a right answer · win +30</li></ul>
   <p class="brec" id="ebRec"></p>
   <div class="row"><button type="button" class="go" id="ebGo">Start English Battle</button><button type="button" id="ebExit">All modes</button></div>
   <p class="note">English Battle results are saved on this device only, not to student accounts.</p>
@@ -1353,7 +1355,7 @@ body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
   <div id="ebrMissBox2" hidden><h3 class="eh">Words to practice: Player 2</h3><ul class="emiss" id="ebrMiss2"></ul></div>
   <p class="note" id="ebrRec"></p>
   <div class="row"><button type="button" class="go" id="ebrAgain">Battle Again</button><button type="button" id="ebrSet">Change settings</button><button type="button" id="ebrModes">All modes</button></div>
-  <p class="note">Practice record: saved on this device only. English Battle gives no Practice Coins.</p>
+  <p class="note">Practice record: saved on this device only. Coins: 5 for each right answer, 30 for a win, 10 for every 5 in a row.</p>
 </div>
 <div class="ebask" id="ebAsk" hidden>
   <div class="ecard ebcard" id="ebCard" role="dialog" aria-labelledby="ebQt" tabindex="-1">
@@ -7814,7 +7816,8 @@ function showResults() {
   const mine = rows.findIndex(x => x.r === player) + 1;
   rqResults();
   if (RM.kind === 'gp' && RM.gp) { gpRaceDone(rows, mine); return; }
-  bankCoins(player.coins); // practice coins: this device only
+  const rqR = RQ && RQ.run ? RQ.run.right : 0;
+  coinShow(earnCoins([coinPlace(mine), coinRight(rqR), coinRoad(player.coins)], { game: true }), $('resList')); // Dec 18: place, answers and road coins (this device only)
   $('resTitle').textContent = mine === 1 ? 'You won!' : 'You finished ' + ord(mine) + '!';
   $('resSub').textContent = DIFF[race.diff].label + ' race on ' + TR.name + ' · your time ' + fmt(player.finish) + ' · ' + player.coins + ' coin' + (player.coins === 1 ? '' : 's');
   $('resList').innerHTML = rows.map((x, k) => {
@@ -8208,7 +8211,7 @@ function disposeGame() { // full cleanup so the dashboard gets its memory back
   Host.call('onExit', { reason: 'exit' });
 }
 const PinoKartAPI = Object.freeze({
-  version: '0.23.0-mp-english-questions',
+  version: '0.26.0-coins',
   get kart() { return { ...myKart }; },
   get kartCatalog() { return KART_SLOTS.map(sl => Object.freeze({ slot: sl.key, name: sl.tab, items: sl.list.map(it => Object.freeze({ id: it.id, name: it.name, rarity: it.rarity, tier: it.tier, price: it.price || 0, owned: kartItemOwned(it), equipped: myKart[sl.key] === it.id, stats: it.stats ? { ...it.stats } : undefined })) })); },
   kartStats: cfg => ({ ...kartBody(kartCfg(cfg || myKart)).stats }),
@@ -8347,7 +8350,49 @@ const PracticeStore = Object.freeze({
 const prefs = () => Object.assign({ ghost: true }, PracticeStore.read('prefs.v1', {}));
 function setPref(k, v) { const p = prefs(); p[k] = v; PracticeStore.write('prefs.v1', p); }
 const wallet = () => { const w = PracticeStore.read('coins.v1', {}); return { coins: Math.max(0, Math.floor(+w.coins || 0)) }; };
-function bankCoins(n) { n = Math.max(0, Math.floor(n || 0)); if (!n) return 0; const r = PracticeStore.read('coins.v1', {}), o = r && typeof r === 'object' ? r : {}, c = Math.max(0, Math.floor(+o.coins || 0)) + n; PracticeStore.write('coins.v1', { ...o, coins: c }); shopCoinsChanged(); return c; }
+/* ---------- Dec 18 (coins test): coins for every mode ----------
+   Moe's plan: English pays more than winning, and everyone who finishes gets something.
+   Everything goes through earnCoins: a daily limit per device and a first-game-of-the-day bonus.
+   Practice Coins stay in this browser (coins.v1: coins, day, today, first). Nothing is sent anywhere. */
+const COIN_RULES = Object.freeze({ place: Object.freeze([50, 40, 30]), finish: 20, right: 5, win: 30, streak: 10, streakOf: 5, battleWin: 30, battleTry: 10, classSafe: 20, firstGame: 20, dailyMax: 500 });
+const coinDay = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const coinN = v => Math.max(0, Math.floor(+v || 0));
+function coinToday() { const r = PracticeStore.read('coins.v1', {}), o = r && typeof r === 'object' ? r : {}, same = o.day === coinDay(); return { earned: same ? coinN(o.today) : 0, first: same && !!o.first }; }
+function earnCoins(lines, opt = {}) { // lines: [label, coins]; opt.game: a finished game (first-game bonus); opt.cls: Class Game on a student's own device
+  if (CL.on && !opt.cls) return null; // the teacher's screen in the Class Game earns nothing
+  const day = coinDay(), r = PracticeStore.read('coins.v1', {}), o = r && typeof r === 'object' ? r : {}, same = o.day === day;
+  const L = lines.filter(x => x && coinN(x[1]) > 0).map(x => [x[0], coinN(x[1])]);
+  let first = same && !!o.first;
+  if (opt.game && !first) { L.push(['First game today', COIN_RULES.firstGame]); first = true; }
+  const before = same ? coinN(o.today) : 0, want = L.reduce((a, x) => a + x[1], 0), room = Math.max(0, COIN_RULES.dailyMax - before), got = Math.min(want, room);
+  const coins = coinN(o.coins) + got;
+  PracticeStore.write('coins.v1', { ...o, coins, day, today: before + got, first });
+  if (got) shopCoinsChanged();
+  const res = Object.freeze({ lines: Object.freeze(L), want, got, cut: want - got, today: before + got, balance: coins });
+  COINS.last = res; logEvent({ type: 'coins', got, cut: want - got });
+  return res;
+}
+const COINS = { last: null };
+const coinPlace = p => p >= 1 && p <= 3 ? [ord(p) + ' place', COIN_RULES.place[p - 1]] : ['Finished the race', COIN_RULES.finish];
+const coinRight = n => [n + ' right answer' + (n === 1 ? '' : 's'), n * COIN_RULES.right];
+const coinStreak = run => { const k = coinN(run && run.s5); return [k === 1 ? COIN_RULES.streakOf + ' in a row' : COIN_RULES.streakOf + ' in a row × ' + k, k * COIN_RULES.streak]; };
+const coinRoad = n => ['Road coins', n];
+function coinShow(res, before) { // the coins line on a results panel, just above the list
+  const el = $('coinRes'); if (!el) return;
+  if (!res) { el.hidden = true; return; }
+  const par = before && before.parentNode; if (par && par.insertBefore) par.insertBefore(el, before);
+  el.innerHTML = '';
+  el.appendChild(document.createTextNode('🪙 +' + coinStr(res.got) + ' ' + coinWord(res.got)));
+  const sm = document.createElement('small');
+  sm.textContent = res.lines.length ? res.lines.map(x => x[0] + ' +' + x[1]).join(' · ') : 'No coins this time.';
+  el.appendChild(sm);
+  const lim = document.createElement('small');
+  lim.textContent = res.cut ? (res.got ? 'Only ' + res.got + ' counted: that’s today’s ' + COIN_RULES.dailyMax + '-coin limit. More tomorrow!' : 'You reached today’s ' + COIN_RULES.dailyMax + '-coin limit. More coins tomorrow!') : 'Today: ' + coinStr(res.today) + ' of ' + COIN_RULES.dailyMax + ' · you have ' + coinStr(res.balance);
+  el.appendChild(lim);
+  el.hidden = false;
+}
+const COIN_RES_ST = new Set(['results', 'gpres', 'ttres', 'eres', 'bres', 'mres', 'podium']);
+function bankCoins(n) { n = coinN(n); if (!n) return 0; const res = earnCoins([coinRoad(n)]); return res ? res.balance : 0; }
 const fmt2 = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0');
 const r3 = x => Math.round(x * 1000) / 1000;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8619,7 +8664,8 @@ function gpRaceDone(rows, mine) {
     return { id: x.r.id, place: k + 1, pts: p, time: x.time, est: x.est };
   });
   g.round++;
-  const coins = player.coins; bankCoins(coins);
+  const coins = player.coins, rqR = RQ && RQ.run ? RQ.run.right : 0;
+  const coinR = earnCoins([coinPlace(mine), coinRight(rqR), coinRoad(coins)], { game: true }); // Dec 18: every race of the cup
   if (g.round >= cup.tracks.length) {
     const rank = gpRanking(); g.final = rank.indexOf(0) + 1; g.medal = ['gold', 'silver', 'bronze'][g.final - 1] || null;
     g.trophyNew = g.medal ? awardTrophy(g.cup, g.diff, g.medal) : false;
@@ -8627,7 +8673,7 @@ function gpRaceDone(rows, mine) {
   } else saveGP();
   const me = g.last.find(x => x.id === 0);
   Host.call('reportRaceResult', Object.freeze({ practice: true, mode: 'grandPrix', cup: g.cup, round: g.round, track: TR.id, place: mine, points: me.pts, time: +player.finish.toFixed(2), difficulty: g.diff, laps: RACE_LAPS, coins }));
-  race.state = 'gpres'; g.view = 'race'; raceUI('gpres'); renderGP();
+  race.state = 'gpres'; g.view = 'race'; raceUI('gpres'); renderGP(); coinShow(coinR, $('gpTabs'));
   setTimeout(() => { if (race.state === 'gpres') $('gpNext').focus({ preventScroll: true }); }, 50);
 }
 function renderGP() {
@@ -8945,6 +8991,7 @@ function ttResults() {
   $('ttrNote').textContent = res.newRec ? (res.ghostSaved ? 'Ghost saved: next time you race this run.' : 'The ghost could not be saved because this browser is out of storage space.') : 'Your record run is still the ghost to beat.';
   Host.call('reportRaceResult', Object.freeze({ practice: true, mode: 'timeTrial', track: TR.id, time: +res.total.toFixed(3), bestLap: +res.best.toFixed(3), laps: RACE_LAPS, record: res.newRec }));
   rqResults();
+  coinShow(earnCoins([coinRight(RQ && RQ.run ? RQ.run.right : 0)], { game: true }), $('ttrLaps')); // Dec 18: right answers (a time trial has no places)
   setTimeout(() => { if (race.state === 'ttres') $('ttAgain').focus({ preventScroll: true }); }, 50);
 }
 function ttHud(force) {
@@ -9123,11 +9170,12 @@ const SHOP_CONFIG = Object.freeze({
   // once NH Interactive's trusted backend handles real purchases through the bridge (see ShopWallets.student).
   studentWallet: false,
   // Developer tools (add Practice Coins, remove purchases). Set to false in a student build to remove them.
-  devTools: true,
+  devTools: false, // Dec 18 (coins test): off for students, so nobody can add coins by hand
   // Dec 14: Moe asked for every item to be free for now. While this is true, every racer, kart and part
   // is owned by everyone and no prices show. Set it to false to bring back the prices in SHOP_PRICES
   // (the table below is unchanged) and the starter-only set; nothing bought or equipped is lost either way.
-  allFree: true
+  // Dec 18 (coins test): Moe asked for coins and prices back now that everyone has tried everything.
+  allFree: false
 });
 const SHOP_PRICES = {
   // characters: one free boy (Daichi) and one free girl (Mei); the rest are 400 to 1,300
@@ -9245,8 +9293,8 @@ const InvStore = Object.freeze({
   read() { try { const v = JSON.parse(localStorage.getItem(INV_KEY) || 'null'); return v && typeof v === 'object' && v.v === 1 ? v : null; } catch (e) { return null; } },
   write(o) { try { localStorage.setItem(INV_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
 });
-const INV = { owned: new Set(), kept: new Set(), other: [], pending: null, log: [], created: null, migrated: null, recovered: null };
-const invSnapshot = () => ({ v: 1, owned: [...INV.owned, ...INV.other], kept: [...INV.kept], pending: INV.pending, log: INV.log.slice(-40), created: INV.created, migrated: INV.migrated, updated: new Date().toISOString() });
+const INV = { owned: new Set(), kept: new Set(), other: [], pending: null, log: [], created: null, migrated: null, recovered: null, freeKept: null };
+const invSnapshot = () => ({ v: 1, owned: [...INV.owned, ...INV.other], kept: [...INV.kept], pending: INV.pending, log: INV.log.slice(-40), created: INV.created, migrated: INV.migrated, freeKept: INV.freeKept, updated: new Date().toISOString() });
 const invSave = () => InvStore.write(invSnapshot());
 function invFrom(raw) { // read a saved inventory (unknown ids are kept as they are, never thrown away)
   INV.owned.clear(); INV.kept.clear(); INV.other = [];
@@ -9254,7 +9302,7 @@ function invFrom(raw) { // read a saved inventory (unknown ids are kept as they 
   for (const id of Array.isArray(raw.kept) ? raw.kept : []) if (SHOP_ITEM[id]) INV.kept.add(id);
   const p = raw.pending; INV.pending = p && typeof p === 'object' && typeof p.tx === 'string' && typeof p.id === 'string' ? p : null;
   INV.log = Array.isArray(raw.log) ? raw.log.filter(x => x && typeof x === 'object') : [];
-  INV.created = raw.created || null; INV.migrated = raw.migrated || null;
+  INV.created = raw.created || null; INV.migrated = raw.migrated || null; INV.freeKept = raw.freeKept || null;
 }
 const coinsRaw = () => { const r = PracticeStore.read('coins.v1', {}); return r && typeof r === 'object' ? r : {}; };
 {
@@ -9284,6 +9332,17 @@ const coinsRaw = () => { const r = PracticeStore.read('coins.v1', {}); return r 
     else { INV.owned.delete(p.id); INV.recovered = 'undone'; }
     INV.pending = null; invSave();
   }
+}
+// Dec 18 (coins test): the free days are over. The racer and kart parts this device has on right now
+// stay its own (kept), once, so nobody loses what they picked while everything was free.
+if (!SHOP_CONFIG.allFree && !INV.freeKept) {
+  const on = [], c = kartCfg(GARAGE_SAVED && GARAGE_SAVED.equipped);
+  for (const sl of KART_SLOTS) on.push(c[sl.key]);
+  if (CHAR_SAVED && CHAR_BY[CHAR_SAVED.selected]) on.push(charSid(CHAR_SAVED.selected));
+  const kept = [];
+  for (const id of on) { const it = SHOP_ITEM[id]; if (it && !shopStarter(it) && !INV.owned.has(id) && !INV.kept.has(id)) { INV.kept.add(id); kept.push(id); } }
+  INV.freeKept = { at: new Date().toISOString(), kept };
+  invSave();
 }
 const invOwns = sid => { const it = SHOP_ITEM[sid]; return !!it && (shopStarter(it) || INV.owned.has(sid) || INV.kept.has(sid)); };
 const shopEquipped = it => !!it && (it.cat === 'char' ? myCharId === it.ref : myKart[it.slot] === it.ref);
@@ -9461,7 +9520,7 @@ function shopBuildUI() {
 function shopSetMode(m, quiet) {
   SHOP.mode = m === 'inv' ? 'inv' : 'shop';
   $('shTitle').textContent = SHOP.mode === 'inv' ? 'Inventory' : 'Pino Shop';
-  $('shSub').textContent = SHOP.mode === 'inv' ? 'Everything you own. Tap an item, then Equip.' : 'Unlock racers and kart parts with Practice Coins.';
+  $('shSub').textContent = SHOP.mode === 'inv' ? 'Everything you own. Tap an item, then Equip.' : 'Unlock racers and kart parts with Practice Coins. Today you earned ' + coinToday().earned + ' of ' + COIN_RULES.dailyMax + '.';
   for (const [id, v] of [['shModeShop', 'shop'], ['shModeInv', 'inv']]) { const b = $(id); b.classList.toggle('on', SHOP.mode === v); b.setAttribute('aria-selected', SHOP.mode === v); }
   if (!quiet) SFX.play('tick', .6);
   if (SHOP.on && !quiet) shopRender(true);
@@ -9822,7 +9881,7 @@ if (SHOP_CONFIG.devTools && /[?&#](dev=1|pinodev)\b/i.test(String((typeof locati
 }
 shopCoinsChanged();
 
-if (window.__pinoTest) Object.assign(window.__pinoTest, { SHOP, INV, InvStore, SHOP_CONFIG, SHOP_PRICES, SHOP_ITEMS, SHOP_ITEM, SHOP_CATS, SHOP_MISSING, ShopWallets, invOwns, shopBuy, shopEquip, practiceBuy, openShop, shopLeave, shopAction, shopConfirmBuy, shopDev, shopSetCat, shopSetMode, shopSelect, shopEnforceEquip, shopBodyPic, charSid, shopStarter, shopEquipped, bankCoins });
+if (window.__pinoTest) Object.assign(window.__pinoTest, { SHOP, INV, InvStore, SHOP_CONFIG, SHOP_PRICES, SHOP_ITEMS, SHOP_ITEM, SHOP_CATS, SHOP_MISSING, ShopWallets, invOwns, shopBuy, shopEquip, practiceBuy, openShop, shopLeave, shopAction, shopConfirmBuy, shopDev, shopSetCat, shopSetMode, shopSelect, shopEnforceEquip, shopBodyPic, charSid, shopStarter, shopEquipped, bankCoins, earnCoins, coinToday, coinDay, COIN_RULES, COINS, clStuNew, clStuMsg });
 
 /* =========================================================
    BATTLE MODE (phase 10): balloon battles in small round arenas.
@@ -10486,7 +10545,8 @@ function showBattleResults() {
   if (MP.on) { mpResults(); return; }
   battleRank(); race.state = 'bres';
   const me = player.bt.place, firsts = BT.rank.filter(r => r.bt.place === 1).length, win = me === 1 && firsts === 1 && !player.bt.out, draw = me === 1 && firsts > 1;
-  const stats = saveBattle(win, draw); // practice record, this device only; no Practice Coins in Battle Mode
+  const stats = saveBattle(win, draw); // practice record, this device only
+  const coinR = earnCoins([win ? ['Battle win', COIN_RULES.battleWin] : ['Took part', COIN_RULES.battleTry]], { game: true }); // Dec 18: 30 for the winner, 10 for everyone else, no road coins
   $('brTitle').textContent = win ? 'You win!' : draw ? "It's a draw!" : player.bt.out ? 'Knocked out: ' + ord(me) + ' place' : 'Time up! You finished ' + ord(me);
   $('brSub').textContent = DIFF[race.diff].label + ' battle in ' + ARENA.name + ' · ' + player.bt.hits + ' hit' + (player.bt.hits === 1 ? '' : 's') + ' · ' + clockStr(race.time) + (BT.cut ? ' · it ended when you were knocked out' : '');
   $('brList').innerHTML = BT.rank.map(r => {
@@ -10494,6 +10554,7 @@ function showBattleResults() {
     return `<li class="${r.isPlayer ? 'me' : ''}"><b>${ord(b.place)}</b><i style="background:${racerColor(r)}"></i><span>${r.isPlayer ? 'You' : esc(r.name)}</span><span>${b.out ? 'Out at ' + clockStr(b.outAt) : b.bal + ' balloon' + (b.bal === 1 ? '' : 's') + (still ? ' <em>still in</em>' : '')}</span><small>${b.hits} hit${b.hits === 1 ? '' : 's'}</small></li>`;
   }).join('');
   $('brRec').textContent = 'Battles won on this device: ' + stats.wins + ' of ' + stats.played + '.';
+  coinShow(coinR, $('brList'));
   BT.result = { arena: ARENA.id, place: me, win, draw, balloons: player.bt.bal, hits: player.bt.hits, time: +race.time.toFixed(2) };
   Host.call('reportRaceResult', Object.freeze({ practice: true, mode: 'battle', arena: ARENA.id, place: me, balloons: player.bt.bal, hits: player.bt.hits, difficulty: race.diff, rivals: BT.field.length - 1, time: +race.time.toFixed(2), coins: 0 }));
   raceUI('bres');
@@ -11209,7 +11270,7 @@ function enChoose(i, force) {
   if (!force && performance.now() - EN.openT < 300) return false; // no answer from a tap or key that was meant for driving
   const ok = i === q.ans, run = EN.run;
   run.asked++;
-  if (ok) { run.right++; run.streak++; run.best = Math.max(run.best, run.streak); }
+  if (ok) { run.right++; run.streak++; run.best = Math.max(run.best, run.streak); if (run.streak % COIN_RULES.streakOf === 0) run.s5 = (run.s5 || 0) + 1; }
   else {
     run.streak = 0;
     run.missed.push({ pid: q.pid, k: q.k, type: q.type, pic: q.answerPic || q.pic || null, prompt: q.prompt, answer: q.answer, full: q.full || null, say: q.sayAfter, en: q.en || null, ja: q.ja || null });
@@ -11311,8 +11372,8 @@ function enResults() {
   const rows = racers.map(r => ({ r, time: r.done ? r.finish : race.time + Math.max(0, RACE_LAPS * LEN - r.s.prog) / avg(r), est: !r.done })).sort((a, b) => a.time - b.time);
   const mine = rows.findIndex(x => x.r === player) + 1, run = EN.run || newEnRun();
   enDrop(); race.state = 'eres'; raceUI('eres');
-  bankCoins(player.coins); // road coins and Gold Coin items, exactly as in a Quick Race; answers give no coins
   const stars = enStars(run), stats = saveEnglish(run);
+  coinShow(earnCoins([mine === 1 ? ['Win', COIN_RULES.win] : null, coinRight(run.right), coinStreak(run), coinRoad(player.coins)], { game: true }), $('erMsg')); // Dec 18: answers pay, a win and streaks of 5 add more, road coins as before
   $('erTitle').textContent = mine === 1 ? 'You won!' : 'You finished ' + ord(mine) + '!';
   $('erSub').textContent = DIFF[race.diff].label + ' race on ' + TR.name + ' · ' + EN_LEVELS[run.level] + ', ' + enTopicName(run.level, run.topic) + ' · ' + player.coins + ' coin' + (player.coins === 1 ? '' : 's');
   $('erScore').innerHTML = '<span class="stars" aria-label="' + stars + ' of 3 stars">' + [1, 2, 3].map(k => '<i class="' + (k <= stars ? 'on' : '') + '">⭐</i>').join('') + '</span><span><b>' + run.right + ' of ' + run.asked + '</b> right' + (run.best >= 2 ? ' · best streak ' + run.best : '') + '</span>';
@@ -11579,6 +11640,7 @@ function rqUI(st) { // modeUI: HUD pill, menu rows, picker
   $('rqBox').hidden = !(RQ.run && driving && st !== 'finish' && RM.kind !== 'english'); // English Challenge shows its own score
   if (!driving || st === 'finish') rqWarn(0);
   if (!RQ_RES.has(st)) $('rqRes').hidden = true;
+  if (!COIN_RES_ST.has(st)) $('coinRes').hidden = true;
   const menu = { menu: 'R', cups: 'C', ttmenu: 'T' }[st];
   for (const k of ['R', 'C', 'T']) $('rqRow' + k).hidden = !RQ.on;
   if (menu && RQ.on) $('rqSum' + menu).textContent = rqSummary();
@@ -12086,7 +12148,10 @@ function mpResults() {
   }
   const p1Place = rows.find(x => x.r === player).place, runs = MP.runs || (MQ.run[0] && MQ.run[1] ? MQ.run : null);
   enDrop(); race.state = 'mres'; mpSplitOff(); raceUI('mres');
-  const coins = battle ? 0 : bankCoins(player.coins) && player.coins; // only Player 1's road coins are banked, as in a one-player race
+  const r1 = runs ? runs[0] : null, coinL = battle ? [p1Place === 1 && win === 1 ? ['Battle win', COIN_RULES.battleWin] : ['Took part', COIN_RULES.battleTry]]
+    : MP.game === 'english' ? [p1Place === 1 ? ['Win', COIN_RULES.win] : null, coinRight(r1 ? r1.right : 0), coinStreak(r1), coinRoad(player.coins)]
+    : [coinPlace(p1Place), coinRight(r1 ? r1.right : 0), coinRoad(player.coins)];
+  const coinR = earnCoins(coinL, { game: true }), coins = coinR ? coinR.got : 0; // Dec 18: only Player 1 keeps coins (one device is one student's wallet)
   const rec = mpSaveRecord(win), where = battle ? ARENA.name : TR.name;
   $('mprTitle').textContent = win === 1 ? 'Player 1 wins!' : win === 2 ? 'Player 2 wins!' : 'It’s a draw!';
   $('mprSub').textContent = MP_GAME_NAME[MP.game] + ' · ' + DIFF[race.diff].label + ' · ' + where;
@@ -12099,9 +12164,9 @@ function mpResults() {
     return `<li class="${r.isPlayer ? 'me' : r.human ? 'mpp2' : ''}"><b>${ord(x.place)}</b><i style="background:${racerColor(r)}"></i><span>${who}</span><span>${x.txt}</span></li>`;
   }).join('');
   $('mprRec').textContent = '2-player games on this device: ' + rec.played + ' · Player 1 won ' + rec.p1Wins + ' · Player 2 won ' + rec.p2Wins + (rec.draws ? ' · draws ' + rec.draws : '');
-  $('mprCoins').textContent = battle ? 'Battle Mode gives no Practice Coins.' : 'Player 1 kept ' + player.coins + ' Practice Coin' + (player.coins === 1 ? '' : 's') + ' (this device only). Player 2’s ' + p2.coins + ' coin' + (p2.coins === 1 ? '' : 's') + ' were just for fun.';
+  $('mprCoins').textContent = 'Player 1 keeps the coins (this device only). Player 2’s were just for fun.'; coinShow(coinR, $('mprList'));
   MP.result = Object.freeze({ game: MP.game, winner: win, p1Place, p2Place: rows.find(x => x.r === p2).place, coins: coins || 0, english: runs ? [0, 1].map(k => ({ asked: runs[k].asked, right: runs[k].right })) : null });
-  Host.call('reportRaceResult', Object.freeze({ practice: true, mode: 'localMultiplayer', game: MP.game, track: battle ? null : TR.id, arena: battle ? ARENA.id : null, place: p1Place, players: 2, winner: win, difficulty: race.diff, coins: battle ? 0 : player.coins }));
+  Host.call('reportRaceResult', Object.freeze({ practice: true, mode: 'localMultiplayer', game: MP.game, track: battle ? null : TR.id, arena: battle ? ARENA.id : null, place: p1Place, players: 2, winner: win, difficulty: race.diff, coins }));
   logEvent({ type: 'multiplayerEnd', game: MP.game, winner: win });
   setTimeout(() => { if (race.state === 'mres') $('mpAgain').focus({ preventScroll: true }); }, 50);
 }
@@ -12278,7 +12343,7 @@ function mqChoose(p, i, force) {
   if (!force && performance.now() - C.openT < 300) return false; // no answer from a key that was meant for driving
   const q = C.q, ok = i === q.ans, run = MQ.run[p], s = MQ.st[p], hit = C.src === 'hit' || C.src === 'hit2';
   run.asked++;
-  if (ok) { run.right++; run.streak++; run.best = Math.max(run.best, run.streak); }
+  if (ok) { run.right++; run.streak++; run.best = Math.max(run.best, run.streak); if (run.streak % COIN_RULES.streakOf === 0) run.s5 = (run.s5 || 0) + 1; }
   else {
     run.streak = 0;
     run.missed.push({ pid: q.pid, k: q.k, type: q.type, pic: q.answerPic || q.pic || null, prompt: q.prompt, answer: q.answer, full: q.full || null, say: q.sayAfter, en: q.en || null, ja: q.ja || null });
@@ -13387,6 +13452,10 @@ function clStuMsg(S, m) {
     if ((S.ph === 'chase' || S.ph === 'race') && GAR.open) { garClose(false); toast('The game started!'); }
     if ((S.ph === 'chase' || S.ph === 'race') && CS.open) { csClose(); toast('The game started!'); }
     if (S.ph === 'ready' || S.ph === 'grid') S.bar = 0;
+    if (m.t === 'phase' && S.ph === 'safe' && was !== 'safe' && !S.phone) { // Dec 18: the class escaped together, so every student earns
+      const key = S.room + ':' + S.round; S.coinSafe = S.coinSafe || new Set();
+      if (!S.coinSafe.has(key)) { S.coinSafe.add(key); const res = earnCoins([['Class escaped the monster', COIN_RULES.classSafe]], { cls: true, game: true }); if (res) toast(res.got ? '🪙 +' + res.got + ' Practice Coins: your class escaped together!' : 'Your class escaped! (Today’s ' + COIN_RULES.dailyMax + '-coin limit is reached.)'); }
+    }
     clebStuPhase(S, was);
     clTabPhase(S, was);
     clStuRender(S); return;
@@ -14190,7 +14259,7 @@ function ebAnswer(r, ok, q) { // right: points then a reward; wrong: no points, 
   const run = ebHuman(r) ? ebRunOf(r) : null;
   if (run) {
     run.asked++;
-    if (ok) { run.right++; run.streak++; run.best = Math.max(run.best, run.streak); }
+    if (ok) { run.right++; run.streak++; run.best = Math.max(run.best, run.streak); if (run.streak % COIN_RULES.streakOf === 0) run.s5 = (run.s5 || 0) + 1; }
     else { run.streak = 0; if (q) run.missed.push({ pid: q.pid, k: q.k, type: q.type, pic: q.answerPic || q.pic || null, prompt: q.prompt, answer: q.answer, full: q.full || null, say: q.sayAfter, en: q.en || null, ja: q.ja || null }); }
     if (q) run.log.push(Object.freeze({ pack: q.pid, item: q.k, type: q.type, tier: e.ans ? e.ans.tier : null, right: ok }));
   }
@@ -14800,6 +14869,8 @@ function ebResults() {
   const n1 = ebMissList($('ebrMiss'), run), n2 = duo ? ebMissList($('ebrMiss2'), run2) : 0;
   $('ebrMissH').textContent = duo ? 'Words to practice: Player 1' : 'Words to practice';
   $('ebrMissBox').hidden = !n1; $('ebrMissBox2').hidden = !n2;
+  { const p1win = team ? !draw && player.eb.team === w : player.bt.place === 1 && firsts === 1; // Dec 18: Player 1's coins only
+    coinShow(earnCoins([p1win ? ['Win', COIN_RULES.win] : null, coinRight(run.right), coinStreak(run)], { game: true }), $('ebrStats')); }
   $('ebrRec').textContent = !team && !duo
     ? 'On this device: ' + stats.wins + ' win' + (stats.wins === 1 ? '' : 's') + ' in ' + stats.played + ' English Battle' + (stats.played === 1 ? '' : 's') + ', ' + stats.right + ' of ' + stats.asked + ' questions right. Best score: ' + stats.best + ' points.'
     : 'On this device: ' + stats.played + ' Team or 2-player English Battle' + (stats.played === 1 ? '' : 's') + ', ' + stats.wins + ' won, ' + stats.right + ' of ' + stats.asked + ' questions right. Best score: ' + stats.best + ' points.';
