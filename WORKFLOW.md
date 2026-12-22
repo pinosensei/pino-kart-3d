@@ -810,3 +810,10 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - Built by `patch35-daichi-live.py` in `pino-kart-prototype/v35-daichi-live/` (backups of both pages before and after). Checked: all 22 racers build and move the same as before except Daichi's new shape. Not yet tried on a real tablet.
 - Natural voice is still demo only.
 - Undo: revert this commit.
+
+## Listen again and bigger questions on students' tablets (Dec 22)
+- In the class game, a student's own device now shows a purple 🔊 Listen again button on the right of every listening question in the monster chase (Listen: pictures, and the New Horizon Listen: meaning questions). Each tap says the word again with the game's browser voice (`enSay`). In Class English Battle the old centred "Hear it again" button is replaced by the same Listen again button on the right.
+- While a question shows on a student's own device (monster chase or Class English Battle), the student panel `#clStuFull` gets the class `qbig`: the card is wider (up to 920 px) and the question, pictures, answer buttons, feedback and spelling tiles are about one and a half times bigger, sized with vw/vh so they fit iPad (1080×810 either way up) and Chromebook (1366×768) screens. The lobby, the race controller and the test phone beside the teacher's view keep their sizes.
+- The label stays English in the 日本語 mode, like the quiz. Natural voice is still demo only.
+- Built by `patch36-listen.py` (prototype folder `v36-listen-again/`), run on both pages. Checked with `tests/t-listen.mjs` (47 checks on each page, the page's own render code) and `node --check`. Not tried on a real tablet yet.
+- Undo: revert this commit. The pages from before are kept as `v36-listen-again/live-index-before.html` and `live-class-before.html`.

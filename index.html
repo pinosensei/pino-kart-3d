@@ -852,6 +852,33 @@ body.csopen #clStuFull,body.csopen #clPhone{display:none}
 .clStu .bqword{text-align:center;font-weight:800;font-size:20px}
 .clStu .bqsay{display:block;margin:6px auto;border-radius:999px;padding:6px 14px}
 .clStu .qopts button.sel{opacity:1;box-shadow:0 0 0 4px #1d2340}
+/* Dec 22: Listen again on the right of the question, and a bigger question screen on a student's own tablet */
+.clStu .qhead{display:flex;align-items:flex-start;gap:12px}
+.clStu .qhead .qprompt{flex:1;min-width:0}
+.clStu button.qagain{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:92px;min-height:70px;margin:2px 0 6px;padding:6px 12px;border-radius:18px;background:#8a4dff;color:#fff;font-size:15px;font-weight:800;line-height:1.1;box-shadow:0 4px 0 #6b3fd4}
+.clStu button.qagain i{font-style:normal;font-size:28px;line-height:1}
+.clStu button.qagain:active{transform:translateY(2px);box-shadow:0 2px 0 #6b3fd4}
+#clStuFull.qbig{width:min(920px,96vw);max-height:94vh}
+#clStuFull.qbig .clStu{padding:20px 22px}
+#clStuFull.qbig .strip{font-size:17px}
+#clStuFull.qbig .mbar{height:18px}
+#clStuFull.qbig .mon{font-size:15px}
+#clStuFull.qbig .qlabel{font-size:16px}
+#clStuFull.qbig .qprompt{font-size:clamp(28px,4.2vw,40px)}
+#clStuFull.qbig .qprompt.bqbig{font-size:clamp(38px,6vw,58px)}
+#clStuFull.qbig .qpic .eemoji{font-size:clamp(72px,12vh,110px)}
+#clStuFull.qbig .qopts{gap:14px;margin-top:14px}
+#clStuFull.qbig .qopts button{min-height:clamp(92px,15vh,140px);font-size:clamp(24px,3.4vw,34px);border-radius:20px}
+#clStuFull.qbig .qopts button.pic .eemoji{font-size:clamp(60px,10vh,96px)}
+#clStuFull.qbig .qopts button.pic .eswatch{width:84px;height:84px}
+#clStuFull.qbig .fb{font-size:26px;min-height:34px}
+#clStuFull.qbig .bqword{font-size:26px}
+#clStuFull.qbig .bslot{width:44px;height:54px;font-size:30px}
+#clStuFull.qbig .btile{width:60px;height:64px;font-size:30px}
+#clStuFull.qbig .hint{font-size:15px}
+#clStuFull.qbig button.qagain{min-width:124px;min-height:92px;font-size:19px;border-radius:22px}
+#clStuFull.qbig button.qagain i{font-size:38px}
+@media (max-height:560px){#clStuFull.qbig .qopts button{min-height:72px}#clStuFull.qbig .qprompt{font-size:26px}#clStuFull.qbig button.qagain{min-height:70px}}
 .clStu .bslots{display:flex;justify-content:center;gap:5px;margin:10px 0;flex-wrap:wrap}
 .clStu .bslot{width:34px;height:42px;border-radius:10px;background:#fff;box-shadow:inset 0 -3px 0 #c3cad9;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;text-transform:lowercase}
 .clStu .bslot.on{background:#fff4cf}.clStu .bslot.good{background:#dcfce7}.clStu .bslot.show{background:#fee2e2}
@@ -14026,6 +14053,7 @@ function clStuCam(dt) { // a student tab: the camera circles your own kart on th
 /* ---------- the student's screens ---------- */
 function clEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function clBtn(text, fn, cls) { const b = clEl('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
+function clAgainBtn(text) { const b = clBtn('', () => enSay(text), 'qagain'); b.append(clEl('i', null, '🔊'), clEl('span', null, 'Listen again')); b.setAttribute('aria-label', 'Listen again'); b.setAttribute('data-noi18n', ''); return b; } // Dec 22
 function clStuStrip(S) { // the bars at the top of the question screen
   const bar = S.root.querySelector('.mbar i'), em = S.root.querySelector('.strip em'), mon = S.root.querySelector('.mon i'), ml = S.root.querySelector('.mon b');
   if (bar && bar.style) bar.style.width = Math.min(1, S.bar) * 100 + '%';
@@ -14078,7 +14106,7 @@ function clStuRender(S, force) {
   if (scr === 'q' && !S.q && S.fb <= 0) { S.q = clNextQ(S); if (S.q && !S.phone && S.q.sayFirst && S.q.type !== 'pic') setTimeout(() => { if (CL.s === S && S.q) enSay(S.q.sayFirst); }, 250); }
   if (scr === S.scr && scr !== 'q' && scr !== 'res' && scr !== 'wait' && !force) return;
   S.scr = scr; const R = S.root; R.innerHTML = '';
-  if (!S.phone) clTabCls(scr === 'tdrive');
+  if (!S.phone) { clTabCls(scr === 'tdrive'); const f = $('clStuFull'); if (f && f.classList) f.classList.toggle('qbig', scr === 'q' || scr === 'bq'); } // Dec 22: bigger questions
   if (clebRender(S, scr)) return;
   const p = S.phone ? 'clp' : 'cls';
   if (scr === 'join') {
@@ -14165,7 +14193,7 @@ function clStuRender(S, force) {
   const q = S.q;
   if (!q) { R.appendChild(clEl('p', null, 'No questions found for these settings.')); return; }
   R.appendChild(clEl('div', 'qlabel', (q.label || 'Question') + ' · ' + S.qi));
-  R.appendChild(clEl('div', 'qprompt', q.prompt));
+  { const qh = clEl('div', 'qhead'); qh.appendChild(clEl('div', 'qprompt', q.prompt)); if ((q.type === 'listen' || q.type === 'nhlisten') && q.sayFirst && enSpeechOK()) qh.appendChild(clAgainBtn(q.sayFirst)); R.appendChild(qh); } // Dec 22: Listen again
   if (q.pic) { const pc = clEl('div', 'qpic'); pc.appendChild(enPicEl(q.pic)); R.appendChild(pc); }
   if (q.big) R.appendChild(clEl('div', 'qprompt', q.big));
   const opts = clEl('div', 'qopts');
@@ -16076,13 +16104,11 @@ function clebRender(S, scr) { // true: one of the battle screens was drawn
       R.appendChild(card); clebStuTick(S, 0); return true;
     }
     const F = Q.fb;
-    if (q.type === 'fill' && F) card.appendChild(clEl('div', 'qprompt', q.prompt.replace('___', F.answer)));
-    else card.appendChild(clEl('div', 'qprompt', q.prompt));
+    { const qh = clEl('div', 'qhead'); qh.appendChild(clEl('div', 'qprompt', q.type === 'fill' && F ? q.prompt.replace('___', F.answer) : q.prompt)); if (q.say && enSpeechOK()) qh.appendChild(clAgainBtn(q.say)); card.appendChild(qh); } // Dec 22: Listen again
     if (F && F.pic) { const pc = clEl('div', 'qpic'); pc.appendChild(enPicEl(F.pic)); pc.appendChild(clEl('div', 'bqword', F.answer)); card.appendChild(pc); }
     else if (q.pic) { const pc = clEl('div', 'qpic'); pc.appendChild(enPicEl(q.pic)); card.appendChild(pc); }
     else if (q.type === 'word' && q.word) card.appendChild(clEl('div', 'qprompt bqbig', q.word));
     else if (q.big) card.appendChild(clEl('div', 'qprompt bqbig', q.big));
-    if (q.say && !S.phone && enCanSpeak()) card.appendChild(clBtn('🔊 Hear it again', () => enSay(q.say), 'bqsay'));
     if (q.type === 'spell') {
       const slots = clEl('div', 'bslots'), word = F ? F.word : '';
       for (let k = 0; k < q.len; k++) slots.appendChild(clEl('span', 'bslot' + (F ? (F.ok ? ' good' : ' show') : k < Q.typed.length ? ' on' : ''), F ? (word[k] || '') : Q.typed[k] != null ? q.tiles[Q.typed[k]] : ''));
