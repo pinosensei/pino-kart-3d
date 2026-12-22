@@ -817,3 +817,11 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - The label stays English in the 日本語 mode, like the quiz. Natural voice is still demo only.
 - Built by `patch36-listen.py` (prototype folder `v36-listen-again/`), run on both pages. Checked with `tests/t-listen.mjs` (47 checks on each page, the page's own render code) and `node --check`. Not tried on a real tablet yet.
 - Undo: revert this commit. The pages from before are kept as `v36-listen-again/live-index-before.html` and `live-class-before.html`.
+
+## Happy race music (Dec 22)
+- Moe's ask: jolly, happy background music on the teacher's (host) screen while students race in the Class Game; students' devices keep engine sounds only; solo play gets music once the player starts. Tried on the demo, then "Put it live".
+- `SFX.happy(play)`: an original bouncy theme in G major made in code with Web Audio (no recordings), sections A A B A, 152 bpm, about 50 s a loop, scheduled a quarter second ahead like the chase music.
+- Where it plays: on the host screen in the class race (`race`) and Class English Battle (`battle`); on one device on its own while `race.state === 'racing'` (Quick Race, Grand Prix, Time Trial, English Challenge, 2 Players, Classic Battle, English Battle) and in Free Drive. Students' class devices never play it. The finish jingle still plays at the end.
+- All music (race and chase) goes through one music volume, turned down while a question card is open or a voice is reading. New buttons: "🎵 On/Off" in the top bar (hidden on students' class devices) and "🎵 Music: On/Off" on the teacher's bar. The choice is kept on each device (pinoKart.music.v1); Sound Off also silences the music.
+- Built by `patch38-music.py` in `pino-kart-prototype/v38-music/` (before and after copies of both pages and the demo). Checked with `tests/t-music.mjs` (14 checks) and `node --check`. Not heard on real speakers or tablets yet.
+- Undo: revert this commit.
