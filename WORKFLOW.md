@@ -835,3 +835,10 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - NH Interactive got a small fix in the same change (nh-interactive-dev): it reads the saved coins again when its page is shown, gets focus or another tab changes them, so an old number is never saved over coins spent or earned in Pino Kart.
 - Code: `NH_COINS` (mode 'live'), `nhRead`, `nhWrite`, `shopBal`, `nhMergeOnce`, `capRead` near `wallet()`. Built by `patch39-nh-coins.py` (mode live) then `patch39b-shared.py` in `pino-kart-prototype/v39-nh-coins/`; tests `t-nhcoins.mjs` and `t-shared.mjs` pass on both pages. Not tried in a real browser or on tablets. New lines are English only in 日本語 mode; the How to play guide still describes Practice Coins.
 - Undo: revert this commit (and the NH Interactive one). Coins already moved, earned or spent stay in NH Interactive.
+
+## Coin words for the shared wallet: guide and Japanese (Dec 23)
+- Moe's ask: "Fix guide and Japanese", then "Put it live". Only words change; coin rules are the same.
+- How to play guide (English and Japanese), Coins and Shop pages: coins are the same as on NH Interactive on that device, another tablet has its own, and Clear practice data never takes coins away.
+- Mode notes (Quick Race, practice data, 2 Players, Grand Prix), the shop label "Shared with NH Interactive", the shop note, aria labels, the class-escape toast and the "not enough" text now describe the shared coins.
+- 日本語 button: old keys renamed and new words and patterns added (shop note, costs, not enough coins, +N coins, shop subtitle). Built by `patch40-coins-words.py` in `pino-kart-prototype/v40-coins-words/`; `tests/t-words.mjs` runs the page's own translator (22 checks pass on both pages).
+- Undo: revert this commit.
