@@ -842,3 +842,15 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - Mode notes (Quick Race, practice data, 2 Players, Grand Prix), the shop label "Shared with NH Interactive", the shop note, aria labels, the class-escape toast and the "not enough" text now describe the shared coins.
 - 日本語 button: old keys renamed and new words and patterns added (shop note, costs, not enough coins, +N coins, shop subtitle). Built by `patch40-coins-words.py` in `pino-kart-prototype/v40-coins-words/`; `tests/t-words.mjs` runs the page's own translator (22 checks pass on both pages).
 - Undo: revert this commit.
+
+## Cheeky taunts when a racer passes someone (Dec 23)
+
+Moe asked for racers to make a cheeky gesture when they pass someone, picked "cheekier", then asked for them to stand up quickly in the kart to do it.
+
+- When a racer passes someone close by (within about 16 m), it pops up to stand in the kart in 0.2 s, looks back over the shoulder on the side of the kart it passed, does one of five taunts and drops back into the seat (about 2 s in all): tongue out with one eyelid pulled down (akkanbe, "Bleh! 😛"), bye-bye wave ("Bye-bye! 👋"), seat dance with arm pumps ("Catch me if you can! 🎵"), too-slow yawn ("Too slow! 🥱") and nose thumb ("Nyah nyah! 😜"). The racer who got passed may shake a fist (seated).
+- A speech bubble follows the kart for about 2 s (English on purpose, also in Japanese mode; yours is yellow; at most 3; none in 2-player split screen). A short "nyah" sound plays when you taunt or get taunted.
+- Limits: no taunts in the first 4 s of a race, one per racer every 7 s, one new taunt every 1.2 s, computer-vs-computer only near the camera and not every time. Races, Grand Prix, English Challenge, 2 Players and the teacher's screen in a class race; not battles. Driving, items, coins and saved data are unchanged.
+- 😜 Taunts: On/Off button in the top bar and with the teacher's Class Game buttons, saved on each device (`pinoKart.taunts.v1`). Racer picker: 😜 Taunt button shows the next taunt in the kart.
+- The tongue is one small shared shape on the mouth bone, hidden except during the tongue taunts. Code: `src/taunt-rig.js` and `src/taunt-race.js`, applied by `patch41-taunts.py` (prototype folder `v41-taunts/`).
+- Tested in Node: 3 automatic races per page (taunts happen, the off switch works, the limits hold), the picker button (stands up, sits back down), the Japanese words, and the earlier coin, music and words tests. Not tried in a real browser, inside a moving kart on screen, or on school tablets.
+- Undo: revert this commit. Backups: `v41-taunts/` in the prototype folder (live-*-before.html are the pages from before).
