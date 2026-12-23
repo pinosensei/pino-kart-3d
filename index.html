@@ -295,8 +295,10 @@ body.csopen .bar,body.csopen .hud,body.csopen .ihud,body.csopen .dock,body.csope
 .csside h2{margin:0;font-size:28px;line-height:1.1}
 .cssub{margin:-6px 0 0;color:#56607e;font-size:15px}
 .csgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.cstabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef2fa;border-radius:14px;padding:4px}
-.cstabs button{min-height:46px;border-radius:11px;background:transparent;font-size:16px;font-weight:800;color:#56607e}
+.cstabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;background:#eef2fa;border-radius:14px;padding:4px}
+.cstabs button{min-height:46px;border-radius:11px;background:transparent;font-size:15px;font-weight:800;color:#56607e;padding:0 6px}
+.csgnote{margin:6px 2px 0;font-size:14px;font-weight:700;color:#56607e}
+.cst .pr .soon{font-size:11px;font-weight:800;color:#8a5a00}
 .cstabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(20,40,90,.15)}
 .cst{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 2px 4px;min-height:0;border-radius:16px;background:#f3f6fc;box-shadow:inset 0 0 0 3px transparent;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
 .cst canvas{width:100%;aspect-ratio:1;border-radius:12px;background:color-mix(in srgb,var(--cc,#9ad6ff) 30%,#fff)}
@@ -1526,7 +1528,8 @@ html[lang="ja"] body{line-break:strict}
   <aside class="csside">
     <h2 id="csTitle">Choose your racer</h2>
     <p class="cssub">Tap a racer to meet them. Daichi and Mei are free, and the others are in the Shop.</p>
-    <div class="cstabs" id="csTabs" role="tablist" aria-label="Racer groups"><button type="button" role="tab" id="csTabMain" aria-selected="true">Racers</button><button type="button" role="tab" id="csTabFam" aria-selected="false">★ Famous racers</button></div>
+    <div class="cstabs" id="csTabs" role="tablist" aria-label="Racer groups"><button type="button" role="tab" id="csTabMain" data-g="main" aria-selected="true">Racers</button><button type="button" role="tab" id="csTabFam" data-g="fam" aria-selected="false">★ Famous</button><button type="button" role="tab" id="csTabMas" data-g="mascot" aria-selected="false">🐾 Animals</button><button type="button" role="tab" id="csTabSea" data-g="seasonal" aria-selected="false">❄ Seasonal</button><button type="button" role="tab" id="csTabLim" data-g="limited" aria-selected="false">💎 Limited</button></div>
+    <p class="csgnote" id="csGNote" hidden></p>
     <div class="csgrid" id="csGrid" role="listbox" aria-label="Racers"></div>
     <div class="csinfo"><span id="csLine"></span><p id="csBio"></p></div>
     <div class="csbtns"><button type="button" id="csSelect">Select</button><button type="button" class="go" id="csConfirm">Confirm</button></div>
@@ -1592,6 +1595,9 @@ setTimeout(function(){if(!window.__pinoStarted){var m=document.getElementById('l
   // Dec 23: shared coin wallet words
   Object.assign(DICT, {"Practice race: your coins go into the coins you share with NH Interactive on this device.": "練習レース：コインは、この端末でNH Interactiveと共通のコインに入ります。", "Trophies, cup progress and records stay on this device only. Your coins are shared with NH Interactive, and clearing practice data never takes them away. Clearing practice data also keeps what you unlocked in the shop.": "トロフィー、カップの進み具合、記録はこの端末だけに残ります。コインはNH Interactiveと共通で、練習データを消してもへりません。ショップで手に入れたものも残ります。", "Only Player 1’s coins are kept: they go into the coins shared with NH Interactive. Everything else is saved on this device only, not to student accounts.": "コインがもらえるのはプレイヤー1だけで、NH Interactiveと共通のコインに入ります。ほかのものはこの端末だけに保存され、生徒のアカウントには保存されません。", "Practice championship: trophies stay on this device only. Coins go into the coins shared with NH Interactive.": "練習の選手権：トロフィーはこの端末だけに残ります。コインはNH Interactiveと共通のコインに入ります。", "Your coins": "あなたのコイン", "Shared with NH Interactive": "NH Interactiveと共通", "Not enough coins": "コインが足りません", "coins": "コイン", "coin": "コイン", "Paid with Practice Coins.": "練習コインで支払います。", "Preview only: pretend NH coins": "プレビューだけ：テスト用のNHコイン", "Set to 0": "0にする"});
   TPL.unshift.apply(TPL, [["Your coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins.", "あなたのコインはNH Interactiveと共通だよ。レースでふえて（1日{1}まで）、どちらのショップでも同じコインを使えるよ。"], ["Your coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins. Preview: the NH coins here are pretend coins for testing, not a real student’s.", "あなたのコインはNH Interactiveと共通だよ。レースでふえて（1日{1}まで）、どちらのショップでも同じコインを使えるよ。プレビュー：ここのNHコインはテスト用で、本物の生徒のコインではありません。"], ["{k}’s coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins.", "{1}さんのコインはNH Interactiveと共通だよ。レースでふえて（1日{2}まで）、どちらのショップでも同じコインを使えるよ。"], ["{k}’s coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins. Preview: the NH coins here are pretend coins for testing, not a real student’s.", "{1}さんのコインはNH Interactiveと共通だよ。レースでふえて（1日{2}まで）、どちらのショップでも同じコインを使えるよ。プレビュー：ここのNHコインはテスト用で、本物の生徒のコインではありません。"], ["Unlock racers and kart parts with your coins. Races today gave {n} of {n}.", "コインでレーサーやカートのパーツを手に入れよう。今日のレースでもらったコイン：{1}/{2}。"], ["Costs {n} coin(s). You will have {n} left.", "{1}コイン。買うとのこり{2}になります。"], ["Costs {n} coin(s). You need {n} more. Win races or earn coins on NH Interactive.", "{1}コイン。あと{2}必要です。レースに勝つか、NH Interactiveでコインをかせごう。"], ["Costs {n} coin(s). Paid with {n} Practice Coins and {n} NH Interactive coins. You will have {n} left.", "{1}コイン。練習コイン{2}とNH Interactiveのコイン{3}で支払います。買うとのこり{4}になります。"], ["Costs {n} coin(s). Paid with {n} NH Interactive coins. You will have {n} left.", "{1}コイン。NH Interactiveのコイン{2}で支払います。買うとのこり{3}になります。"], ["{*} costs {n}. You have {n}, so you need {n} more. Win races, Grand Prix cups and Time Trials, or play NH Interactive, to earn more coins.", "{1}は{2}コイン。持っているのは{3}なので、あと{4}必要です。レース、グランプリ、タイムアタックやNH Interactiveでコインをかせごう。"], ["🪙 +{n} coin(s)", "🪙 +{1} コイン"], ["🪙 +{n} coin(s): your class escaped together!", "🪙 +{1} コイン：クラスみんなでにげきった！"], ["Your coins: {n} Practice Coins and {n} NH Interactive coins", "あなたのコイン：練習コイン{1}、NH Interactiveのコイン{2}"], ["Practice {n}", "練習 {1}"], ["NH {n}", "NH {1}"], ["+ {n} NH Interactive coins", "＋ NH Interactiveのコイン {1}"], ["+{n}", "+{1}"]]);
+  // Dec 23 (phase 42): special racers
+  Object.assign(DICT, {"★ Famous": "★ 有名人", "🐾 Animals": "🐾 動物", "❄ Seasonal": "❄ 季節", "💎 Limited": "💎 限定", "Animal mascots are always in the Shop.": "動物マスコットはいつでもショップにあるよ。", "Seasonal racers are in the Shop only in their season, and they come back every year. If you buy one, it is yours for good.": "季節のレーサーは、その季節の間だけショップに出るよ。毎年もどってくるよ。買ったら、ずっと自分のものだよ。", "Limited edition racers take turns: one at a time, for two weeks each. If you buy one, it is yours for good.": "限定版のレーサーは順番に出るよ。1人ずつ、2週間ずつ。買ったら、ずっと自分のものだよ。", "You can still try them on here.": "ここで試してみることはできるよ。", "Christmas racer: in the Shop until December 31.": "クリスマスのレーサー：12月31日までショップにあるよ。", "New Year racer: in the Shop until January 31.": "お正月のレーサー：1月31日までショップにあるよ。", "Winter racer: in the Shop until the end of February.": "冬のレーサー：2月の終わりまでショップにあるよ。", "Spring racer: in the Shop until May 31.": "春のレーサー：5月31日までショップにあるよ。", "Summer racer: in the Shop until August 31.": "夏のレーサー：8月31日までショップにあるよ。", "Autumn racer: in the Shop until November 30.": "秋のレーサー：11月30日までショップにあるよ。", "Christmas racer: back in the Shop in December.": "クリスマスのレーサー：12月にショップにもどってくるよ。", "New Year racer: back in the Shop in December.": "お正月のレーサー：12月にショップにもどってくるよ。", "Winter racer: back in the Shop in December.": "冬のレーサー：12月にショップにもどってくるよ。", "Spring racer: back in the Shop in March.": "春のレーサー：3月にショップにもどってくるよ。", "Summer racer: back in the Shop in June.": "夏のレーサー：6月にショップにもどってくるよ。", "Autumn racer: back in the Shop in September.": "秋のレーサー：9月にショップにもどってくるよ。", "Back in December": "12月にもどる", "Back in March": "3月にもどる", "Back in June": "6月にもどる", "Back in September": "9月にもどる", "🐾 Special racers": "🐾 特別なレーサー", "Seasonal racers are in the Shop only in their season. They come back every year.": "季節のレーサーは、その季節の間だけショップに出るよ。毎年もどってくるよ。", "Limited edition racers take turns, one at a time, for two weeks each.": "限定版のレーサーは順番に、1人ずつ2週間ずつ出るよ。", "A racer you buy is yours for good, even after their season ends.": "買ったレーサーは、季節が終わってもずっと自分のものだよ。", "Loyal shiba pup": "忠実な柴犬の子犬", "Hoppy bunny": "ぴょんぴょんウサギ", "Clever black cat": "かしこい黒ネコ", "Gentle panda": "やさしいパンダ", "Speedy fox": "すばやいキツネ", "Santa's speedy helper": "サンタのすばやいお手伝い", "Snow day champ": "雪の日のチャンピオン", "Lucky New Year sheep": "お正月の幸運のヒツジ", "Cherry blossom racer": "桜のレーサー", "Summer festival star": "夏祭りのスター", "Pumpkin patch prankster": "カボチャ畑のいたずらっ子", "Turbo robot": "ターボロボット", "Shadow ninja": "影の忍者", "Space explorer": "宇宙探検家", "A happy shiba dog who wags his curly tail at every finish line.": "ゴールするたびにくるんとしたしっぽをふる、元気な柴犬。", "A quick little bunny who hops over every bump and loves carrot cake.": "どんなでこぼこもぴょんととびこえる、すばしっこい小さなウサギ。キャロットケーキが大好き。", "A sly black cat who sneaks past on the inside of every corner.": "どのカーブでも内側からそっと追いこす、ずるがしこい黒ネコ。", "A sleepy panda who wakes up fast when the lights turn green. Loves bamboo snacks.": "いつもねむそうだけど、信号が青になるとすぐ目をさますパンダ。竹のおやつが大好き。", "A clever fox from a mountain shrine who knows every shortcut.": "山の神社から来た、どんな近道も知っているかしこいキツネ。", "Delivers presents on four wheels and sings songs on every straight.": "4つのタイヤでプレゼントをとどけて、まっすぐな道では歌を歌う。", "Builds the biggest snowman in town, then races home for hot cocoa.": "町でいちばん大きな雪だるまを作って、ホットココアを飲みに家まで走って帰る。", "A fluffy sheep for the New Year. 2027 is the Year of the Sheep, so Mochi brings luck to every race.": "お正月のふわふわのヒツジ。2027年はひつじ年だから、モチはどのレースにも幸運を運んでくるよ。", "Races under the cherry blossoms and leaves a trail of pink petals.": "桜の下を走って、ピンクの花びらを残していく。", "Loves fireworks, shaved ice and racing to the summer festival.": "花火とかき氷と、夏祭りまで走るのが大好き。", "Wears his lucky pumpkin hat all autumn and loves Halloween treats.": "秋の間ずっと幸運のカボチャのぼうしをかぶっていて、ハロウィンのおかしが大好き。", "A friendly robot built in a school science club. Runs on sunshine and right answers.": "学校の科学クラブで作られた、やさしいロボット。太陽の光と正しい答えで動く。", "A quiet ninja who appears from nowhere and vanishes over the finish line.": "どこからともなく現れて、ゴールラインのむこうに消える、物静かな忍者。", "Trained on the Moon, where karts jump six times higher. Dreams of racing on Mars.": "カートが6倍高くジャンプする月で訓練をした。火星でレースするのが夢。", "Super-hyper streamer": "超ハイテンションな配信者", "A cartoon sports streamer who is always loud, always running and always cheering. He races like he is chasing a world record.": "いつも声が大きくて、いつも走って、いつも応援しているマンガのスポーツ配信者。世界記録をねらうようにレースする。", "Turbo mode, let's GO!": "ターボモード、行くぞ！", "Woof! Let's go!": "ワン！行こう！", "Hop, hop, hooray!": "ぴょん、ぴょん、やったー！", "I always land on my feet!": "いつもちゃんと着地するよ！", "Bamboo boost!": "竹ブースト！", "Kon kon, catch me!": "コンコン、つかまえてごらん！", "Ho ho, here I go!": "ホッホー、行くよ！", "Snow way you can catch me!": "雪みたいにすべって、だれもつかまえられないよ！", "Happy New Year, let's go!": "あけましておめでとう、行こう！", "Spring is in the air!": "春が来たよ！", "Summer festival, full speed!": "夏祭りへ、全速力！", "Trick or treat, you can't beat me!": "トリック・オア・トリート、ぼくには勝てないよ！", "Beep boop, top speed!": "ピポパポ、最高速度！", "Swift and silent!": "すばやく、静かに！", "Ready for liftoff!": "発射じゅんびOK！"});
+  TPL.unshift.apply(TPL, [["Limited edition racer in the Shop now: {*}.", "今ショップにある限定版のレーサー：{1}。"], ["{*} No coins were taken.", "{1} コインはへっていません。"], ["Limited edition: in the Shop until Jan {n}.", "限定版：1月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jan {n} for two weeks.", "限定版：1月{1}日から2週間ショップに出るよ。"], ["From Jan {n}", "1月{1}日から"], ["Limited edition: in the Shop until Feb {n}.", "限定版：2月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Feb {n} for two weeks.", "限定版：2月{1}日から2週間ショップに出るよ。"], ["From Feb {n}", "2月{1}日から"], ["Limited edition: in the Shop until Mar {n}.", "限定版：3月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Mar {n} for two weeks.", "限定版：3月{1}日から2週間ショップに出るよ。"], ["From Mar {n}", "3月{1}日から"], ["Limited edition: in the Shop until Apr {n}.", "限定版：4月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Apr {n} for two weeks.", "限定版：4月{1}日から2週間ショップに出るよ。"], ["From Apr {n}", "4月{1}日から"], ["Limited edition: in the Shop until May {n}.", "限定版：5月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from May {n} for two weeks.", "限定版：5月{1}日から2週間ショップに出るよ。"], ["From May {n}", "5月{1}日から"], ["Limited edition: in the Shop until Jun {n}.", "限定版：6月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jun {n} for two weeks.", "限定版：6月{1}日から2週間ショップに出るよ。"], ["From Jun {n}", "6月{1}日から"], ["Limited edition: in the Shop until Jul {n}.", "限定版：7月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jul {n} for two weeks.", "限定版：7月{1}日から2週間ショップに出るよ。"], ["From Jul {n}", "7月{1}日から"], ["Limited edition: in the Shop until Aug {n}.", "限定版：8月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Aug {n} for two weeks.", "限定版：8月{1}日から2週間ショップに出るよ。"], ["From Aug {n}", "8月{1}日から"], ["Limited edition: in the Shop until Sep {n}.", "限定版：9月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Sep {n} for two weeks.", "限定版：9月{1}日から2週間ショップに出るよ。"], ["From Sep {n}", "9月{1}日から"], ["Limited edition: in the Shop until Oct {n}.", "限定版：10月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Oct {n} for two weeks.", "限定版：10月{1}日から2週間ショップに出るよ。"], ["From Oct {n}", "10月{1}日から"], ["Limited edition: in the Shop until Nov {n}.", "限定版：11月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Nov {n} for two weeks.", "限定版：11月{1}日から2週間ショップに出るよ。"], ["From Nov {n}", "11月{1}日から"], ["Limited edition: in the Shop until Dec {n}.", "限定版：12月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Dec {n} for two weeks.", "限定版：12月{1}日から2週間ショップに出るよ。"], ["From Dec {n}", "12月{1}日から"]]);
   var SKIP = '#erMiss,#ebrMiss,#ebrMiss2,.eq,.eaopts,.gx,.epic,.ebslots,.ebtiles,.qprompt,.qopts,.btiles,.gxja,script,style,textarea,input,[data-noi18n]';
   var hasL = /[A-Za-z]/;
   var lang = 'en';
@@ -5252,7 +5258,57 @@ const CHARS = [
       outfit: { style: 'jacket', main: '#8a4fbf', second: '#e8476a', trim: '#5fbf8a', pants: '#e8476a', shoes: '#f4f1ea', sole: '#8a4fbf', gloves: '#f4f1ea', emblem: 'book', emblemCol: '#f4f1ea' } } },
   { id: 'umeko', name: 'Tsuda Umeko', kind: 'girl', famous: true, color: '#3a7bd5', tag: 'English learning pioneer', bio: 'Fun fact: She studied in America from age six, started a school for women in Tokyo, and is on the 5,000 yen note.', line: "Let's speak English!",
     look: { skin: SKIN.light, fw: .98, hair: { style: 'bun', col: '#1e1820', high: true }, eyes: { col: '#2a1a14', size: 1.02, shape: 'round', lashes: true }, brows: { thick: .8, tilt: -.05, col: '#1e1820' }, nose: 'small', mouth: 'smile', cheeks: .7,
-      outfit: { style: 'jacket', main: '#3a7bd5', second: '#f4f1ea', trim: '#1e3a6a', pants: '#2a3a5a', shoes: '#1b1b22', sole: '#3a7bd5', gloves: '#ffffff', emblem: 'book', emblemCol: '#ffd23f' } } }
+      outfit: { style: 'jacket', main: '#3a7bd5', second: '#f4f1ea', trim: '#1e3a6a', pants: '#2a3a5a', shoes: '#1b1b22', sole: '#3a7bd5', gloves: '#ffffff', emblem: 'book', emblemCol: '#ffd23f' } } },
+  // Dec 23 (phase 42b): Moe asked for a racer like a famous young streamer. He is a living person, so this is an
+  // original character inspired by a loud, high-energy sports streamer style: own name, own look, no catchphrases copied.
+  { id: 'dash', name: 'Dash Turbo', kind: 'boy', famous: true, color: '#ffd23f', tag: 'Super-hyper streamer', bio: 'A cartoon sports streamer who is always loud, always running and always cheering. He races like he is chasing a world record.', line: 'Turbo mode, let\'s GO!',
+    look: { skin: SKIN.brown, fw: 1.01, hair: { style: 'fauxhawk', col: '#16121a', col2: '#16121a' }, headband: ['#ffffff', '#e63946'], eyes: { col: '#2a1a10', size: 1.1, shape: 'round' }, brows: { thick: 1.1, tilt: -.25, col: '#16121a' }, nose: 'button', mouth: 'wide', cheeks: .3, headphones: ['#e63946', '#1b1b22'],
+      outfit: { style: 'suit', main: '#ffd23f', second: '#1e3a8a', trim: '#ffffff', pants: '#1e3a8a', shoes: '#ffffff', sole: '#e63946', gloves: '#ffffff', emblem: 'bolt', emblemCol: '#e63946' } } },
+  // ---- Dec 23 (phase 42): special racers. All are original characters.
+  // group 'mascot' = animal mascots (always in the Shop), 'seasonal' = in the Shop only in their season
+  // (see SEASONS), 'limited' = limited edition, one at a time for two weeks each (see LIMITED_ORDER).
+  { id: 'pochi', name: 'Pochi', kind: 'boy', group: 'mascot', color: '#e8a25a', tag: 'Loyal shiba pup', bio: 'A happy shiba dog who wags his curly tail at every finish line.', line: "Woof! Let's go!",
+    look: { skin: '#e9a05a', fw: 1.04, animal: { ears: 'pointy', inner: '#fff1e0', muzzle: '#fff6ea', nose: '#2a1f1f', tail: 'curl', tip: '#fff6ea' }, hair: { style: 'fur', col: '#e9a05a' }, eyes: { col: '#2a1a10', size: 1.02, shape: 'round' }, brows: { thick: 1, tilt: -.1, col: '#fff3e4' }, mouth: 'grin', cheeks: .5,
+      outfit: { style: 'suit', main: '#e63946', second: '#ffffff', trim: '#1d3557', pants: '#e63946', shoes: '#1d3557', sole: '#ffffff', gloves: '#fff6ea', emblem: 'paw', emblemCol: '#ffffff' } } },
+  { id: 'momo', name: 'Momo', kind: 'girl', group: 'mascot', color: '#ff8fb8', tag: 'Hoppy bunny', bio: 'A quick little bunny who hops over every bump and loves carrot cake.', line: 'Hop, hop, hooray!',
+    look: { skin: '#fff7f8', fw: 1, animal: { ears: 'long', inner: '#ffb6cc', muzzle: '#ffffff', nose: '#ff7aa2', tail: 'puff', whiskers: '#d8c4ca' }, hair: { style: 'fur', col: '#fff7f8' }, eyes: { col: '#c2185b', size: 1.06, shape: 'round', lashes: true }, brows: { thick: .7, tilt: -.1, col: '#e8d0d8' }, mouth: 'smile', cheeks: .9,
+      outfit: { style: 'overalls', main: '#ff6fa8', second: '#fff4f8', trim: '#ffd23f', pants: '#ff6fa8', shoes: '#ff6fa8', sole: '#ffffff', gloves: '#ffffff', emblem: 'heart', emblemCol: '#ffd23f' } } },
+  { id: 'kuro', name: 'Kuro', kind: 'boy', group: 'mascot', color: '#5a3db8', tag: 'Clever black cat', bio: 'A sly black cat who sneaks past on the inside of every corner.', line: 'I always land on my feet!',
+    look: { skin: '#34303c', fw: 1, animal: { ears: 'cat', inner: '#ff9ab8', muzzle: '#6a6474', nose: '#ff8fb0', tail: 'thin', whiskers: '#ffffff' }, hair: { style: 'fur', col: '#34303c' }, eyes: { col: '#9fd62e', size: 1.08, shape: 'round' }, brows: { thick: .8, tilt: .25, col: '#6a6474' }, mouth: 'smirk', cheeks: .2,
+      outfit: { style: 'hoodie', main: '#5a3db8', second: '#ffd23f', trim: '#ffffff', pants: '#3a2a7a', shoes: '#ffd23f', sole: '#ffffff', gloves: '#34303c', emblem: 'star', emblemCol: '#ffd23f' } } },
+  { id: 'bao', name: 'Bao', kind: 'boy', group: 'mascot', color: '#2fa84f', tag: 'Gentle panda', bio: 'A sleepy panda who wakes up fast when the lights turn green. Loves bamboo snacks.', line: 'Bamboo boost!',
+    look: { skin: '#fbfbf8', fw: 1.08, animal: { ears: 'round', ear: '#26242a', inner: '#3a3840', muzzle: '#ffffff', nose: '#26242a', tail: 'puff', patch: '#26242a' }, hair: { style: 'fur', col: '#fbfbf8' }, eyes: { col: '#3a2a1a', size: .95, shape: 'round' }, brows: { thick: .6, tilt: 0, col: '#26242a' }, mouth: 'smile', cheeks: .6,
+      outfit: { style: 'jacket', main: '#26242a', second: '#2fa84f', trim: '#ffffff', pants: '#26242a', shoes: '#26242a', sole: '#2fa84f', gloves: '#26242a', emblem: 'leaf', emblemCol: '#7ee08a' } } },
+  { id: 'kon', name: 'Kon', kind: 'girl', group: 'mascot', color: '#ff7a1a', tag: 'Speedy fox', bio: 'A clever fox from a mountain shrine who knows every shortcut.', line: 'Kon kon, catch me!',
+    look: { skin: '#e8672a', fw: .98, animal: { ears: 'pointy', inner: '#fff3e6', tipCol: '#3a2a26', muzzle: '#fff6ee', nose: '#2a1f1f', tail: 'fluffy', tip: '#ffffff', whiskers: '#6a4a36' }, hair: { style: 'fur', col: '#e8672a' }, eyes: { col: '#8a4a10', size: 1.02, shape: 'soft', lashes: true }, brows: { thick: .7, tilt: -.05, col: '#c05a1a' }, mouth: 'smile', cheeks: .4,
+      outfit: { style: 'vest', main: '#ffffff', second: '#c8102e', trim: '#ffd23f', pants: '#c8102e', shoes: '#ffffff', sole: '#c8102e', gloves: '#3a2a26', emblem: 'mon', emblemCol: '#ffd23f' } } },
+  { id: 'holly', name: 'Holly', kind: 'girl', group: 'seasonal', season: 'christmas', color: '#1f8a4c', tag: "Santa's speedy helper", bio: 'Delivers presents on four wheels and sings songs on every straight.', line: 'Ho ho, here I go!',
+    look: { skin: SKIN.light, fw: .98, hair: { style: 'santa', col: '#c9542a', hat: '#d62828', hat2: '#ffffff' }, eyes: { col: '#2a6a3a', size: 1.04, shape: 'round', lashes: true }, brows: { thick: .8, tilt: -.1, col: '#a0401c' }, nose: 'small', mouth: 'grin', cheeks: 1, freckles: '#d9905e',
+      outfit: { style: 'jacket', main: '#1f8a4c', second: '#ffffff', trim: '#d62828', pants: '#d62828', shoes: '#1f6a3a', sole: '#ffd23f', gloves: '#ffffff', emblem: 'tree', emblemCol: '#3fbf6a' } } },
+  { id: 'yuki', name: 'Yuki', kind: 'boy', group: 'seasonal', season: 'winter', color: '#4aa8ff', tag: 'Snow day champ', bio: 'Builds the biggest snowman in town, then races home for hot cocoa.', line: 'Snow way you can catch me!',
+    look: { skin: SKIN.peach, fw: 1, hair: { style: 'earmuffs', col: '#3a2a20', muff: '#ffffff', band: '#4aa8ff' }, eyes: { col: '#2a2a3a', size: 1, shape: 'round' }, brows: { thick: 1, tilt: .05, col: '#3a2a20' }, nose: 'button', mouth: 'wide', cheeks: 1, scarf: ['#e63946', '#ffffff'],
+      outfit: { style: 'hoodie', main: '#4aa8ff', second: '#ffffff', trim: '#1d5fa8', pants: '#1d3d6a', shoes: '#ffffff', sole: '#4aa8ff', gloves: '#e63946', emblem: 'snow', emblemCol: '#ffffff' } } },
+  { id: 'mochi', name: 'Mochi', kind: 'girl', group: 'seasonal', season: 'newyear', color: '#d62828', tag: 'Lucky New Year sheep', bio: 'A fluffy sheep for the New Year. 2027 is the Year of the Sheep, so Mochi brings luck to every race.', line: "Happy New Year, let's go!",
+    look: { skin: '#f8ecd8', fw: 1.02, animal: { ears: 'floppy', inner: '#f4c6b8', muzzle: '#fff8ee', nose: '#c98a7a', tail: 'puff', tip: '#ffffff', horns: '#d8b27a' }, hair: { style: 'wool', col: '#ffffff' }, eyes: { col: '#4a2a1a', size: 1.02, shape: 'soft', lashes: true }, brows: { thick: .7, tilt: -.1, col: '#d8c4a8' }, mouth: 'smile', cheeks: 1,
+      outfit: { style: 'jacket', main: '#d62828', second: '#ffd23f', trim: '#ffffff', pants: '#d62828', shoes: '#ffd23f', sole: '#d62828', gloves: '#fff8ee', emblem: 'mon', emblemCol: '#ffd23f' } } },
+  { id: 'sakura', name: 'Sakura', kind: 'girl', group: 'seasonal', season: 'spring', color: '#ff9cc2', tag: 'Cherry blossom racer', bio: 'Races under the cherry blossoms and leaves a trail of pink petals.', line: 'Spring is in the air!',
+    look: { skin: SKIN.fair, fw: .97, hair: { style: 'long', col: '#2a1a24', band: false }, flowers: '#ffb7d0', eyes: { col: '#6a2a4a', size: 1.04, shape: 'round', lashes: true }, brows: { thick: .75, tilt: -.1, col: '#2a1a24' }, nose: 'small', mouth: 'smile', cheeks: .9,
+      outfit: { style: 'jacket', main: '#ffb7d0', second: '#ffffff', trim: '#e05a8a', pants: '#7a4a6a', shoes: '#ffffff', sole: '#ff9cc2', gloves: '#ffffff', emblem: 'flower', emblemCol: '#ffffff' } } },
+  { id: 'natsu', name: 'Natsu', kind: 'boy', group: 'seasonal', season: 'summer', color: '#1e88e5', tag: 'Summer festival star', bio: 'Loves fireworks, shaved ice and racing to the summer festival.', line: 'Summer festival, full speed!',
+    look: { skin: SKIN.tan, fw: 1.01, hair: { style: 'spiky', col: '#1a1620' }, headband: ['#ffffff', '#e63946'], eyes: { col: '#2a1a10', size: 1, shape: 'bold' }, brows: { thick: 1.2, tilt: .25, col: '#1a1620' }, nose: 'button', mouth: 'grin', cheeks: .3,
+      outfit: { style: 'jacket', main: '#1e88e5', second: '#ffffff', trim: '#ffffff', pants: '#16306a', shoes: '#c0392b', sole: '#ffffff', gloves: '#ffffff', emblem: 'sun', emblemCol: '#ffd23f' } } },
+  { id: 'kabo', name: 'Kabo', kind: 'boy', group: 'seasonal', season: 'autumn', color: '#ff7f11', tag: 'Pumpkin patch prankster', bio: 'Wears his lucky pumpkin hat all autumn and loves Halloween treats.', line: "Trick or treat, you can't beat me!",
+    look: { skin: SKIN.light, fw: 1, hair: { style: 'pumpkin', col: '#5a3a24', hat: '#ff7f11', hat2: '#3a8a2a' }, eyes: { col: '#5a3a1a', size: 1, shape: 'round' }, brows: { thick: 1, tilt: .15, col: '#5a3a24' }, nose: 'round', mouth: 'smirk', cheeks: .5,
+      outfit: { style: 'overalls', main: '#6a3db8', second: '#ff7f11', trim: '#1b1b22', pants: '#6a3db8', shoes: '#1b1b22', sole: '#ff7f11', gloves: '#ffffff', emblem: 'pumpkin', emblemCol: '#ff7f11' } } },
+  { id: 'robo', name: 'Robo Bolt', kind: 'boy', group: 'limited', color: '#00c2d1', tag: 'Turbo robot', bio: 'A friendly robot built in a school science club. Runs on sunshine and right answers.', line: 'Beep boop, top speed!',
+    look: { skin: '#c8d2de', fw: 1.04, robot: { glow: '#3ef2ff', metal: '#8a96a8' }, hair: { style: 'antenna', col: '#8a96a8', tip: '#ff4fa3' }, eyes: { col: '#00c2d1', size: 1.08, shape: 'round' }, brows: { thick: .8, tilt: 0, col: '#5a6476' }, mouth: 'grin', cheeks: 0,
+      outfit: { style: 'suit', main: '#00a8b8', second: '#e8eef4', trim: '#ffd23f', pants: '#5a6476', shoes: '#2a2f3d', sole: '#00c2d1', gloves: '#c8d2de', emblem: 'bolt', emblemCol: '#ffd23f' } } },
+  { id: 'kage', name: 'Kage', kind: 'boy', group: 'limited', color: '#2a2a40', tag: 'Shadow ninja', bio: 'A quiet ninja who appears from nowhere and vanishes over the finish line.', line: 'Swift and silent!',
+    look: { skin: SKIN.peach, fw: 1, hair: { style: 'ninja', col: '#1e1e2e', band: '#c8102e' }, mask: '#1e1e2e', eyes: { col: '#2a1a10', size: 1, shape: 'sharp' }, brows: { thick: 1.3, tilt: .3, col: '#1a1620' }, nose: 'small', mouth: 'small', cheeks: 0,
+      outfit: { style: 'vest', main: '#1e1e2e', second: '#2e2e48', trim: '#c8102e', pants: '#1e1e2e', shoes: '#1e1e2e', sole: '#c8102e', gloves: '#1e1e2e', emblem: 'shuriken', emblemCol: '#c9d2de', bands: '#c8102e' } } },
+  { id: 'nova', name: 'Nova', kind: 'girl', group: 'limited', color: '#ff8a00', tag: 'Space explorer', bio: 'Trained on the Moon, where karts jump six times higher. Dreams of racing on Mars.', line: 'Ready for liftoff!',
+    look: { skin: SKIN.brown, fw: .98, hair: { style: 'helmet', col: '#2a1a12', hat: '#f4f6fa', hat2: '#ff8a00', visor: '#ffd23f' }, eyes: { col: '#2a1a10', size: 1.04, shape: 'round', lashes: true }, brows: { thick: .9, tilt: 0, col: '#1a0e08' }, nose: 'button', mouth: 'grin', cheeks: .4,
+      outfit: { style: 'suit', main: '#f4f6fa', second: '#ff8a00', trim: '#2a6fb0', pants: '#f4f6fa', shoes: '#8a96a8', sole: '#2a6fb0', gloves: '#f4f6fa', emblem: 'star', emblemCol: '#2a6fb0' } } }
 ];
 // the seven rival racers keep their names, colours and racing styles; only their look is new
 const RIVAL_LOOKS = {
@@ -5265,11 +5321,58 @@ const RIVAL_LOOKS = {
   Taro: { kind: 'boy', tag: 'Clever planner', look: { skin: '#f2c59b', fw: 1.02, hair: { style: 'beanie', col: '#2a2a2a', hat: '#ffc531', hat2: '#c0392b' }, eyes: { col: '#2a2a3a', size: .96, shape: 'round' }, brows: { thick: .9, tilt: 0, col: '#2a2a2a' }, nose: 'round', mouth: 'smile', cheeks: .4, outfit: { style: 'overalls', main: '#c0392b', second: '#ffc531', trim: '#ffffff', pants: '#c0392b', shoes: '#2b3a8c', sole: '#ffffff', gloves: '#ffc531', emblem: 'gear', emblemCol: '#ffc531' } } }
 };
 // placeholders that show where shop characters will go later (nothing can be bought yet)
-const CHAR_SLOTS = [
-  { tier: 'mascot', label: 'Animal mascots', icon: 'paw' },
-  { tier: 'seasonal', label: 'Seasonal racers', icon: 'snow' },
-  { tier: 'limited', label: 'Limited edition', icon: 'star' }
-];
+// Dec 23 (phase 42): the three groups are filled, so no "Coming soon" boxes are left
+const CHAR_SLOTS = [];
+const charGrp = def => (def && (def.group || (def.famous ? 'fam' : 'main'))) || 'main';
+/* Dec 23 (phase 42): when special racers are in the Shop.
+   Animal mascots are always there. A seasonal racer is there only in its season (by this device's
+   date) and comes back every year. Limited edition racers take turns: one at a time, two weeks each,
+   counted from LIMITED_START. A racer you bought is yours for good, in or out of season. */
+const SEASONS = {
+  christmas: { name: 'Christmas', from: [12, 1], to: [12, 31], until: 'December 31', back: 'December' },
+  newyear: { name: 'New Year', from: [12, 15], to: [1, 31], until: 'January 31', back: 'December' },
+  winter: { name: 'Winter', from: [12, 1], to: [2, 29], until: 'the end of February', back: 'December' },
+  spring: { name: 'Spring', from: [3, 1], to: [5, 31], until: 'May 31', back: 'March' },
+  summer: { name: 'Summer', from: [6, 1], to: [8, 31], until: 'August 31', back: 'June' },
+  autumn: { name: 'Autumn', from: [9, 1], to: [11, 30], until: 'November 30', back: 'September' }
+};
+const LIMITED_ORDER = ['robo', 'kage', 'nova'], LIMITED_START = [2026, 12, 21], LIMITED_DAYS = 14;
+const CS_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+let charClock = () => new Date(); // the tests swap this to check other dates
+function seasonOn(id, now) {
+  const S = SEASONS[id]; if (!S) return true;
+  const n = (now.getMonth() + 1) * 100 + now.getDate(), a = S.from[0] * 100 + S.from[1], b = S.to[0] * 100 + S.to[1];
+  return a <= b ? n >= a && n <= b : n >= a || n <= b;
+}
+function limitedDay(now) { // whole days since LIMITED_START, by this device's calendar
+  const d0 = new Date(LIMITED_START[0], LIMITED_START[1] - 1, LIMITED_START[2]), d1 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((d1 - d0) / 864e5);
+}
+function limitedDate(day) { const d = new Date(LIMITED_START[0], LIMITED_START[1] - 1, LIMITED_START[2] + day); return CS_MON[d.getMonth()] + ' ' + d.getDate(); }
+function limitedNow(now = charClock()) { const n = LIMITED_ORDER.length, k = Math.floor(limitedDay(now) / LIMITED_DAYS); return { id: LIMITED_ORDER[((k % n) + n) % n], until: limitedDate(k * LIMITED_DAYS + LIMITED_DAYS - 1) }; }
+// { on: can be bought now, tag: short words for a tile, note: one sentence for the Shop and the racer screen }
+function charSale(def, now = charClock()) {
+  if (!def || !def.group || def.group === 'mascot') return { on: true, tag: '', note: '' };
+  if (def.group === 'seasonal') {
+    const S = SEASONS[def.season]; if (!S) return { on: true, tag: '', note: '' };
+    return seasonOn(def.season, now) ? { on: true, tag: '', note: S.name + ' racer: in the Shop until ' + S.until + '.' }
+      : { on: false, tag: 'Back in ' + S.back, note: S.name + ' racer: back in the Shop in ' + S.back + '.' };
+  }
+  if (def.group === 'limited') {
+    const n = LIMITED_ORDER.length, i = LIMITED_ORDER.indexOf(def.id), k = Math.floor(limitedDay(now) / LIMITED_DAYS), cur = ((k % n) + n) % n;
+    if (i < 0) return { on: true, tag: '', note: '' };
+    if (i === cur) return { on: true, tag: '', note: 'Limited edition: in the Shop until ' + limitedDate(k * LIMITED_DAYS + LIMITED_DAYS - 1) + '.' };
+    const from = limitedDate((k + ((i - cur) % n + n) % n) * LIMITED_DAYS);
+    return { on: false, tag: 'From ' + from, note: 'Limited edition: in the Shop from ' + from + ' for two weeks.' };
+  }
+  return { on: true, tag: '', note: '' };
+}
+const CS_TABS = { csTabMain: 'main', csTabFam: 'fam', csTabMas: 'mascot', csTabSea: 'seasonal', csTabLim: 'limited' }; // the racer screen's tabs
+const CS_GROUP_NOTE = {
+  mascot: 'Animal mascots are always in the Shop.',
+  seasonal: 'Seasonal racers are in the Shop only in their season, and they come back every year. If you buy one, it is yours for good.',
+  limited: 'Limited edition racers take turns: one at a time, for two weeks each. If you buy one, it is yours for good.'
+};
 const CHAR_BY = Object.fromEntries(CHARS.map(c => [c.id, c]));
 const DEFAULT_CHAR = 'daichi';
 
@@ -5367,7 +5470,7 @@ class CParts {
 /* ---------- hairstyles (head-bone space; head centre is C_HC, radius about .34) ---------- */
 const C_TAILS = {
   pigtails: { A: [.32, .42, -.12], C: [-.32, .42, -.12] }, puffs: { A: [.22, .54, -.04], C: [-.22, .54, -.04] }, ponytail: { A: [0, .55, -.33], B: [0, -.1, -.2] },
-  braid: { A: [.22, .22, -.2], B: [.06, -.24, .08] }, long: { A: [0, .36, -.22] }, beret: { A: [0, .36, -.22] }, curlylong: { A: [0, .36, -.22] }, cap: { C: [0, .64, -.02] }, beanie: { C: [0, .7, 0] }
+  braid: { A: [.22, .22, -.2], B: [.06, -.24, .08] }, long: { A: [0, .36, -.22] }, beret: { A: [0, .36, -.22] }, curlylong: { A: [0, .36, -.22] }, cap: { C: [0, .64, -.02] }, beanie: { C: [0, .7, 0] }, santa: { C: [0, .68, -.03] }, antenna: { C: [0, .64, 0] }
 };
 // a soft clump of hair: round at the base, tapering to a rounded tip, bent so the tip curls toward local +z
 const cClump = (q, r, h, bend) => cgeo('cl' + [r, h, bend, q].join(','), () => {
@@ -5628,6 +5731,74 @@ function buildHair(P, look) {
       P.add('m', cTor(q, .335, .03, TAU, 6, 28), CB.head, shade(cc, .8), P.hc([0, .23, -.01]), [fw, 1, 1], [Math.PI / 2 - .12, 0, 0]);
       break;
     }
+    // ---- Dec 23 (phase 42): heads and hats for the special racers ----
+    case 'fur': { // an animal's head: just a little tuft of fur on top
+      const b = cS(q, 10, 8);
+      for (const [x, y, z, r] of [[0, .31, .1, .07], [-.06, .3, .14, .055], [.06, .3, .14, .055]]) P.add('h', b, CB.head, shade(c, 1.04), P.hc([x * fw, y, z]), [r, r * .8, r]);
+      break;
+    }
+    case 'wool': { // a fluffy wool cap (a sheep)
+      hairCrown(P, c, .14, .37, fw);
+      const n = full ? 18 : 10, b = cS(q, 12, 9);
+      for (let k = 0; k < n; k++) {
+        const y = .98 - (k + .5) / n * .52, r = Math.sqrt(Math.max(0, 1 - y * y)), a = k * 2.39996, d = new V3(Math.cos(a) * r, y, Math.sin(a) * r);
+        P.add('h', b, CB.head, k % 2 ? c : shade(c, .94), P.hc([d.x * .36 * fw, d.y * .36, d.z * .36]), .095);
+      }
+      for (const x of [-.09, 0, .09]) P.add('h', b, CB.head, c, P.hc([x * fw, .25, .22]), .08);
+      break;
+    }
+    case 'santa': { // a red winter hat with a white fur brim and a pompom (Christmas), long hair under it
+      hairCrown(P, c, .02, .352, fw, -.006); hairBack(P, c, -.3, 1.05, .372, fw);
+      for (const s of [-1, 1]) P.add('h', sph, CB.head, c, P.hc([s * .31 * fw, -.12, .06]), [.07, .2, .09]);
+      const hc0 = H.hat || '#d62828', wc = H.hat2 || '#ffffff';
+      P.add('m', cSp(q, 30, 14, 0, TAU, 0, Math.PI * .45), CB.head, hc0, P.hc([0, .05, -.01]), [.375 * fw, .4, .38]);
+      P.add('m', cTor(q, .36, .06, TAU, 8, 32), CB.head, wc, P.hc([0, .12, -.01]), [fw, 1, 1.04], [Math.PI / 2 - .08, 0, 0]);
+      P.add('m', cCone(q, .19, .42, 14), CB.tailC, hc0, [0, .08, -.07], 1, [-1.0, 0, 0]);
+      P.add('m', cS(q, 12, 9), CB.tailC, wc, [0, .195, -.25], .08);
+      break;
+    }
+    case 'earmuffs': { // short hair and fluffy earmuffs (winter)
+      hairCrown(P, c, .13, .36, fw); hairBack(P, c, -.12, 1.15, .366, fw);
+      fringe(P, c, 5, .28, .26, .085, [1.1, .8, .55]);
+      P.add('m', cTor(q, .375, .026, Math.PI, 6, 24), CB.head, H.band || '#4aa8ff', P.hc([0, -.02, -.03]), [fw, 1.02, 1]);
+      for (const s of [-1, 1]) P.add('m', cS(q, 16, 12), CB.head, H.muff || '#ffffff', P.hc([s * .35 * fw, -.04, -.03]), [.075, .105, .105]);
+      break;
+    }
+    case 'pumpkin': { // a pumpkin worn as a hat (autumn)
+      hairCrown(P, c, .1, .36, fw); hairBack(P, c, -.15, 1.1, .366, fw);
+      fringe(P, c, 4, .2, .22, .08, [1.1, .8, .55]);
+      const pc = H.hat || '#ff7f11', n = full ? 8 : 6;
+      for (let k = 0; k < n; k++) { const a = k / n * TAU; P.add('m', cS(q, 14, 10), CB.head, k % 2 ? pc : shade(pc, .9), P.hc([Math.cos(a) * .19 * fw, .31, Math.sin(a) * .19 - .02]), [.17, .15, .17]); }
+      P.add('m', cCyl(q, .035, .045, .12), CB.head, H.hat2 || '#3a8a2a', P.hc([0, .48, -.02]), 1, [0, 0, .25]);
+      P.add('m', cS(q, 10, 8), CB.head, H.hat2 || '#3a8a2a', P.hc([.08, .45, .02]), [.07, .02, .045], [0, .5, .3]);
+      break;
+    }
+    case 'antenna': { // a robot's head: a metal cap and a springy antenna with a glowing tip
+      P.add('m', cCyl(q, .13, .17, .06), CB.head, c, P.hc([0, .31, 0]), [fw, 1, 1]);
+      P.add('m', cCyl(q, .012, .012, .22), CB.tailC, '#5a6476', [0, .11, 0]);
+      P.add('s', cS(q, 12, 9), CB.tailC, H.tip || '#ff4fa3', [0, .24, 0], .05);
+      break;
+    }
+    case 'ninja': { // a ninja hood over the hair, with a headband tied at the back
+      const bd = H.band || '#c8102e';
+      hairCrown(P, c, .08, .37, fw); hairBack(P, c, -.34, .85, .376, fw, .2);
+      for (const s of [-1, 1]) P.add('h', sph, CB.head, c, P.hc([s * .3 * fw, -.1, .1]), [.08, .2, .12]);
+      P.add('m', cTor(q, .352, .03, TAU, 6, 30), CB.head, bd, P.hc([0, .14, -.01]), [fw, 1, 1.02], [Math.PI / 2 - .1, 0, 0]);
+      for (const s of [-1, 1]) P.add('m', cBox(q, .05, .2, .015, .006), CB.head, bd, P.hc([s * .05, .05, -.41]), 1, [.35, 0, s * .35]);
+      P.add('m', cS(q, 10, 8), CB.head, bd, P.hc([0, .14, -.375]), .04);
+      break;
+    }
+    case 'helmet': { // an open-face space helmet with a gold visor pushed up
+      hairCrown(P, c, .16, .36, fw); fringe(P, c, 5, .3, .24, .085, [1.15, .8, .5]);
+      const wc = H.hat || '#f4f6fa', oc = H.hat2 || '#ff8a00';
+      P.add('g', cSp(q, 30, 14, 0, TAU, 0, Math.PI * .3), CB.head, wc, P.hc([0, .02, -.02]), [.44 * fw, .44, .44]);
+      P.add('g', cSp(q, 30, 12, Math.PI / 2 + .95, TAU - 1.9, Math.PI * .28, Math.PI * .46), CB.head, wc, P.hc([0, 0, -.02]), [.44 * fw, .44, .44]);
+      P.add('m', cTor(q, .3, .04, TAU, 8, 32), CB.head, oc, P.hc([0, -.03, .31]), [fw * 1.05, 1.08, 1]);
+      P.add('g', cTor(q, .34, .032, Math.PI * .7, 6, 18), CB.head, H.visor || '#ffd23f', P.hc([0, .03, .29]), [fw, 1, 1], [-.35, 0, Math.PI * .15]);
+      P.add('m', cCyl(q, .012, .012, .14), CB.head, '#8a96a8', P.hc([.22 * fw, .45, -.05]), 1, [0, 0, -.3]);
+      P.add('s', cS(q, 10, 8), CB.head, oc, P.hc([.245 * fw, .52, -.05]), .03);
+      break;
+    }
     case 'bob': {
       hairCrown(P, c, .15, .362, fw); hairBack(P, c, -.22, .95, .385, fw * 1.02, .3);
       fringe(P, c, 5, .3, .24, .09, [1.15, .8, .5]);
@@ -5673,12 +5844,13 @@ function buildHair(P, look) {
 function buildFace(P, look) {
   const q = P.q, full = P.full, fw = look.fw || 1, sk = look.skin, E = look.eyes || {}, sz = E.size || 1;
   // head, ears, neck
-  P.add('m', cS(q, 32, 24), CB.head, sk, P.hc([0, 0, 0]), [.34 * fw, .32, .328]);
-  for (const s of [-1, 1]) P.add('m', cS(q, 12, 9), CB.head, sk, P.hc([s * .33 * fw, -.04, -.01]), [.04, .075, .06]);
+  if (look.robot) P.add('m', cBox(q, .66, .6, .62, .16), CB.head, sk, P.hc([0, 0, 0]), [fw, 1, 1]); // Dec 23 (phase 42): a robot's head is a rounded box
+  else P.add('m', cS(q, 32, 24), CB.head, sk, P.hc([0, 0, 0]), [.34 * fw, .32, .328]);
+  if (!look.animal && !look.robot) for (const s of [-1, 1]) P.add('m', cS(q, 12, 9), CB.head, sk, P.hc([s * .33 * fw, -.04, -.01]), [.04, .075, .06]);
   P.add('m', cCyl(q, .078, .085, .16), CB.chest, sk, [0, .44, 0]);
   // nose
   const nose = { button: [.034, 1, .85], small: [.026, 1, .8], round: [.044, 1, .85], wide: [.042, 1.4, .8] }[look.nose || 'button'];
-  P.add('m', cS(q, 12, 9), CB.head, new THREE.Color(sk).getHSL({}).l > .55 ? mixC(sk, '#d9806e', .2) : shade(sk, .86), P.hc([0, -.075, .322]), [nose[0] * nose[1], nose[0] * .85, nose[0] * nose[2]]);
+  if (!look.animal && !look.robot) P.add('m', cS(q, 12, 9), CB.head, new THREE.Color(sk).getHSL({}).l > .55 ? mixC(sk, '#d9806e', .2) : shade(sk, .86), P.hc([0, -.075, .322]), [nose[0] * nose[1], nose[0] * .85, nose[0] * nose[2]]);
   // cheeks and freckles
   if (look.cheeks > 0) for (const s of [-1, 1]) P.add('m', cS(q, 12, 8), CB.head, mixC(sk, '#ff6f8a', .25 + .3 * look.cheeks), P.hc([s * .195 * fw, -.115, .262]), [.058, .036, .02], [0, s * .62, 0]);
   if (look.freckles && full) for (const s of [-1, 1]) for (const [x, y] of [[.15, -.075], [.19, -.06], [.225, -.085], [.175, -.1]]) {
@@ -5704,20 +5876,20 @@ function buildFace(P, look) {
   }
   // brows
   const B = look.brows || {}, bt = B.thick || 1;
-  for (const [bone, s] of [[CB.browL, 1], [CB.browR, -1]]) P.add('h', cCap(q, .017 * bt, .07), bone, B.col || look.hair.col, [0, 0, 0], [1, 1, .7], [0, s * .32, Math.PI / 2 + s * (B.tilt || 0), 'YXZ']);
+  for (const [bone, s] of [[CB.browL, 1], [CB.browR, -1]]) P.add('h', cCap(q, .017 * bt, .07), bone, B.col || look.hair.col, [0, 0, look.robot ? .018 : 0], [1, 1, .7], [0, s * .32, Math.PI / 2 + s * (B.tilt || 0), 'YXZ']);
   // mouth
-  const M = look.mouth || 'smile', mc = '#7a2a38';
+  const M = look.mouth || 'smile', mc = '#7a2a38', mz = charMouthZ(look); // Dec 23: an animal's mouth sits on its muzzle
   if (M === 'biggrin') { // a wide toothy grin
     P.add('m', cCirc(q, .088, Math.PI, Math.PI), CB.mouth, mc, [0, .016, .012], [1, .72, 1], [-.2, 0, 0]);
     P.add('m', cBox(q, .13, .028, .01, .005), CB.mouth, '#ffffff', [0, .002, .017], 1, [-.2, 0, 0]);
     if (full) P.add('m', cS(q, 10, 6), CB.mouth, '#ff8a8a', [0, -.036, .007], [.034, .013, .008]);
   } else if (M === 'grin') {
-    P.add('m', cCirc(q, .07, Math.PI, Math.PI), CB.mouth, mc, [0, .012, .012], [1, .9, 1], [-.2, 0, 0]);
-    P.add('m', cBox(q, .1, .02, .01, .004), CB.mouth, '#ffffff', [0, -.002, .016], 1, [-.2, 0, 0]);
-    if (full) P.add('m', cS(q, 10, 6), CB.mouth, '#ff8a8a', [0, -.035, .006], [.03, .014, .008]);
+    P.add('m', cCirc(q, .07, Math.PI, Math.PI), CB.mouth, mc, [0, .012, .012 + mz], [1, .9, 1], [-.2, 0, 0]);
+    P.add('m', cBox(q, .1, .02, .01, .004), CB.mouth, '#ffffff', [0, -.002, .016 + mz], 1, [-.2, 0, 0]);
+    if (full) P.add('m', cS(q, 10, 6), CB.mouth, '#ff8a8a', [0, -.035, .006 + mz], [.03, .014, .008]);
   } else {
     const [r, tb, arc, rz, dx] = { smile: [.06, .014, Math.PI, Math.PI, 0], small: [.042, .012, Math.PI, Math.PI, 0], wide: [.078, .016, Math.PI, Math.PI, 0], smirk: [.05, .014, Math.PI * .8, Math.PI + .5, .015] }[M] || [.06, .014, Math.PI, Math.PI, 0];
-    P.add('m', cTor(q, r, tb, arc, 6, 16), CB.mouth, mc, [dx, .02, .005], [1, .9, 1], [-.22, 0, rz]);
+    P.add('m', cTor(q, r, tb, arc, 6, 16), CB.mouth, mc, [dx, .02, .005 + mz], [1, .9, 1], [-.22, 0, rz]);
   }
   // Dec 18 (phase 32): moustache and beard
   if (look.beard) {
@@ -5744,6 +5916,61 @@ function buildFace(P, look) {
       P.add('m', cTor(q, .068, .02, TAU, 6, 18), CB.head, gc, p, 1, [-.62, s * .25, 0]);
       P.add('g', cCirc(q, .066), CB.head, lc, [p[0], p[1] + .005, p[2] - .006], 1, [-.62, s * .25, 0]);
     }
+  }
+  // Dec 23 (phase 42): animal faces, robot parts, a ninja mask, a festival headband, spring flowers
+  buildCritter(P, look);
+  if (look.robot) {
+    const R = look.robot, mt = R.metal || '#8a96a8', gl = R.glow || '#3ef2ff';
+    for (const s of [-1, 1]) {
+      P.add('m', cCyl(q, .085, .085, .07), CB.head, mt, P.hc([s * .335 * fw, -.02, 0]), 1, [0, 0, Math.PI / 2]);
+      P.add('s', cCyl(q, .045, .045, .074), CB.head, gl, P.hc([s * .34 * fw, -.02, 0]), 1, [0, 0, Math.PI / 2]);
+      P.add('s', cS(q, 8, 6), CB.head, gl, P.hc([s * .19 * fw, -.13, .312]), [.032, .02, .008]);
+    }
+    P.add('m', cBox(q, .3, .014, .02, .005), CB.head, mt, P.hc([0, .2, .312]), [fw, 1, 1]);
+  }
+  if (look.mask) P.add('m', cS(q, 24, 14), CB.head, look.mask, P.hc([0, -.2, .012]), [.356 * fw, .2, .346]);
+  if (look.headband) {
+    const [b1, b2] = look.headband;
+    P.add('m', cTor(q, .318, .03, TAU, 6, 30), CB.head, b1, P.hc([0, .155, -.01]), [fw, 1, 1.02], [Math.PI / 2 - .12, 0, 0]);
+    P.add('m', cCirc(q, .045), CB.head, b2, P.hc([0, .195, .322]), 1, [-.35, 0, 0]);
+    for (const s of [-1, 1]) P.add('m', cBox(q, .045, .16, .014, .006), CB.head, b1, P.hc([s * .05, .07, -.35]), 1, [.3, 0, s * .35]);
+  }
+  if (look.flowers) {
+    const sph5 = cS(q, 8, 6);
+    for (const [dx, dy, dz, k] of [[.72, .55, .3, 1.35], [.9, .22, .28, 1.1], [.5, .8, .15, 1]]) {
+      const d = hdir(dx, dy, dz), p = P.hc([d.x * .372 * fw, d.y * .372, d.z * .372]);
+      for (let j = 0; j < 5; j++) { const a = j / 5 * TAU; P.add('m', sph5, CB.head, look.flowers, [p[0], p[1] + Math.cos(a) * .034 * k, p[2] + Math.sin(a) * .034 * k], [.014, .028 * k, .028 * k]); }
+      P.add('m', sph5, CB.head, '#ffe066', [p[0] + .01, p[1], p[2]], .015 * k);
+    }
+  }
+}
+// Dec 23 (phase 42): how far in front of the usual place the mouth is drawn (on an animal's muzzle, a robot's flat face)
+function charMouthZ(look) { return look.animal ? (look.animal.mz || .058) : look.robot ? .016 : 0; }
+// Dec 23 (phase 42): an animal mascot's ears, muzzle, nose, whiskers, eye patches and horns
+function buildCritter(P, look) {
+  const A = look.animal; if (!A) return;
+  const q = P.q, full = P.full, fw = look.fw || 1, fur = look.skin, ec = A.ear || fur, inner = A.inner || mixC(fur, '#ffffff', .5), sph = cS(q, 14, 10);
+  if (A.muzzle) P.add('m', cS(q, 18, 12), CB.head, A.muzzle, P.hc([0, -.125, .25]), [.165 * fw, .115, .11]);
+  P.add('g', sph, CB.head, A.nose || '#2a1f1f', P.hc([0, -.072, .356]), [.046, .032, .03]);
+  if (A.patch) for (const s of [-1, 1]) P.add('m', sph, CB.head, A.patch, P.hc([s * .128 * fw, -.035, .288]), [.1, .12, .03], [0, s * .33, s * .45]);
+  if (A.whiskers && full) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) P.add('m', cCap(q, .005, .13), CB.head, A.whiskers, P.hc([s * .21 * fw, -.13 + k * .028, .3]), 1, [0, s * .45, Math.PI / 2 + s * (k - 1) * .2, 'YXZ']);
+  for (const s of [-1, 1]) {
+    if (A.ears === 'pointy' || A.ears === 'cat') {
+      const big = A.ears === 'cat' ? 1.06 : 1, p = P.hc([s * .2 * fw, .29, -.03]), r = [0, 0, -s * .38];
+      P.add('m', cCone(q, .11 * big, .22 * big, 10), CB.head, ec, p, [1, 1, .5], r);
+      P.add('m', cCone(q, .07 * big, .15 * big, 8), CB.head, inner, [p[0] - s * .006, p[1] - .012, p[2] + .03], [1, 1, .4], r);
+      if (A.tipCol) P.add('m', cCone(q, .062, .1, 8), CB.head, A.tipCol, [p[0] + s * .022, p[1] + .056, p[2]], [1, 1, .62], r);
+    } else if (A.ears === 'round') {
+      P.add('m', sph, CB.head, ec, P.hc([s * .245 * fw, .25, -.04]), [.1, .1, .055]);
+      P.add('m', sph, CB.head, inner, P.hc([s * .245 * fw, .25, -.008]), [.058, .058, .03]);
+    } else if (A.ears === 'long') {
+      P.add('m', cCap(q, .065, .3), CB.head, ec, P.hc([s * .12 * fw, .52, -.06]), [1, 1, .55], [-.12, 0, -s * .14]);
+      P.add('m', cCap(q, .036, .24), CB.head, inner, P.hc([s * .12 * fw, .51, -.03]), [1, 1, .4], [-.12, 0, -s * .14]);
+    } else if (A.ears === 'floppy') {
+      P.add('m', sph, CB.head, ec, P.hc([s * .37 * fw, .05, -.02]), [.14, .05, .08], [0, 0, s * .6]);
+      P.add('m', sph, CB.head, inner, P.hc([s * .372 * fw, .045, .01]), [.1, .03, .045], [0, 0, s * .6]);
+    }
+    if (A.horns) P.add('m', cTor(q, .065, .028, Math.PI * 1.5, 6, 16), CB.head, A.horns, P.hc([s * .33 * fw, .13, -.06]), 1, [0, s * Math.PI / 2, s * .4]);
   }
 }
 function buildBody(P, look) {
@@ -5828,6 +6055,21 @@ function buildBody(P, look) {
       P.add('m', cCap(q, .022, .15), sh, sec, [s * .065, -.13, .02]);
     }
   }
+  // Dec 23 (phase 42): an animal's tail (on the hips, so it never moves the kart)
+  const A = look.animal;
+  if (A && A.tail) {
+    const tc = A.tailCol || look.skin, tp = A.tip;
+    if (A.tail === 'curl') { P.add('m', cTor(q, .09, .048, TAU * .8, 8, 18), CB.pelvis, tc, [0, .12, -.23], 1, [0, Math.PI / 2, .6]); if (tp) P.add('m', cS(q, 10, 8), CB.pelvis, tp, [0, .19, -.17], .052); }
+    else if (A.tail === 'puff') P.add('m', cS(q, 12, 9), CB.pelvis, tp || tc, [0, .02, -.2], .075);
+    else if (A.tail === 'fluffy') { P.add('m', cS(q, 16, 12), CB.pelvis, tc, [0, .12, -.32], [.11, .12, .25], [.7, 0, 0]); P.add('m', cS(q, 12, 9), CB.pelvis, tp || '#ffffff', [0, .27, -.49], [.085, .095, .095], [.7, 0, 0]); }
+    else if (A.tail === 'thin') { P.add('m', cCap(q, .028, .28), CB.pelvis, tc, [0, .14, -.25], 1, [-.6, 0, 0]); P.add('m', cCap(q, .028, .12), CB.pelvis, tc, [0, .36, -.31], 1, [.4, 0, 0]); }
+  }
+  if (look.scarf) { // Dec 23 (phase 42): a winter scarf
+    const [s1, s2] = look.scarf;
+    P.add('m', cTor(q, .12, .05, TAU, 8, 22), CB.chest, s1, [0, .43, .01], [1.05, 1, 1], [Math.PI / 2 - .2, 0, 0]);
+    P.add('m', cBox(q, .08, .22, .03, .012), CB.chest, s1, [.08, .3, .19], 1, [-.15, 0, .15]);
+    P.add('m', cBox(q, .082, .03, .032, .01), CB.chest, s2, [.083, .24, .19], 1, [-.15, 0, .15]);
+  }
   // around the neck
   if (look.bowtie) { // Dec 18 (phase 32)
     for (const s of [-1, 1]) P.add('m', cCone(q, .055, .1, 8), CB.chest, look.bowtie, [s * .05, .4, .145], [1, 1, .55], [0, 0, s * Math.PI / 2]);
@@ -5854,6 +6096,13 @@ function buildEmblem(P, name, col, at, sz = .055) {
   if (name === 'atom') { for (let k = 0; k < 3; k++) P.add('m', cTor(q, .052, .007, TAU, 4, 16), b, col, at, [1, .38, 1], [rot[0], rot[1], k * Math.PI / 3]); P.add('m', cS(q, 8, 6), b, col, at, .015); return; }
   if (name === 'mon') { P.add('m', cCirc(q, .055), b, col, [at[0], at[1], at[2] + .004], 1, rot); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + Math.PI / 2; P.add('m', cS(q, 8, 6), b, '#2a2f3d', [at[0] + Math.cos(a) * .026, at[1] + Math.sin(a) * .026, at[2] + .012], [.017, .017, .006], rot); } return; }
   if (name === 'book') { P.add('m', cBox(q, .09, .065, .014, .004), b, col, at, 1, rot); P.add('m', cBox(q, .006, .066, .02, .002), b, '#2a2f3d', at, 1, rot); return; }
+  // Dec 23 (phase 42)
+  if (name === 'paw') { P.add('m', cS(q, 10, 8), b, col, [at[0], at[1] - .012, at[2]], [.03, .025, .012], rot); for (const [x, y] of [[-.03, .02], [-.011, .036], [.011, .036], [.03, .02]]) P.add('m', cS(q, 8, 6), b, col, [at[0] + x, at[1] + y, at[2]], [.011, .013, .01], rot); return; }
+  if (name === 'leaf') { P.add('m', cS(q, 10, 8), b, col, at, [.024, .05, .012], [rot[0], rot[1], -.6]); P.add('m', cBox(q, .006, .07, .016, .002), b, shade(col, .7), at, 1, [rot[0], rot[1], -.6]); return; }
+  if (name === 'tree') { P.add('m', cCone(q, .045, .09, 8), b, col, at, [1, 1, .3], rot); P.add('m', cShape('star'), b, '#ffd23f', [at[0], at[1] + .055, at[2] + .004], .018, rot); P.add('m', cBox(q, .016, .02, .012, .004), b, '#8a5a2b', [at[0], at[1] - .055, at[2]], 1, rot); return; }
+  if (name === 'flower') { for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + Math.PI / 2; P.add('m', cS(q, 8, 6), b, col, [at[0] + Math.cos(a) * .024, at[1] + Math.sin(a) * .024, at[2]], [.019, .019, .01], rot); } P.add('m', cS(q, 8, 6), b, '#ffd23f', [at[0], at[1], at[2] + .006], .013); return; }
+  if (name === 'pumpkin') { P.add('m', cS(q, 10, 8), b, col, at, [.05, .04, .02], rot); P.add('m', cBox(q, .01, .022, .012, .003), b, '#3a8a2a', [at[0], at[1] + .045, at[2]], 1, rot); for (const s of [-1, 1]) P.add('m', cS(q, 6, 4), b, '#2a1a10', [at[0] + s * .016, at[1] + .008, at[2] + .016], [.008, .008, .004], rot); return; }
+  if (name === 'shuriken') { for (let k = 0; k < 4; k++) P.add('m', cCone(q, .02, .07, 4), b, col, [at[0] + Math.cos(k * Math.PI / 2) * .025, at[1] + Math.sin(k * Math.PI / 2) * .025, at[2]], [1, 1, .3], [rot[0], rot[1], k * Math.PI / 2 - Math.PI / 2]); P.add('m', cS(q, 6, 4), b, '#2a2f3d', [at[0], at[1], at[2] + .008], .01); return; }
   if (name === 'snow') { for (let k = 0; k < 3; k++) P.add('m', cBox(q, .1, .014, .012, .005), b, col, [at[0], at[1], at[2] + .004], 1, [rot[0], rot[1], k * Math.PI / 3]); return; }
 }
 
@@ -6063,7 +6312,9 @@ let tongueGeo = null, tongueMat = null;
 function charTongue(C) { // one small shared shape on the mouth bone, hidden except during a tongue taunt
   if (C.tongue) return C.tongue;
   if (!tongueGeo) { tongueGeo = new THREE.SphereGeometry(.05, 12, 8); tongueGeo.scale(1, .5, 1.25); tongueGeo.translate(0, -.012, .045); tongueMat = new THREE.MeshStandardMaterial({ color: '#ff5f86', roughness: .45 }); }
-  const m = new THREE.Mesh(tongueGeo, tongueMat); m.visible = false; m.castShadow = false; C.bones[CB.mouth].add(m); C.tongue = m; return m;
+  const m = new THREE.Mesh(tongueGeo, tongueMat); m.visible = false; m.castShadow = false; C.bones[CB.mouth].add(m); C.tongue = m;
+  m.position.z = charMouthZ(C.def.look); if (C.def.look.mask) m.scale.setScalar(.001); // Dec 23 (phase 42)
+  return m;
 }
 const _te = new THREE.Euler(), _tv = new V3(), _tv2 = new V3();
 // a point given in head space, in the space the hand targets use (seat space)
@@ -6147,6 +6398,7 @@ function charApply(C, P, dt) {
   else if (st === 'ponytail') { B[CB.tailA].rotation.set(.35 + P.tRx * .5, 0, P.tRz * .6); B[CB.tailB].rotation.set(.4 + P.tRx * .4, 0, P.tRz * .5); }
   else if (st === 'braid') { B[CB.tailA].rotation.set(P.tRx * .3, 0, P.tRz * .3); B[CB.tailB].rotation.set(P.tRx * .25, 0, P.tRz * .3); }
   else if (st === 'long' || st === 'curlylong' || st === 'beret') { B[CB.tailA].rotation.set(Math.min(0, P.tRx) * .4 - P.hRx * .5, 0, P.tRz * .15 - P.hRz * .4); }
+  else if (st === 'santa' || st === 'antenna') { B[CB.tailC].rotation.set(P.tRx * .5 + Math.sin(A.t * 5) * .06, 0, P.tRz * .6 + Math.sin(A.t * 3.7) * .08); } // Dec 23 (phase 42)
   else if (st === 'cap') { B[CB.tailC].rotation.set(P.tRx * .5 + Math.sin(A.t * 6) * .08, 0, P.tRz * .6 + Math.sin(A.t * 4.3) * .1); }
   else if (st === 'beanie') { A.spin += dt * (3 + A.sm.sp * 24 + A.sm.boost * 20); B[CB.tailC].rotation.set(0, A.spin, 0); }
   // limbs: targets are in root space; solve in the chest (arms) and pelvis (legs) spaces
@@ -6400,8 +6652,9 @@ function csShow(id) {
 }
 function csButtons() {
   const def = CHAR_BY[CS.view], picked = CS.pick === CS.view;
-  $('csSelect').textContent = picked ? 'Selected ✓' : charOwned(def) ? 'Select ' + def.name : 'Unlock in the Shop (' + coinStr(def.price) + ')'; $('csSelect').classList.toggle('done', picked);
-  CS.tiles.forEach(b => { const d = CHAR_BY[b.dataset.id], own = charOwned(d); b.classList.toggle('buy', !own); const p = b.querySelector('.pr'); if (p) p.innerHTML = own ? '' : '<i class="coin" aria-hidden="true"></i>' + coinStr(d.price); b.setAttribute('aria-label', d.name + ', ' + d.tag + (own ? '' : ', in the Shop for ' + coinStr(d.price) + ' coins')); });
+  const sale = charSale(def); // Dec 23 (phase 42): seasonal and limited racers are not always in the Shop
+  $('csSelect').textContent = picked ? 'Selected ✓' : charOwned(def) ? 'Select ' + def.name : sale.on ? 'Unlock in the Shop (' + coinStr(def.price) + ')' : sale.tag; $('csSelect').classList.toggle('done', picked);
+  CS.tiles.forEach(b => { const d = CHAR_BY[b.dataset.id], own = charOwned(d), sl = own ? null : charSale(d); b.classList.toggle('buy', !own); b.classList.toggle('soon', !!sl && !sl.on); const p = b.querySelector('.pr'); if (p) p.innerHTML = own ? '' : sl.on ? '<i class="coin" aria-hidden="true"></i>' + coinStr(d.price) : '<span class="soon">' + esc(sl.tag) + '</span>'; b.setAttribute('aria-label', d.name + ', ' + d.tag + (own ? '' : sl.on ? ', in the Shop for ' + coinStr(d.price) + ' coins' : ', ' + sl.note)); });
   $('csConfirm').textContent = 'Race as ' + CHAR_BY[CS.pick].name;
   CS.tiles.forEach(b => b.classList.toggle('pick', b.dataset.id === CS.pick));
 }
@@ -6432,7 +6685,7 @@ function csView(id, quiet) {
 }
 function csSelect() {
   if (CS.pick === CS.view) return;
-  if (!charOwned(CHAR_BY[CS.view])) { const id = CS.view; csClose(); openShop('char', charSid(id), 'shop'); return; }
+  if (!charOwned(CHAR_BY[CS.view])) { const id = CS.view, sl = charSale(CHAR_BY[id]); if (!sl.on) { toast(sl.note); SFX.play('block', .4); return; } csClose(); openShop('char', charSid(id), 'shop'); return; }
   CS.pick = CS.view; csButtons(); csSetKart(false); charPlay(CS.C, CS.C.eager ? 'fistpump' : 'celebrate'); SFX.play('select');
   document.querySelectorAll('#csMoves button').forEach(b => b.classList.remove('on')); CS.move = null;
 }
@@ -6452,7 +6705,7 @@ function openCharSelect() {
   CS.table.visible = CS.ring.visible = CS.shadow.visible = true; CS.move = null;
   for (const c of CHARS) if (!CS.pics[c.id] && !CS.queue.includes(c.id)) CS.queue.push(c.id);
   if (CS.C) { CS.C.dispose(); CS.C = null; }
-  csShow(myCharId); charPlay(CS.C, 'wave'); csGroup(CHAR_BY[myCharId] && CHAR_BY[myCharId].famous ? 'fam' : 'main', true);
+  csShow(myCharId); charPlay(CS.C, 'wave'); csGroup(charGrp(CHAR_BY[myCharId]), true);
   document.querySelectorAll('#csMoves button').forEach(b => b.classList.remove('on'));
   $('charSel').hidden = false; SFX.engineOff(); document.body.classList.add('csopen');
   for (const k in input) if (typeof input[k] === 'boolean') input[k] = false;
@@ -6505,7 +6758,7 @@ function csBuildTiles() {
     b.innerHTML = '<canvas width="160" height="160" aria-hidden="true"></canvas><b>' + esc(def.name) + '</b><span class="ok" aria-hidden="true">✓</span><span class="pr"></span>';
     b.setAttribute('aria-label', def.name + ', ' + def.tag);
     on(b, 'click', () => csView(def.id)); on(b, 'dblclick', () => { csView(def.id, true); csSelect(); });
-    b.dataset.grp = def.famous ? 'fam' : 'main';
+    b.dataset.grp = charGrp(def);
     grid.appendChild(b); CS.tiles.push(b);
   }
   for (const s of CHAR_SLOTS) {
@@ -6513,7 +6766,7 @@ function csBuildTiles() {
     d.innerHTML = '<span class="lk" aria-hidden="true">' + ({ paw: '🐾', snow: '❄', star: '★', coin: '●' }[s.icon] || '?') + '</span><b>Coming soon</b><small>' + esc(s.label) + '</small>';
     d.dataset.grp = 'main'; on(d, 'click', () => toast(s.label + ' are coming soon.')); grid.appendChild(d);
   }
-  on($('csTabMain'), 'click', () => csGroup('main')); on($('csTabFam'), 'click', () => csGroup('fam'));
+  for (const [tid, g] of Object.entries(CS_TABS)) on($(tid), 'click', () => csGroup(g));
   for (const id in CS.pics) csPaintPic(id);
   const mv = $('csMoves'); mv.innerHTML = '';
   for (const m of CS_MOVES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m.id; b.textContent = m.label; if (m.kart) b.classList.add('k'); on(b, 'click', () => csMove(m.id)); mv.appendChild(b); }
@@ -6522,9 +6775,10 @@ function csBuildTiles() {
 function csGroup(g, quiet) {
   CS.grp = g;
   for (const e of Array.from($('csGrid').children)) if (e.dataset && e.dataset.grp) e.hidden = e.dataset.grp !== g;
-  $('csTabMain').setAttribute('aria-selected', g === 'main'); $('csTabFam').setAttribute('aria-selected', g === 'fam');
+  for (const [tid, tg] of Object.entries(CS_TABS)) { const tb = $(tid); if (tb) tb.setAttribute('aria-selected', tg === g); }
+  const gn = $('csGNote'); if (gn) { gn.textContent = CS_GROUP_NOTE[g] || ''; gn.hidden = !CS_GROUP_NOTE[g]; } // Dec 23 (phase 42)
   const cur = CHAR_BY[CS.view];
-  if (!quiet && cur && !!cur.famous !== (g === 'fam')) { const b = CS.tiles.find(x => !x.hidden); if (b) csView(b.dataset.id); }
+  if (!quiet && cur && charGrp(cur) !== g) { const b = CS.tiles.find(x => !x.hidden); if (b) csView(b.dataset.id); }
 }
 const _csI = {};
 function csFrame(dt) {
@@ -9950,7 +10204,14 @@ const SHOP_PRICES = {
     edison: [450, 'common'], newton: [500, 'common'], umeko: [500, 'common'],
     curie: [650, 'rare'], murasaki: [650, 'rare'], mozart: [700, 'rare'], beethoven: [700, 'rare'], cleopatra: [750, 'rare'],
     leonardo: [900, 'epic'], nobunaga: [1000, 'epic'], dex: [1100, 'epic'],
-    quark: [1300, 'legendary']
+    quark: [1300, 'legendary'],
+    dash: [1100, 'epic'], // Dec 23 (phase 42b): famous racer
+    // Dec 23 (phase 42): animal mascots 500 to 900 (always in the Shop)
+    pochi: [500, 'common'], momo: [500, 'common'], kuro: [650, 'rare'], bao: [700, 'rare'], kon: [900, 'epic'],
+    // seasonal racers 700 to 800 (only in their season)
+    holly: [700, 'rare'], yuki: [700, 'rare'], mochi: [800, 'rare'], sakura: [700, 'rare'], natsu: [700, 'rare'], kabo: [800, 'rare'],
+    // limited edition 1,200 to 1,500 (one at a time, two weeks each)
+    kage: [1200, 'epic'], robo: [1400, 'legendary'], nova: [1500, 'legendary']
   },
   // kart bodies: Dec 22 Moe asked for lower prices (were 400 to 2,500, now 290 to 1,800: Moe asked about 25-30% less)
   body: {
@@ -10182,6 +10443,7 @@ async function shopBuy(sid) {
   const it = SHOP_ITEM[sid]; if (!it) return { ok: false, reason: 'unknown' };
   if (shopBusy) return { ok: false, reason: 'busy' };
   if (invOwns(sid)) return { ok: false, reason: 'owned', item: it };
+  if (!shopOnSale(it)) return { ok: false, reason: 'season', item: it }; // Dec 23 (phase 42)
   shopBusy = true;
   try {
     const W = shopWallet(), r = await W.purchase(it);
@@ -10232,11 +10494,13 @@ const SHOP = { on: false, mode: 'shop', cat: 'body', filter: 'all', sel: {}, car
 GAR_VIEW.char = [-.42, .2, 5.2, 1.3];
 const shopCat = k => SHOP_CATS.find(c => c.key === k) || SHOP_CATS[1];
 const shopItemsOf = cat => SHOP_ITEMS.filter(it => it.cat === cat);
+// Dec 23 (phase 42): a seasonal or limited racer can be bought only while it is in the Shop
+const shopOnSale = it => !it || it.cat !== 'char' || charSale(CHAR_BY[it.ref]).on;
 function shopList() {
   let L = shopItemsOf(SHOP.cat);
   if (SHOP.mode === 'inv') L = L.filter(it => invOwns(it.sid));
   if (SHOP.filter !== 'all') L = L.filter(it => it.rarity === SHOP.filter);
-  if (SHOP.mode === 'shop') L = L.slice().sort((a, b) => a.price - b.price || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity));
+  if (SHOP.mode === 'shop') L = L.slice().sort((a, b) => (shopOnSale(b) || invOwns(b.sid)) - (shopOnSale(a) || invOwns(a.sid)) || a.price - b.price || RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity));
   else L = L.slice().sort((a, b) => shopEquipped(b) - shopEquipped(a));
   return L;
 }
@@ -10376,10 +10640,10 @@ function shopCard(it, k) {
 function shopRefresh() {
   const bal = shopBal(), sel = SHOP.sel[SHOP.cat];
   for (const b of SHOP.cards) {
-    const it = SHOP_ITEM[b.dataset.id], own = invOwns(it.sid), eq = shopEquipped(it), on = it.sid === sel;
-    b.classList.toggle('owned', own); b.classList.toggle('eq', eq); b.classList.toggle('sel', on); b.classList.toggle('poor', !own && it.price > bal);
+    const it = SHOP_ITEM[b.dataset.id], own = invOwns(it.sid), eq = shopEquipped(it), on = it.sid === sel, sl = !own && it.cat === 'char' ? charSale(CHAR_BY[it.ref]) : null, off = !!sl && !sl.on;
+    b.classList.toggle('owned', own); b.classList.toggle('eq', eq); b.classList.toggle('sel', on); b.classList.toggle('poor', !own && !off && it.price > bal); b.classList.toggle('off', off);
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
-    const tag = eq ? '<span class="t-eq">✓ Equipped</span>' : own ? '<span class="t-own">Owned</span>' : '<span class="t-pr"><i class="coin" aria-hidden="true"></i>' + coinStr(it.price) + '</span>';
+    const tag = eq ? '<span class="t-eq">✓ Equipped</span>' : own ? '<span class="t-own">Owned</span>' : off ? '<span class="t-soon">' + esc(sl.tag) + '</span>' : '<span class="t-pr"><i class="coin" aria-hidden="true"></i>' + coinStr(it.price) + '</span>';
     const tg = b.querySelector('.tag'); if (tg.dataset.v !== tag) { tg.innerHTML = tag; tg.dataset.v = tag; }
     b.setAttribute('aria-label', it.name + ', ' + RARITY[it.rarity].name + ', ' + (eq ? 'equipped' : own ? 'owned' : coinStr(it.price) + ' ' + coinWord(it.price)));
   }
@@ -10397,14 +10661,17 @@ function shopInfo() {
   else if (it.ref === 'spoiler-none' || it.ref === 'decal-none' || it.ref === 'glow-off') sub = 'Keep your kart plain';
   else sub = 'Just for looks: it never changes speed';
   let status;
+  const sl = it.cat === 'char' ? charSale(CHAR_BY[it.ref]) : null; // Dec 23 (phase 42)
   if (eq) status = it.cat === 'char' ? 'You are racing as ' + it.name + '.' : 'On your kart now.';
+  else if (!own && sl && !sl.on) status = sl.note + ' You can still try them on here.';
   else if (own) status = (INV.kept.has(it.sid) ? 'Yours from before the shop opened. ' : shopStarter(it) ? 'Free starter item. ' : 'You own this. ') + 'Equip it any time for free.';
   else if (it.price <= bal) status = 'Costs ' + coinStr(it.price) + ' ' + (nhOn() ? 'coins' : coinWord(it.price)) + '.' + shopPayLine(it.price) + ' You will have ' + coinStr(bal - it.price) + ' left.';
   else status = 'Costs ' + coinStr(it.price) + ' ' + (nhOn() ? 'coins' : coinWord(it.price)) + '. You need ' + coinStr(it.price - bal) + ' more. ' + (nhOn() ? 'Win races or earn coins on NH Interactive.' : 'Win races to earn Practice Coins.');
-  $('shInfo').innerHTML = '<div class="shih"><b>' + esc(it.name) + '</b><em class="r-' + it.rarity + '">' + RARITY[it.rarity].name + '</em></div><small>' + esc(c.name) + ' · ' + esc(sub) + '</small>' + extra + '<p>' + esc(status) + '</p>';
+  $('shInfo').innerHTML = '<div class="shih"><b>' + esc(it.name) + '</b><em class="r-' + it.rarity + '">' + RARITY[it.rarity].name + '</em></div><small>' + esc(c.name) + ' · ' + esc(sub) + '</small>' + extra + '<p>' + esc(status) + '</p>' + (sl && sl.on && sl.note && !own ? '<p class="shsale">' + esc(sl.note) + '</p>' : '');
   const a = $('shAction'); a.className = 'go'; a.disabled = false;
   if (eq) { a.innerHTML = '✓ Equipped'; a.classList.add('done'); }
   else if (own) a.innerHTML = 'Equip';
+  else if (sl && !sl.on) { a.innerHTML = esc(sl.tag); a.classList.add('poor'); }
   else { a.innerHTML = 'Buy · <i class="coin" aria-hidden="true"></i>' + coinStr(it.price); if (it.price > bal) a.classList.add('poor'); }
   a.setAttribute('aria-label', eq ? it.name + ' is equipped' : own ? 'Equip ' + it.name : 'Buy ' + it.name + ' for ' + coinStr(it.price) + ' ' + coinWord(it.price));
   shopStageLabel(it);
@@ -10413,6 +10680,7 @@ function shopAction() {
   const it = SHOP_ITEM[SHOP.sel[SHOP.cat]]; if (!it || SHOP.modal) return;
   if (shopEquipped(it)) { SFX.play('tick', .4); return; }
   if (invOwns(it.sid)) { shopDoEquip(it); return; }
+  if (!shopOnSale(it)) { toast(charSale(CHAR_BY[it.ref]).note); SFX.play('block', .4); return; } // Dec 23 (phase 42)
   if (it.price > shopBal()) shopNotEnough(it); else shopAskBuy(it);
 }
 function shopDoEquip(it) {
@@ -10456,7 +10724,7 @@ async function shopConfirmBuy() {
   $('shmNo').disabled = false; shopModalClose();
   if (r.ok) shopCelebrate(M.it);
   else if (r.reason === 'funds') shopNotEnough(M.it);
-  else { toast(r.reason === 'owned' ? 'You already own ' + M.it.name + '.' : r.reason === 'busy' ? 'One purchase at a time, please.' : r.reason === 'save' ? 'This browser could not save the purchase, so no coins were taken.' : 'The purchase did not go through. No coins were taken.'); SFX.play('block', .5); }
+  else { toast(r.reason === 'owned' ? 'You already own ' + M.it.name + '.' : r.reason === 'busy' ? 'One purchase at a time, please.' : r.reason === 'season' ? charSale(CHAR_BY[M.it.ref]).note + ' No coins were taken.' : r.reason === 'save' ? 'This browser could not save the purchase, so no coins were taken.' : 'The purchase did not go through. No coins were taken.'); SFX.play('block', .5); }
   shopRender();
 }
 function shopCelebrate(it) {
@@ -16564,6 +16832,8 @@ const GUIDE_PAGES = {
       + gdUl(['Win coins in games or on NH Interactive.', 'Open the <b>Shop</b> (or press ' + gdK('B') + ').', 'Tap an item, then <b>Buy</b>.', 'Your items are in <b>Inventory</b>. Tap one, then <b>Equip</b>.'])
       + '<h3>🏷️ Prices</h3>'
       + '<table class="gdrows"><tbody>' + SHOP_CATS.map(c => row(gdEsc(c.name), range(c) + ' 🪙')).join('') + '</tbody></table>'
+      + '<h3>🐾 Special racers</h3>' // Dec 23 (phase 42)
+      + gdUl(['Animal mascots are always in the Shop.', 'Seasonal racers are in the Shop only in their season. They come back every year.', 'Limited edition racers take turns, one at a time, for two weeks each.', 'Limited edition racer in the Shop now: ' + gdEsc(CHAR_BY[limitedNow().id].name) + '.', 'A racer you buy is yours for good, even after their season ends.'])
       + '<p class="gdnote">Free from the start: Daichi and Mei, the Classic Kart and 12 paint colours. Racers and looks are just for fun. Only the kart body changes how your kart drives.</p>'
       + '<p class="gdnote">Shop items stay on this device. <b>Clear practice data</b> keeps what you bought.</p>';
   },

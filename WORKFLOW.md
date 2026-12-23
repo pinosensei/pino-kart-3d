@@ -854,3 +854,15 @@ Moe asked for racers to make a cheeky gesture when they pass someone, picked "ch
 - The tongue is one small shared shape on the mouth bone, hidden except during the tongue taunts. Code: `src/taunt-rig.js` and `src/taunt-race.js`, applied by `patch41-taunts.py` (prototype folder `v41-taunts/`).
 - Tested in Node: 3 automatic races per page (taunts happen, the off switch works, the limits hold), the picker button (stands up, sits back down), the Japanese words, and the earlier coin, music and words tests. Not tried in a real browser, inside a moving kart on screen, or on school tablets.
 - Undo: revert this commit. Backups: `v41-taunts/` in the prototype folder (live-*-before.html are the pages from before).
+
+## Special racers: animal mascots, seasonal racers, limited edition, and Dash Turbo (Dec 23)
+
+Moe asked to fill the three locked "Coming soon" racer groups, and for a racer like IShowSpeed. 15 original racers, built with the same shapes and skeleton as the others (main page and class page).
+
+- Animal mascots, always in the Shop: Pochi (shiba) 500, Momo (bunny) 500, Kuro (black cat) 650, Bao (panda) 700, Kon (fox) 900.
+- Seasonal racers, in the Shop only in their season (by the tablet's date) and back every year: Holly (Christmas, Dec 1 to 31) 700, Yuki (winter, Dec 1 to the end of February) 700, Mochi (New Year sheep, Dec 15 to Jan 31) 800, Sakura (spring) 700, Natsu (summer) 700, Kabo (autumn) 800.
+- Limited edition, one at a time for 14 days each from Dec 21 2026, repeating: Robo Bolt 1,400, Kage (ninja) 1,200, Nova (astronaut) 1,500.
+- Dash Turbo on the Famous tab, 1,100: an original loud sports streamer (inspired by a living streamer, so own name and look, nothing of his copied).
+- A bought racer is kept for good. Out of season the Shop and the racer screen say when it comes back, Buy is refused and no coins are taken.
+- Racer screen: five tabs (Racers, Famous, Animals, Seasonal, Limited), a line explaining each new group, no "Coming soon" boxes. Guide Shop page has a Special racers section. Japanese words for all new text.
+- Code: look.animal (ears, muzzle, nose, whiskers, eye patches, horns, tail), look.robot, look.mask, look.headband, look.flowers, look.scarf, new hairstyles and emblems; SEASONS, LIMITED_ORDER, charSale(). Build script and tests: pino-kart-prototype/v42-special-racers. Undo: revert this commit.
