@@ -825,3 +825,13 @@ Moe: in a class race with about 22 students, some karts stayed at the start on t
 - All music (race and chase) goes through one music volume, turned down while a question card is open or a voice is reading. New buttons: "🎵 On/Off" in the top bar (hidden on students' class devices) and "🎵 Music: On/Off" on the teacher's bar. The choice is kept on each device (pinoKart.music.v1); Sound Off also silences the music.
 - Built by `patch38-music.py` in `pino-kart-prototype/v38-music/` (before and after copies of both pages and the demo). Checked with `tests/t-music.mjs` (14 checks) and `node --check`. Not heard on real speakers or tablets yet.
 - Undo: revert this commit.
+
+## One coin wallet shared with NH Interactive (Dec 23)
+- Moe's ask: students can spend the coins they have on NH Interactive in the Pino Kart shop. He picked "Share one wallet" and said yes to putting it live.
+- Both sites are on pinosensei.github.io, so on one tablet's browser Pino Kart uses NH Interactive's own coins (localStorage `adventureCoins`). No sign-in and no Firebase call from Pino Kart. NH Interactive keeps sending its usual reported copy to its Firebase, so the teacher dashboard sees the new number.
+- Race coins go into the shared wallet. The 500-a-day limit stays; its day count is in `pinoKart.nhDaily.v1`, which "Clear practice data" does not clear.
+- Once per device, the tablet's Practice Coins move into the shared wallet (`pinoKart.nhMerge.v1`). The shop, top bar and mode menu show one number, called coins.
+- Buying takes any Practice Coins left first, then the shared coins, under NH Interactive's own wallet lock (`nh-custom-wardrobe-wallet-v1`), never below zero. A purchase cut off half way is finished or undone on the next load (receipt `pinoKart.nhSpend.v1`).
+- NH Interactive got a small fix in the same change (nh-interactive-dev): it reads the saved coins again when its page is shown, gets focus or another tab changes them, so an old number is never saved over coins spent or earned in Pino Kart.
+- Code: `NH_COINS` (mode 'live'), `nhRead`, `nhWrite`, `shopBal`, `nhMergeOnce`, `capRead` near `wallet()`. Built by `patch39-nh-coins.py` (mode live) then `patch39b-shared.py` in `pino-kart-prototype/v39-nh-coins/`; tests `t-nhcoins.mjs` and `t-shared.mjs` pass on both pages. Not tried in a real browser or on tablets. New lines are English only in 日本語 mode; the How to play guide still describes Practice Coins.
+- Undo: revert this commit (and the NH Interactive one). Coins already moved, earned or spent stay in NH Interactive.

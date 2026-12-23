@@ -389,6 +389,7 @@ body.csopen .confetti{z-index:44}
 .shcoins small{display:block;font-size:11px;color:#7a6520;font-weight:700;letter-spacing:.02em}
 .shcoins.roll .coin{animation:shspin .5s linear infinite}
 .shcoins.shake{animation:shshake .5s}
+.nhtest{margin:6px 0 0;padding:8px 10px;border-radius:12px;background:#eef6ff;box-shadow:inset 0 0 0 2px #9cc8ff;font-size:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}.nhtest button{font:inherit;font-weight:800;padding:4px 10px;border-radius:999px;border:0;background:#fff;box-shadow:inset 0 0 0 2px #9cc8ff;cursor:pointer;margin-left:4px}
 @keyframes shspin{to{transform:rotateY(360deg)}}
 @keyframes shshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .shmodes{display:flex;gap:6px;background:#f1f5ff;border-radius:14px;padding:4px}
@@ -8772,9 +8773,9 @@ const PinoKartAPI = Object.freeze({
   // phase 9: shop and inventory (Practice Coins only; a live NH Interactive wallet would go through the bridge)
   openShop: category => openShop(category || null, null, 'shop'),
   openInventory: category => openShop(category || null, null, 'inv'),
-  get shop() { return Object.freeze({ currency: SHOP_CONFIG.currency.name, wallet: shopWallet().kind, catalogVersion: SHOP_CONFIG.catalogVersion, balance: wallet().coins, categories: SHOP_CATS.map(c => c.key), items: SHOP_ITEMS.map(it => Object.freeze({ id: it.sid, category: it.cat, name: it.name, rarity: it.rarity, price: it.price, starter: shopStarter(it), owned: invOwns(it.sid), equipped: shopEquipped(it) })) }); },
+  get shop() { return Object.freeze({ currency: SHOP_CONFIG.currency.name, wallet: shopWallet().kind, catalogVersion: SHOP_CONFIG.catalogVersion, balance: shopBal(), practiceCoins: wallet().coins, nhCoins: nhRead(), nhMode: NH_COINS.mode, categories: SHOP_CATS.map(c => c.key), items: SHOP_ITEMS.map(it => Object.freeze({ id: it.sid, category: it.cat, name: it.name, rarity: it.rarity, price: it.price, starter: shopStarter(it), owned: invOwns(it.sid), equipped: shopEquipped(it) })) }); },
   get inventory() { return SHOP_ITEMS.filter(it => invOwns(it.sid)).map(it => it.sid); },
-  buy: id => shopBuy(id).then(r => { const o = { ok: !!r.ok, reason: r.reason || null, balance: r.ok ? r.balance : wallet().coins }; if (r.need) o.need = r.need; return o; }),
+  buy: id => shopBuy(id).then(r => { const o = { ok: !!r.ok, reason: r.reason || null, balance: r.ok ? r.balance : shopBal() }; if (r.need) o.need = r.need; return o; }),
   equip: id => { const r = shopEquip(id); return { ok: !!r.ok, reason: r.reason || null }; },
   get characters() { return CHARS.map(c => Object.freeze({ id: c.id, name: c.name, kind: c.kind, personality: c.tag, tier: c.tier, price: c.price, owned: charOwned(c), selected: c.id === myCharId })); },
   get character() { return myCharId; },
@@ -8897,6 +8898,25 @@ const PracticeStore = Object.freeze({
 const prefs = () => Object.assign({ ghost: true }, PracticeStore.read('prefs.v1', {}));
 function setPref(k, v) { const p = prefs(); p[k] = v; PracticeStore.write('prefs.v1', p); }
 const wallet = () => { const w = PracticeStore.read('coins.v1', {}); return { coins: Math.max(0, Math.floor(+w.coins || 0)) }; };
+/* ---------- Dec 23: NH Interactive coins in the Pino Kart shop ----------
+   mode 'test': a pretend NH wallet (pinoKart.test.nhCoins.v1) for the preview; real NH coins are never read.
+   mode 'live': the student's own NH Interactive coins on this device (localStorage adventureCoins; both sites are on pinosensei.github.io).
+   Pino Kart never adds NH coins. It only takes them for a purchase the student confirms, after the Practice Coins run out.
+   Racing still earns Practice Coins only, with the same 500-a-day limit. */
+const NH_COINS = Object.freeze({ mode: 'live', key: 'live' === 'live' ? 'adventureCoins' : 'pinoKart.test.nhCoins.v1', receipt: 'pinoKart.nhSpend.v1', lock: 'nh-custom-wardrobe-wallet-v1' });
+const nhOn = () => NH_COINS.mode === 'live' || NH_COINS.mode === 'test';
+function nhRead() { if (!nhOn()) return 0; try { const v = localStorage.getItem(NH_COINS.key); if (v === null) return 0; const n = Number(v); return Number.isSafeInteger(n) && n >= 0 ? n : 0; } catch (e) { return 0; } }
+function nhWrite(n) { if (!nhOn() || !Number.isSafeInteger(n) || n < 0) return false; try { localStorage.setItem(NH_COINS.key, String(n)); return localStorage.getItem(NH_COINS.key) === String(n); } catch (e) { return false; } }
+function nhName() { if (NH_COINS.mode === 'test') return 'Test student'; try { const p = JSON.parse(localStorage.getItem('nhStudentRegistrationPreviewV1') || 'null'); return p && typeof p.firstName === 'string' ? p.firstName.slice(0, 20) : ''; } catch (e) { return ''; } }
+if (NH_COINS.mode === 'test') { try { if (localStorage.getItem(NH_COINS.key) === null) localStorage.setItem(NH_COINS.key, '1200'); } catch (e) { } }
+const shopBal = () => wallet().coins + nhRead();
+const shopSplit = price => { const k = Math.min(wallet().coins, price); return { kart: k, nh: price - k }; };
+const shopPayLine = price => { if (!nhOn() || !wallet().coins) return ''; const p = shopSplit(price); if (!p.nh) return ' Paid with Practice Coins.'; return ' Paid with ' + (p.kart ? coinStr(p.kart) + ' Practice Coins and ' : '') + coinStr(p.nh) + ' NH Interactive coins.'; };
+function shopCoinsBreak() {
+  if (!nhOn()) return; const b = $('shCoins'); if (!b) return; const sm = b.querySelector('small');
+  if (sm) sm.textContent = wallet().coins ? 'Practice ' + coinStr(wallet().coins) + ' · NH ' + coinStr(nhRead()) : 'Shared with NH Interactive';
+  b.setAttribute('aria-label', 'Your coins: ' + coinStr(wallet().coins) + ' Practice Coins and ' + coinStr(nhRead()) + ' NH Interactive coins');
+}
 /* ---------- Dec 18 (coins test): coins for every mode ----------
    Moe's plan: English pays more than winning, and everyone who finishes gets something.
    Everything goes through earnCoins: a daily limit per device and a first-game-of-the-day bonus.
@@ -8904,16 +8924,43 @@ const wallet = () => { const w = PracticeStore.read('coins.v1', {}); return { co
 const COIN_RULES = Object.freeze({ place: Object.freeze([50, 40, 30]), finish: 20, right: 5, win: 30, streak: 10, streakOf: 5, battleWin: 30, battleTry: 10, classSafe: 20, firstGame: 20, dailyMax: 500 });
 const coinDay = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const coinN = v => Math.max(0, Math.floor(+v || 0));
-function coinToday() { const r = PracticeStore.read('coins.v1', {}), o = r && typeof r === 'object' ? r : {}, same = o.day === coinDay(); return { earned: same ? coinN(o.today) : 0, first: same && !!o.first }; }
+// Dec 23 (Moe: "Share one wallet"): race coins go into the shared NH Interactive wallet too.
+const nhShared = () => nhOn();
+const NH_DAILY = 'pinoKart.nhDaily.v1', NH_MERGE = 'pinoKart.nhMerge.v1';
+const capRead = () => { if (!nhShared()) { const r = PracticeStore.read('coins.v1', {}); return r && typeof r === 'object' ? r : {}; } try { const v = JSON.parse(localStorage.getItem(NH_DAILY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+function nhMergeOnce() { // move this tablet's Practice Coins into the shared wallet, once
+  if (!nhShared()) return;
+  let m = null; try { m = JSON.parse(localStorage.getItem(NH_MERGE) || 'null'); } catch (e) { }
+  const pr = PracticeStore.read('coins.v1', {}), o = pr && typeof pr === 'object' ? pr : {}, pc = Math.max(0, Math.floor(+o.coins || 0));
+  if (m && m.done) return;
+  if (m && m.pending) { // cut off half way last time
+    const now = nhRead();
+    if (now === m.nhBefore + m.moved) { PracticeStore.write('coins.v1', { ...o, coins: 0 }); }
+    else if (now === m.nhBefore && pc === m.moved) { if (!nhWrite(now + pc)) return; PracticeStore.write('coins.v1', { ...o, coins: 0 }); }
+    m.pending = false; m.done = true; m.finishedOnReload = true; try { localStorage.setItem(NH_MERGE, JSON.stringify(m)); } catch (e) { }
+    return;
+  }
+  const day = o.day, rec = { pending: true, moved: pc, nhBefore: nhRead(), at: new Date().toISOString() };
+  try { if (localStorage.getItem(NH_DAILY) === null && day) localStorage.setItem(NH_DAILY, JSON.stringify({ day, today: coinN(o.today), first: !!o.first })); localStorage.setItem(NH_MERGE, JSON.stringify(rec)); } catch (e) { return; }
+  if (pc && !nhWrite(rec.nhBefore + pc)) { try { localStorage.removeItem(NH_MERGE); } catch (e) { } return; }
+  if (pc) PracticeStore.write('coins.v1', { ...o, coins: 0 });
+  rec.pending = false; rec.done = true; try { localStorage.setItem(NH_MERGE, JSON.stringify(rec)); } catch (e) { }
+}
+nhMergeOnce();
+function coinToday() { const o = capRead(), same = o.day === coinDay(); return { earned: same ? coinN(o.today) : 0, first: same && !!o.first }; }
 function earnCoins(lines, opt = {}) { // lines: [label, coins]; opt.game: a finished game (first-game bonus); opt.cls: Class Game on a student's own device
   if (CL.on && !opt.cls) return null; // the teacher's screen in the Class Game earns nothing
-  const day = coinDay(), r = PracticeStore.read('coins.v1', {}), o = r && typeof r === 'object' ? r : {}, same = o.day === day;
+  const day = coinDay(), o = capRead(), same = o.day === day;
   const L = lines.filter(x => x && coinN(x[1]) > 0).map(x => [x[0], coinN(x[1])]);
   let first = same && !!o.first;
   if (opt.game && !first) { L.push(['First game today', COIN_RULES.firstGame]); first = true; }
   const before = same ? coinN(o.today) : 0, want = L.reduce((a, x) => a + x[1], 0), room = Math.max(0, COIN_RULES.dailyMax - before), got = Math.min(want, room);
-  const coins = coinN(o.coins) + got;
-  PracticeStore.write('coins.v1', { ...o, coins, day, today: before + got, first });
+  let coins;
+  if (nhShared()) { // shared wallet: the coins go into NH Interactive coins; the day count stays in its own record
+    if (got && !nhWrite(nhRead() + got)) return null;
+    try { localStorage.setItem(NH_DAILY, JSON.stringify({ day, today: before + got, first })); } catch (e) { }
+    coins = shopBal();
+  } else { coins = coinN(o.coins) + got; PracticeStore.write('coins.v1', { ...o, coins, day, today: before + got, first }); }
   if (got) shopCoinsChanged();
   const res = Object.freeze({ lines: Object.freeze(L), want, got, cut: want - got, today: before + got, balance: coins });
   COINS.last = res; logEvent({ type: 'coins', got, cut: want - got });
@@ -9033,8 +9080,8 @@ function drawTrophyIcon(cv, medal, empty) {
 let clearArmed = 0;
 function trophyCount() { const t = PracticeStore.read('trophies.v1', {}), n = { gold: 0, silver: 0, bronze: 0 }; for (const c in t) for (const d in t[c]) if (n[t[c][d]] !== undefined) n[t[c][d]]++; return n; }
 function renderWallet() {
-  const w = wallet(), t = trophyCount(), tro = t.gold + t.silver + t.bronze;
-  $('wallet').innerHTML = '<span><i class="coin" aria-hidden="true"></i><b>' + coinStr(w.coins) + '</b> ' + coinWord(w.coins) + '</span><span><b>' + tro + '</b> troph' + (tro === 1 ? 'y' : 'ies') + (tro ? ' (' + ['gold', 'silver', 'bronze'].filter(k => t[k]).map(k => t[k] + ' ' + k).join(', ') + ')' : '') + '</span>';
+  const w = nhShared() ? { coins: shopBal() } : wallet(), t = trophyCount(), tro = t.gold + t.silver + t.bronze;
+  $('wallet').innerHTML = '<span><i class="coin" aria-hidden="true"></i><b>' + coinStr(w.coins) + '</b> ' + coinWord(w.coins) + '</span>' + (nhOn() && !nhShared() ? '<span>+ <b>' + coinStr(nhRead()) + '</b> NH Interactive coins</span>' : '') + '<span><b>' + tro + '</b> troph' + (tro === 1 ? 'y' : 'ies') + (tro ? ' (' + ['gold', 'silver', 'bronze'].filter(k => t[k]).map(k => t[k] + ' ' + k).join(', ') + ')' : '') + '</span>';
 }
 function renderModes() {
   const grid = $('mGrid'); grid.innerHTML = '';
@@ -9880,8 +9927,11 @@ const coinsRaw = () => { const r = PracticeStore.read('coins.v1', {}); return r 
   // a purchase that was cut off half way: finish it if the coins were taken, otherwise undo it
   if (INV.pending) {
     const p = INV.pending;
-    if (coinsRaw().lastTx === p.tx) { INV.log.push({ id: p.id, price: p.price, tx: p.tx, at: p.at, note: 'finished on reload' }); INV.recovered = 'finished'; }
-    else { INV.owned.delete(p.id); INV.recovered = 'undone'; }
+    const kDone = coinsRaw().lastTx === p.tx, nhP = coinN(p.nh);
+    let rc = null; try { rc = JSON.parse(localStorage.getItem(NH_COINS.receipt) || 'null'); } catch (e) { }
+    const nDone = !nhP || (rc && rc.tx === p.tx) || nhRead() === coinN(p.nhBefore) - nhP;
+    if (kDone && nDone) { INV.log.push({ id: p.id, price: p.price, tx: p.tx, at: p.at, kart: p.kart, nh: p.nh, note: 'finished on reload' }); INV.recovered = 'finished'; }
+    else { INV.owned.delete(p.id); INV.recovered = 'undone'; if (kDone && coinN(p.kart)) { const cr = coinsRaw(); PracticeStore.write('coins.v1', { ...cr, coins: coinN(cr.coins) + coinN(p.kart), lastTx: null }); } }
     INV.pending = null; invSave();
   }
 }
@@ -9901,7 +9951,7 @@ if (!INV.freeUndone) {
 const invOwns = sid => { const it = SHOP_ITEM[sid]; return !!it && (shopStarter(it) || INV.owned.has(sid) || INV.kept.has(sid)); };
 const shopEquipped = it => !!it && (it.cat === 'char' ? myCharId === it.ref : myKart[it.slot] === it.ref);
 const coinStr = n => Math.max(0, Math.floor(n || 0)).toLocaleString('en-US');
-const coinWord = n => n === 1 ? SHOP_CONFIG.currency.one : SHOP_CONFIG.currency.name;
+const coinWord = n => nhShared() ? (n === 1 ? 'coin' : 'coins') : n === 1 ? SHOP_CONFIG.currency.one : SHOP_CONFIG.currency.name;
 const newTx = () => 'tx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
 
 /* ---------- wallets ---------- */
@@ -9912,27 +9962,38 @@ function practiceBuy(it) {
   if (INV.pending) return { ok: false, reason: 'busy' };
   if (invOwns(it.sid)) return { ok: false, reason: 'owned' };
   const price = it.price; if (!Number.isInteger(price) || price < 0) return { ok: false, reason: 'price' };
-  const bal = wallet().coins;
+  const bal = shopBal();
   if (bal < price) return { ok: false, reason: 'funds', need: price - bal, balance: bal };
+  const sp = shopSplit(price), nhBefore = nhRead();
   const tx = newTx(), at = new Date().toISOString();
   // 1. write the item as owned, marked "pending" with the transaction id
-  INV.owned.add(it.sid); INV.pending = { tx, id: it.sid, price, at };
+  INV.owned.add(it.sid); INV.pending = { tx, id: it.sid, price, at, kart: sp.kart, nh: sp.nh, nhBefore };
   if (!invSave()) { INV.owned.delete(it.sid); INV.pending = null; return { ok: false, reason: 'save' }; }
   // 2. take the coins, stamped with the same transaction id
   const cr = coinsRaw(), now = Math.max(0, Math.floor(+cr.coins || 0));
-  if (now < price || !PracticeStore.write('coins.v1', { ...cr, coins: now - price, lastTx: tx })) {
+  if (now < sp.kart || !PracticeStore.write('coins.v1', { ...cr, coins: now - sp.kart, lastTx: tx })) {
     INV.owned.delete(it.sid); INV.pending = null; invSave();
-    return now < price ? { ok: false, reason: 'funds', need: price - now, balance: now } : { ok: false, reason: 'save' };
+    return now < sp.kart ? { ok: false, reason: 'funds', need: price - shopBal(), balance: shopBal() } : { ok: false, reason: 'save' };
+  }
+  // 2b. Dec 23: the rest comes from NH Interactive coins (read again right now, never below zero)
+  if (sp.nh) {
+    const nb = nhRead();
+    if (nb < sp.nh || !nhWrite(nb - sp.nh)) {
+      const c2 = coinsRaw(); PracticeStore.write('coins.v1', { ...c2, coins: coinN(c2.coins) + sp.kart, lastTx: null });
+      INV.owned.delete(it.sid); INV.pending = null; invSave();
+      return nb < sp.nh ? { ok: false, reason: 'funds', need: price - shopBal(), balance: shopBal() } : { ok: false, reason: 'save' };
+    }
+    try { localStorage.setItem(NH_COINS.receipt, JSON.stringify({ tx, id: it.sid, nh: sp.nh, before: nb, after: nb - sp.nh, at })); } catch (e) { }
   }
   // 3. done: clear the pending mark and keep a short receipt
-  INV.pending = null; INV.log.push({ id: it.sid, price, tx, at }); invSave();
-  return { ok: true, balance: now - price, tx };
+  INV.pending = null; INV.log.push({ id: it.sid, price, tx, at, kart: sp.kart, nh: sp.nh }); invSave();
+  return { ok: true, balance: shopBal(), tx, kart: sp.kart, nh: sp.nh };
 }
 const ShopWallets = Object.freeze({
   practice: Object.freeze({
     kind: 'practice', name: SHOP_CONFIG.currency.name,
     balance: async () => wallet().coins,
-    purchase: async it => practiceBuy(it)
+    purchase: async it => (nhOn() && shopSplit(it.price).nh && navigator.locks && navigator.locks.request) ? navigator.locks.request(NH_COINS.lock, () => practiceBuy(it)) : practiceBuy(it)
   }),
   // FUTURE (not used in this build): the student's NH Interactive wallet. The game only asks;
   // the dashboard's trusted backend checks the price and the balance, then deducts the coins and
@@ -10034,7 +10095,7 @@ function shopEnter(cat, sid, mode) {
   $('gSide').hidden = true; $('shopSide').hidden = false; $('garage').classList.add('shopmode'); document.body.classList.add('shopopen');
   $('gStage').setAttribute('aria-label', '3D preview: the item you pick is tried on your kart on the turning platform. Drag to spin it, scroll or pinch to zoom.');
   shopBuildUI();
-  SHOP.coinShown = wallet().coins; shopCoinsPaint(SHOP.coinShown);
+  SHOP.coinShown = shopBal(); shopCoinsPaint(SHOP.coinShown); shopCoinsBreak(); nhNote();
   $('shDev').hidden = !(SHOP_CONFIG.devTools && SHOP.dev);
   shopSetMode(mode || 'shop', true); shopSetCat(cat || SHOP.cat || 'body', sid, true);
   setTimeout(() => { if (!SHOP.on) return; const b = SHOP.cards.find(c => c.classList.contains('sel')) || SHOP.cards[0]; if (b) b.focus({ preventScroll: true }); }, 40);
@@ -10074,7 +10135,7 @@ function shopBuildUI() {
 function shopSetMode(m, quiet) {
   SHOP.mode = m === 'inv' ? 'inv' : 'shop';
   $('shTitle').textContent = SHOP.mode === 'inv' ? 'Inventory' : 'Pino Shop';
-  $('shSub').textContent = SHOP.mode === 'inv' ? 'Everything you own. Tap an item, then Equip.' : 'Unlock racers and kart parts with Practice Coins. Today you earned ' + coinToday().earned + ' of ' + COIN_RULES.dailyMax + '.';
+  $('shSub').textContent = SHOP.mode === 'inv' ? 'Everything you own. Tap an item, then Equip.' : (nhShared() ? 'Unlock racers and kart parts with your coins. Races today gave ' : 'Unlock racers and kart parts with Practice Coins. Today you earned ') + coinToday().earned + ' of ' + COIN_RULES.dailyMax + '.';
   for (const [id, v] of [['shModeShop', 'shop'], ['shModeInv', 'inv']]) { const b = $(id); b.classList.toggle('on', SHOP.mode === v); b.setAttribute('aria-selected', SHOP.mode === v); }
   if (!quiet) SFX.play('tick', .6);
   if (SHOP.on && !quiet) shopRender(true);
@@ -10146,7 +10207,7 @@ function shopCard(it, k) {
   return b;
 }
 function shopRefresh() {
-  const bal = wallet().coins, sel = SHOP.sel[SHOP.cat];
+  const bal = shopBal(), sel = SHOP.sel[SHOP.cat];
   for (const b of SHOP.cards) {
     const it = SHOP_ITEM[b.dataset.id], own = invOwns(it.sid), eq = shopEquipped(it), on = it.sid === sel;
     b.classList.toggle('owned', own); b.classList.toggle('eq', eq); b.classList.toggle('sel', on); b.classList.toggle('poor', !own && it.price > bal);
@@ -10159,7 +10220,7 @@ function shopRefresh() {
 }
 function shopInfo() {
   const it = SHOP_ITEM[SHOP.sel[SHOP.cat]]; if (!it) return;
-  const own = invOwns(it.sid), eq = shopEquipped(it), bal = wallet().coins, c = shopCat(it.cat);
+  const own = invOwns(it.sid), eq = shopEquipped(it), bal = shopBal(), c = shopCat(it.cat);
   let sub = '', extra = '';
   if (it.cat === 'char') sub = CHAR_BY[it.ref].tag;
   else if (it.slot === 'body') {
@@ -10171,8 +10232,8 @@ function shopInfo() {
   let status;
   if (eq) status = it.cat === 'char' ? 'You are racing as ' + it.name + '.' : 'On your kart now.';
   else if (own) status = (INV.kept.has(it.sid) ? 'Yours from before the shop opened. ' : shopStarter(it) ? 'Free starter item. ' : 'You own this. ') + 'Equip it any time for free.';
-  else if (it.price <= bal) status = 'Costs ' + coinStr(it.price) + ' ' + coinWord(it.price) + '. You will have ' + coinStr(bal - it.price) + ' left.';
-  else status = 'Costs ' + coinStr(it.price) + ' ' + coinWord(it.price) + '. You need ' + coinStr(it.price - bal) + ' more. Win races to earn Practice Coins.';
+  else if (it.price <= bal) status = 'Costs ' + coinStr(it.price) + ' ' + (nhOn() ? 'coins' : coinWord(it.price)) + '.' + shopPayLine(it.price) + ' You will have ' + coinStr(bal - it.price) + ' left.';
+  else status = 'Costs ' + coinStr(it.price) + ' ' + (nhOn() ? 'coins' : coinWord(it.price)) + '. You need ' + coinStr(it.price - bal) + ' more. ' + (nhOn() ? 'Win races or earn coins on NH Interactive.' : 'Win races to earn Practice Coins.');
   $('shInfo').innerHTML = '<div class="shih"><b>' + esc(it.name) + '</b><em class="r-' + it.rarity + '">' + RARITY[it.rarity].name + '</em></div><small>' + esc(c.name) + ' · ' + esc(sub) + '</small>' + extra + '<p>' + esc(status) + '</p>';
   const a = $('shAction'); a.className = 'go'; a.disabled = false;
   if (eq) { a.innerHTML = '✓ Equipped'; a.classList.add('done'); }
@@ -10185,7 +10246,7 @@ function shopAction() {
   const it = SHOP_ITEM[SHOP.sel[SHOP.cat]]; if (!it || SHOP.modal) return;
   if (shopEquipped(it)) { SFX.play('tick', .4); return; }
   if (invOwns(it.sid)) { shopDoEquip(it); return; }
-  if (it.price > wallet().coins) shopNotEnough(it); else shopAskBuy(it);
+  if (it.price > shopBal()) shopNotEnough(it); else shopAskBuy(it);
 }
 function shopDoEquip(it) {
   const r = shopEquip(it.sid);
@@ -10198,17 +10259,17 @@ function shopDoEquip(it) {
 /* ---------- purchase confirmation, not enough coins, celebration ---------- */
 function shopModalOpen(kind, it) {
   SHOP.modal = { kind, it };
-  const m = $('shModal'), bal = wallet().coins;
+  const m = $('shModal'), bal = shopBal();
   m.className = 'shmodal ' + kind + ' r-' + it.rarity; m.hidden = false;
   shopThumb(it, $('shmPic'));
   if (kind === 'buy') {
     $('shmT').textContent = 'Buy ' + it.name + '?';
-    $('shmD').textContent = RARITY[it.rarity].name + ' ' + shopCat(it.cat).one + '. You can equip it as often as you like after you buy it.';
+    $('shmD').textContent = RARITY[it.rarity].name + ' ' + shopCat(it.cat).one + '. You can equip it as often as you like after you buy it.' + shopPayLine(it.price);
     $('shmRow').innerHTML = '<div><span>Price</span><b><i class="coin" aria-hidden="true"></i>' + coinStr(it.price) + '</b></div><div><span>You have</span><b>' + coinStr(bal) + '</b></div><div><span>After</span><b>' + coinStr(bal - it.price) + '</b></div>';
     $('shmNo').hidden = false; $('shmNo').textContent = 'Cancel'; $('shmYes').textContent = 'Buy for ' + coinStr(it.price); $('shmYes').disabled = false;
   } else {
-    $('shmT').textContent = 'Not enough Practice Coins';
-    $('shmD').textContent = it.name + ' costs ' + coinStr(it.price) + '. You have ' + coinStr(bal) + ', so you need ' + coinStr(it.price - bal) + ' more. Win races, Grand Prix cups and Time Trials to earn Practice Coins.';
+    $('shmT').textContent = nhOn() ? 'Not enough coins' : 'Not enough Practice Coins';
+    $('shmD').textContent = it.name + ' costs ' + coinStr(it.price) + '. You have ' + coinStr(bal) + ', so you need ' + coinStr(it.price - bal) + ' more. Win races, Grand Prix cups and Time Trials to earn Practice Coins' + (nhOn() ? ', or earn coins on NH Interactive.' : '.');
     $('shmRow').innerHTML = '<div><span>Price</span><b><i class="coin" aria-hidden="true"></i>' + coinStr(it.price) + '</b></div><div><span>You have</span><b>' + coinStr(bal) + '</b></div><div class="need"><span>Still needed</span><b>' + coinStr(it.price - bal) + '</b></div>';
     $('shmNo').hidden = true; $('shmYes').textContent = 'OK'; $('shmYes').disabled = false;
   }
@@ -10248,9 +10309,19 @@ function shopCelebrate(it) {
 function shopCeleHide() { SHOP.celeT = 0; const el = $('shCele'); if (el) el.hidden = true; }
 
 /* ---------- coins ---------- */
+function nhNote() {
+  const side = $('shopSide'); if (!side || !nhOn()) return; const p = side.querySelector('p.note');
+  const who = nhName();
+  if (p) p.textContent = (who ? who + '’s ' : 'Your ') + 'coins are shared with NH Interactive: races add to them (up to ' + COIN_RULES.dailyMax + ' a day), and both shops spend the same coins.' + (NH_COINS.mode === 'test' ? ' Preview: the NH coins here are pretend coins for testing, not a real student’s.' : '');
+  if (NH_COINS.mode !== 'test' || $('nhTest')) return;
+  const d = document.createElement('div'); d.id = 'nhTest'; d.className = 'nhtest';
+  d.innerHTML = '<b>Preview only: pretend NH coins</b><span><button type="button" data-a="500">+500</button><button type="button" data-a="2000">+2,000</button><button type="button" data-a="0">Set to 0</button></span>';
+  d.onclick = e => { const a = e.target && e.target.dataset && e.target.dataset.a; if (a === undefined) return; nhWrite(a === '0' ? 0 : nhRead() + Number(a)); shopCoinsChanged(); shopRender(); };
+  if (p) p.after(d); else side.appendChild(d);
+}
 function shopCoinsPaint(n) { const e = $('shCoinNum'); if (e) e.textContent = coinStr(n); }
 function shopCoinsChanged() {
-  const n = wallet().coins, b = $('shBtnCoins'); if (b) b.textContent = coinStr(n);
+  const n = shopBal(), b = $('shBtnCoins'); if (b) b.textContent = coinStr(n); shopCoinsBreak();
   if (SHOP.on && SHOP.coinShown !== n) { SHOP.coinFrom = SHOP.coinShown; SHOP.coinT = 0; }
 }
 function shopDev(action) {
@@ -10385,7 +10456,7 @@ function shopPre() { // before the workshop is drawn: one small picture per fram
 }
 function shopPost(dt) {
   updateConfetti(dt);
-  const target = wallet().coins;
+  const target = shopBal();
   if (SHOP.coinShown !== target) {
     SHOP.coinT = Math.min(1, SHOP.coinT + dt / .9); const f = 1 - (1 - SHOP.coinT) ** 3;
     SHOP.coinShown = SHOP.coinT >= 1 ? target : Math.round(SHOP.coinFrom + (target - SHOP.coinFrom) * f);
