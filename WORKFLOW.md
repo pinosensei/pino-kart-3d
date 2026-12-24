@@ -866,3 +866,17 @@ Moe asked to fill the three locked "Coming soon" racer groups, and for a racer l
 - A bought racer is kept for good. Out of season the Shop and the racer screen say when it comes back, Buy is refused and no coins are taken.
 - Racer screen: five tabs (Racers, Famous, Animals, Seasonal, Limited), a line explaining each new group, no "Coming soon" boxes. Guide Shop page has a Special racers section. Japanese words for all new text.
 - Code: look.animal (ears, muzzle, nose, whiskers, eye patches, horns, tail), look.robot, look.mask, look.headband, look.flowers, look.scarf, new hairstyles and emblems; SEASONS, LIMITED_ORDER, charSale(). Build script and tests: pino-kart-prototype/v42-special-racers. Undo: revert this commit.
+
+## Treasure Cup: four adventure tracks (Dec 24)
+
+Moe asked for tracks in the spirit of Crash Team Racing, then said "Put it live". Every layout, name and model is Pino Kart's own (main page and class page).
+
+- Treasure Harbor (Normal): a crane swinging a crate over the waterfront, a long pier with rolling barrels, a boost jump to the lighthouse island, a sea cave with crystals and gold, beach crabs, and Smugglers' Alley shortcut.
+- Dino Valley (Hard): drive through a giant fossil ribcage, rolling boulders, steam geysers, a boost jump over a tar pit, a long-neck dinosaur swishing its tail across the road, and a hollow-log shortcut.
+- Robot Factory (Hard): a turbo conveyor (four pads in a row), a factory hall with three stamping presses, a jump over green goo, robot claws on gantries, electric zap plates, and a chicane alley shortcut.
+- Coral Reef (Expert): two glass tunnels, crabs, bubble vents, a boost jump over a deep trench, a ridge with no walls (fall = back on the road), a swinging anchor, and a shipwreck shortcut.
+- New Treasure Cup (Grand Prix) with these four tracks. Guide Start page has a "Treasure Cup tracks" section. Japanese words for all new text.
+- Moving hazards (`hazAdd`: swing, cross, stomp, jet) run from the game clock only, so the picture and the hit test agree on every device. Touching one spins you out (a shield blocks it, flying over it is safe, no hit question). On a Class Game tablet the student's own kart is tested there; the big screen tests only computer karts. Computer karts steer around the hazards they notice.
+- Tracks can list boost pads in set places (`padAt`). Old tracks are unchanged.
+- Tested in Node: races on each new track in every difficulty, the whole Treasure Cup, Time Trial, English Challenge, 2 Players, Class Game race, memory freed on track switch, Japanese words; earlier class, racer and guide tests give the same results as before. Not yet tried on real tablets.
+- Built by `patch43.py` in `pino-kart-prototype/v43-treasure-tracks/` (code in `src/`). Undo: revert this commit.
