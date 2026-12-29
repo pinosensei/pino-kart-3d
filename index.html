@@ -7689,7 +7689,7 @@ function csFrame(dt) {
   // camera framing: standing shows the whole body, the kart needs a wider view
   const k = CS.inKart ? 1 : 0; CS.camK = (CS.camK === undefined ? k : CS.camK + (k - CS.camK) * Math.min(1, dt * 4));
   const ck = CS.camK, w = Math.max(1, r.width), h = Math.max(1, r.height), asp = w / h, fit = asp < .75 ? .75 / asp : 1;
-  CS.cam.aspect = asp; CS.cam.position.set(0, 1.62 + ck * .6, (6.1 + ck * 2.3) * fit); CS.cam.lookAt(0, 1.12 + ck * -.1, 0); CS.cam.updateProjectionMatrix();
+  CS.cam.aspect = asp; CS.cam.position.set(0, 1.6 + ck * .6, (5.75 + ck * 2.4) * fit); CS.cam.lookAt(0, 1.06 + ck * -.1, 0); CS.cam.updateProjectionMatrix();
   csPortraitStep();
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.setClearColor('#ffffff', 1); renderer.clear();
   if (w > 2 && h > 2) {
