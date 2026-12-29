@@ -1084,6 +1084,8 @@ html[lang="ja"] body{line-break:strict}
   .bar .logo{width:30px;height:30px;font-size:19px;border-radius:10px}
   .bar .tabs{padding:3px;margin-left:auto}
   .bar .tabs button{min-height:32px;padding:0 9px;font-size:13px;white-space:nowrap}
+  html[lang="ja"] .bar .brand b{font-size:14px}
+  html[lang="ja"] .bar .tabs button{padding:0 6px;font-size:11px}
   .bar .right{margin-left:0;width:100%;justify-content:flex-start;gap:4px;flex-wrap:wrap}
   .bar .right>*{flex:0 0 auto}
   .bar .right button{min-height:32px;height:32px;padding:0 8px;font-size:12px;border-radius:11px;white-space:nowrap;box-shadow:0 3px 10px rgba(20,40,90,.16)}
@@ -6998,8 +7000,9 @@ function charUpdate(C, dt, I = {}) {
     P.pY = .016 * breath + bob * (.006 + sp * .01); P.pZ = 0; P.pRx = 0; P.pRy = 0; P.pRz = -lean * .25;
     // on turns and drifts the racer glances back over the shoulder, so the face shows from the chase camera
     const glance = THREE.MathUtils.clamp(s * 1.5 + d * 1.1, -2.1, 2.1);
-    P.cRx = .26 - .22 * b + .03 * breath + bob * (.012 + sp * .018); P.cRy = -glance * .3; P.cRz = -lean;
-    P.hRx = -.16 + .05 * b + bob2 * (.02 + sp * .03); P.hRy = -glance * .7 + (I.driving ? 0 : Math.sin(t * .55) * .2); P.hRz = -s * .08 - d * .06 + bob2 * .02;
+    A.chase = !!I.chase;
+    P.cRx = .26 - .22 * b + .03 * breath + bob * (.012 + sp * .018); P.cRy = A.chase ? -glance * .3 : s * .16 + d * .14; P.cRz = -lean;
+    P.hRx = -.16 + .05 * b + bob2 * (.02 + sp * .03); P.hRy = (A.chase ? -glance * .7 : s * .4 + d * .25) + (I.driving ? 0 : Math.sin(t * .55) * .2); P.hRz = -s * .08 - d * .06 + bob2 * .02;
     for (let i = 0; i < 2; i++) { wheelGrip(i, s, P.hand[i]); P.hPole[i].set(i ? -.8 : .8, -.55, -.3); P.foot[i].set(i ? -.15 : .15, -.08 - CHAR_SEAT_LIFT * .6, .5 - CHAR_SEAT_FWD * .5); P.fPole[i].set(i ? -.2 : .2, .7, .7); P.wrist[i] = 0; }
     P.tRx = -sp * .45 - b * .5 + Math.sin(t * (3 + sp * 9)) * (.05 + sp * .08); P.tRz = -s * .25 - d * .2;
   } else {
@@ -7128,7 +7131,7 @@ function charActPose(C, P, name, at, f, seated) {
     lerpK(P, 'eyes', .1, w); lerpK(P, 'mS', 1.85, w); lerpK(P, 'mW', .55, w); lerpK(P, 'browY', .024, w); lerpK(P, 'browT', -.3, w);
   } else if (name === 'turbo') { // wow! wide eyes, an open mouth and a stretch
     const w = env(f, .08, .5);
-    lerpK(P, 'cRx', -.28, w); lerpK(P, 'hRx', -.16, w); if (seated) { lerpK(P, 'cRy', -.5, w); lerpK(P, 'hRy', -1.35, w); } lerpK(P, 'eyes', 1.38, w); lerpK(P, 'mS', 2.05, w); lerpK(P, 'mW', .62, w); lerpK(P, 'browY', .03, w); lerpK(P, 'tRx', -1, w);
+    lerpK(P, 'cRx', -.28, w); lerpK(P, 'hRx', -.16, w); if (seated && C.an.chase) { lerpK(P, 'cRy', -.5, w); lerpK(P, 'hRy', -1.35, w); } lerpK(P, 'eyes', 1.38, w); lerpK(P, 'mS', 2.05, w); lerpK(P, 'mW', .62, w); lerpK(P, 'browY', .03, w); lerpK(P, 'tRx', -1, w);
     lerpK(P, 'sqY', 1.12, w); lerpK(P, 'sqX', .94, w); lerpK(P, 'sqZ', .94, w);
   } else if (name === 'moonwalk') { // Dex: a gliding moonwalk dance with one hand on the hat
     const w = env(f, .1, .2), cyc = at * 2.2, step = Math.sin(cyc * TAU), sway = Math.sin(cyc * Math.PI);
@@ -7346,7 +7349,7 @@ function playerCharTick(dt) {
   const sp = Math.min(1, Math.abs(K.speed) / MAXS), drv = driving() && !PODIUM, bo = Math.min(1, K.boostAmt || 0);
   if (drv && bo > .45 && !CHP.boosting) { CHP.boosting = true; if (!myChar.an.act) charPlay(myChar, 'turbo'); } else if (bo < .2) CHP.boosting = false;
   if (myChar.next && t >= myChar.next.at) { charLoop(myChar, myChar.next.loop); myChar.next = null; }
-  charUpdate(myChar, dt, drv ? { steer: K.steer, drift: K.drift || 0, boost: bo, speed: sp, driving: true, air: charAir(K, player.fx) } : { steer: mode === 'preview' ? K.steer * .6 : 0 });
+  charUpdate(myChar, dt, drv ? { steer: K.steer, drift: K.drift || 0, boost: bo, speed: sp, driving: true, chase: !camOverride, air: charAir(K, player.fx) } : { steer: mode === 'preview' ? K.steer * .6 : 0 });
 }
 // rivals while racing: called from poseAI (only when close enough to see them)
 function aiCharTick(r, dt, dCam) {
@@ -7355,7 +7358,7 @@ function aiCharTick(r, dt, dCam) {
   r.charT = t;
   if (C.next && t >= C.next.at) { charLoop(C, C.next.loop); C.next = null; }
   const s = r.s, sp = Math.min(1, Math.abs(s.speed) / MAXS);
-  charUpdate(C, dt, r.done ? { speed: sp * .3 } : { steer: s.steer * .55, drift: s.drift || 0, boost: Math.min(1, s.boost || 0), speed: sp, driving: true, air: charAir(s, r.fx) });
+  charUpdate(C, dt, r.done ? { speed: sp * .3 } : { steer: s.steer * .55, drift: s.drift || 0, boost: Math.min(1, s.boost || 0), speed: sp, driving: true, chase: !!(r.human && MP.split), air: charAir(s, r.fx) });
 }
 // rivals in screens where poseAI does not run (results, podium): idle and celebrate
 function charsAfter(dt) {
