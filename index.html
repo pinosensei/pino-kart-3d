@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Pino Kart racing demo: Class English Battle</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="claude:search" content="A 3D cartoon kart racing game prototype built with Three.js. Happy background music plays while you race, and on the teacher's screen during the class race. New jump tracks: ramps that launch karts into the air, bumps, gaps, air tricks and three harder courses (canyon, volcano with lava, roads in the sky) in a Jump Cup. Also English questions in races, Class Game chase, Class, Team and Solo English Battle, Classic Battle, 2 Players split screen, Grand Prix, Time Trial and a kart garage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -1073,6 +1075,56 @@ body:not(.csopen) .panel:not(.podium){animation:pnlin .2s ease-out}
 .langbtn{background:var(--pill);box-shadow:0 6px 18px rgba(20,40,90,.18);padding:0 12px;white-space:nowrap}
 html[lang="ja"] body{line-break:strict}
 .tbub{position:fixed;left:0;top:0;z-index:4;pointer-events:none;padding:5px 11px;border-radius:14px;background:#fff;color:#1d2340;font:800 16px/1.15 system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);white-space:nowrap;will-change:transform,opacity}.tbub:after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}.tbub.me{background:#ffe066}.tbub.me:after{border-top-color:#ffe066}
+/* Phone HUD: the top buttons wrap onto their own rows, and lap, place and the minimap sit below them. */
+@media (max-width:700px){
+  .bar{gap:5px;padding:max(6px,env(safe-area-inset-top)) 8px 4px;align-items:center}
+  .bar .brand{padding:3px 10px 3px 3px;gap:7px}
+  .bar .brand small{display:none}
+  .bar .brand b{font-size:17px}
+  .bar .logo{width:30px;height:30px;font-size:19px;border-radius:10px}
+  .bar .tabs{padding:3px;margin-left:auto}
+  .bar .tabs button{min-height:32px;padding:0 9px;font-size:13px;white-space:nowrap}
+  html[lang="ja"] .bar .brand b{font-size:14px}
+  html[lang="ja"] .bar .tabs button{padding:0 6px;font-size:11px}
+  .bar .right{margin-left:0;width:100%;justify-content:flex-start;gap:4px;flex-wrap:wrap}
+  .bar .right>*{flex:0 0 auto}
+  .bar .right button{min-height:32px;height:32px;padding:0 8px;font-size:12px;border-radius:11px;white-space:nowrap;box-shadow:0 3px 10px rgba(20,40,90,.16)}
+  .bar .right .gbtn,.bar .right .cbtn{padding:0 7px 0 3px;gap:4px}
+  .bar .right .gbtn canvas,.bar .right .cbtn canvas{width:26px;height:26px;flex:none;border-radius:8px}
+  .bar .right .cbtn span{display:inline;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+  .bar .right .shbtn{padding:0 8px 0 5px;gap:4px}
+  .bar .right .shbtn .coin{width:20px;height:20px}
+  .bar #fps{display:none}
+  .hud{top:var(--hudTop,128px);gap:4px;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 12px)}
+  .hud>div{padding:2px 8px;border-radius:12px;display:flex;flex-direction:column;justify-content:center}
+  .hud b{font-size:18px;white-space:nowrap}
+  .hud small{font-size:11px;line-height:1.15}
+  .hud button{min-height:32px;padding:0 8px;font-size:12px;border-radius:12px;white-space:nowrap}
+  .hud .gauge{padding:3px}
+  .dial{width:44px;height:44px}
+  .dial b{font-size:16px!important}
+  .dial small{font-size:9px!important}
+  .ihud{top:var(--ihudTop,184px);left:max(8px,env(safe-area-inset-left));right:max(86px,calc(env(safe-area-inset-right) + 78px));gap:7px;pointer-events:none}
+  .ihud>*{pointer-events:auto}
+  .ihud .slot{flex:none;width:52px;height:52px;border-radius:15px;border-width:3px}
+  .ihud .slot img{width:38px;height:38px}
+  .ihud .slot.empty::after{font-size:28px}
+  .ihud .slot .key{font-size:11px;line-height:18px;padding:0 5px}
+  .istat{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px}
+  .istat>div{padding:1px 8px;font-size:12px;border-radius:12px;min-height:24px}
+  .istat .place b{font-size:17px}
+  .istat .place small{font-size:11px}
+  .istat .coins img{width:16px;height:16px}
+  .istat .coins b{font-size:15px}
+  .istat .eq{gap:4px}
+  .istat .eq b{font-size:15px}
+  .istat .eq small{font-size:11px}
+  .istat .eq .ei{font-size:10px;padding:1px 4px}
+  .mini{top:var(--ihudTop,184px);right:max(8px,env(safe-area-inset-right));width:70px;height:70px}
+  .toast{top:var(--toastTop,270px);width:max-content;max-width:88vw;font-size:14px;padding:6px 12px}
+  .rqwarn,.tdelta{top:var(--toastTop,270px)}
+  .rqwarn{width:max-content;max-width:92vw}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -1596,6 +1648,7 @@ setTimeout(function(){if(!window.__pinoStarted){var m=document.getElementById('l
   Object.assign(DICT, {"Practice race: your coins go into the coins you share with NH Interactive on this device.": "練習レース：コインは、この端末でNH Interactiveと共通のコインに入ります。", "Trophies, cup progress and records stay on this device only. Your coins are shared with NH Interactive, and clearing practice data never takes them away. Clearing practice data also keeps what you unlocked in the shop.": "トロフィー、カップの進み具合、記録はこの端末だけに残ります。コインはNH Interactiveと共通で、練習データを消してもへりません。ショップで手に入れたものも残ります。", "Only Player 1’s coins are kept: they go into the coins shared with NH Interactive. Everything else is saved on this device only, not to student accounts.": "コインがもらえるのはプレイヤー1だけで、NH Interactiveと共通のコインに入ります。ほかのものはこの端末だけに保存され、生徒のアカウントには保存されません。", "Practice championship: trophies stay on this device only. Coins go into the coins shared with NH Interactive.": "練習の選手権：トロフィーはこの端末だけに残ります。コインはNH Interactiveと共通のコインに入ります。", "Your coins": "あなたのコイン", "Shared with NH Interactive": "NH Interactiveと共通", "Not enough coins": "コインが足りません", "coins": "コイン", "coin": "コイン", "Paid with Practice Coins.": "練習コインで支払います。", "Preview only: pretend NH coins": "プレビューだけ：テスト用のNHコイン", "Set to 0": "0にする"});
   TPL.unshift.apply(TPL, [["Your coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins.", "あなたのコインはNH Interactiveと共通だよ。レースでふえて（1日{1}まで）、どちらのショップでも同じコインを使えるよ。"], ["Your coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins. Preview: the NH coins here are pretend coins for testing, not a real student’s.", "あなたのコインはNH Interactiveと共通だよ。レースでふえて（1日{1}まで）、どちらのショップでも同じコインを使えるよ。プレビュー：ここのNHコインはテスト用で、本物の生徒のコインではありません。"], ["{k}’s coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins.", "{1}さんのコインはNH Interactiveと共通だよ。レースでふえて（1日{2}まで）、どちらのショップでも同じコインを使えるよ。"], ["{k}’s coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins. Preview: the NH coins here are pretend coins for testing, not a real student’s.", "{1}さんのコインはNH Interactiveと共通だよ。レースでふえて（1日{2}まで）、どちらのショップでも同じコインを使えるよ。プレビュー：ここのNHコインはテスト用で、本物の生徒のコインではありません。"], ["Unlock racers and kart parts with your coins. Races today gave {n} of {n}.", "コインでレーサーやカートのパーツを手に入れよう。今日のレースでもらったコイン：{1}/{2}。"], ["Costs {n} coin(s). You will have {n} left.", "{1}コイン。買うとのこり{2}になります。"], ["Costs {n} coin(s). You need {n} more. Win races or earn coins on NH Interactive.", "{1}コイン。あと{2}必要です。レースに勝つか、NH Interactiveでコインをかせごう。"], ["Costs {n} coin(s). Paid with {n} Practice Coins and {n} NH Interactive coins. You will have {n} left.", "{1}コイン。練習コイン{2}とNH Interactiveのコイン{3}で支払います。買うとのこり{4}になります。"], ["Costs {n} coin(s). Paid with {n} NH Interactive coins. You will have {n} left.", "{1}コイン。NH Interactiveのコイン{2}で支払います。買うとのこり{3}になります。"], ["{*} costs {n}. You have {n}, so you need {n} more. Win races, Grand Prix cups and Time Trials, or play NH Interactive, to earn more coins.", "{1}は{2}コイン。持っているのは{3}なので、あと{4}必要です。レース、グランプリ、タイムアタックやNH Interactiveでコインをかせごう。"], ["🪙 +{n} coin(s)", "🪙 +{1} コイン"], ["🪙 +{n} coin(s): your class escaped together!", "🪙 +{1} コイン：クラスみんなでにげきった！"], ["Your coins: {n} Practice Coins and {n} NH Interactive coins", "あなたのコイン：練習コイン{1}、NH Interactiveのコイン{2}"], ["Practice {n}", "練習 {1}"], ["NH {n}", "NH {1}"], ["+ {n} NH Interactive coins", "＋ NH Interactiveのコイン {1}"], ["+{n}", "+{1}"]]);
   // Dec 23 (phase 42): special racers
+  Object.assign(DICT, {"Moonwalk": "ムーンウォーク", "Eureka": "ひらめいた！"});
   Object.assign(DICT, {"★ Famous": "★ 有名人", "🐾 Animals": "🐾 動物", "❄ Seasonal": "❄ 季節", "💎 Limited": "💎 限定", "Animal mascots are always in the Shop.": "動物マスコットはいつでもショップにあるよ。", "Seasonal racers are in the Shop only in their season, and they come back every year. If you buy one, it is yours for good.": "季節のレーサーは、その季節の間だけショップに出るよ。毎年もどってくるよ。買ったら、ずっと自分のものだよ。", "Limited edition racers take turns: one at a time, for two weeks each. If you buy one, it is yours for good.": "限定版のレーサーは順番に出るよ。1人ずつ、2週間ずつ。買ったら、ずっと自分のものだよ。", "You can still try them on here.": "ここで試してみることはできるよ。", "Christmas racer: in the Shop until December 31.": "クリスマスのレーサー：12月31日までショップにあるよ。", "New Year racer: in the Shop until January 31.": "お正月のレーサー：1月31日までショップにあるよ。", "Winter racer: in the Shop until the end of February.": "冬のレーサー：2月の終わりまでショップにあるよ。", "Spring racer: in the Shop until May 31.": "春のレーサー：5月31日までショップにあるよ。", "Summer racer: in the Shop until August 31.": "夏のレーサー：8月31日までショップにあるよ。", "Autumn racer: in the Shop until November 30.": "秋のレーサー：11月30日までショップにあるよ。", "Christmas racer: back in the Shop in December.": "クリスマスのレーサー：12月にショップにもどってくるよ。", "New Year racer: back in the Shop in December.": "お正月のレーサー：12月にショップにもどってくるよ。", "Winter racer: back in the Shop in December.": "冬のレーサー：12月にショップにもどってくるよ。", "Spring racer: back in the Shop in March.": "春のレーサー：3月にショップにもどってくるよ。", "Summer racer: back in the Shop in June.": "夏のレーサー：6月にショップにもどってくるよ。", "Autumn racer: back in the Shop in September.": "秋のレーサー：9月にショップにもどってくるよ。", "Back in December": "12月にもどる", "Back in March": "3月にもどる", "Back in June": "6月にもどる", "Back in September": "9月にもどる", "🐾 Special racers": "🐾 特別なレーサー", "Seasonal racers are in the Shop only in their season. They come back every year.": "季節のレーサーは、その季節の間だけショップに出るよ。毎年もどってくるよ。", "Limited edition racers take turns, one at a time, for two weeks each.": "限定版のレーサーは順番に、1人ずつ2週間ずつ出るよ。", "A racer you buy is yours for good, even after their season ends.": "買ったレーサーは、季節が終わってもずっと自分のものだよ。", "Loyal shiba pup": "忠実な柴犬の子犬", "Hoppy bunny": "ぴょんぴょんウサギ", "Clever black cat": "かしこい黒ネコ", "Gentle panda": "やさしいパンダ", "Speedy fox": "すばやいキツネ", "Santa's speedy helper": "サンタのすばやいお手伝い", "Snow day champ": "雪の日のチャンピオン", "Lucky New Year sheep": "お正月の幸運のヒツジ", "Cherry blossom racer": "桜のレーサー", "Summer festival star": "夏祭りのスター", "Pumpkin patch prankster": "カボチャ畑のいたずらっ子", "Turbo robot": "ターボロボット", "Shadow ninja": "影の忍者", "Space explorer": "宇宙探検家", "A happy shiba dog who wags his curly tail at every finish line.": "ゴールするたびにくるんとしたしっぽをふる、元気な柴犬。", "A quick little bunny who hops over every bump and loves carrot cake.": "どんなでこぼこもぴょんととびこえる、すばしっこい小さなウサギ。キャロットケーキが大好き。", "A sly black cat who sneaks past on the inside of every corner.": "どのカーブでも内側からそっと追いこす、ずるがしこい黒ネコ。", "A sleepy panda who wakes up fast when the lights turn green. Loves bamboo snacks.": "いつもねむそうだけど、信号が青になるとすぐ目をさますパンダ。竹のおやつが大好き。", "A clever fox from a mountain shrine who knows every shortcut.": "山の神社から来た、どんな近道も知っているかしこいキツネ。", "Delivers presents on four wheels and sings songs on every straight.": "4つのタイヤでプレゼントをとどけて、まっすぐな道では歌を歌う。", "Builds the biggest snowman in town, then races home for hot cocoa.": "町でいちばん大きな雪だるまを作って、ホットココアを飲みに家まで走って帰る。", "A fluffy sheep for the New Year. 2027 is the Year of the Sheep, so Mochi brings luck to every race.": "お正月のふわふわのヒツジ。2027年はひつじ年だから、モチはどのレースにも幸運を運んでくるよ。", "Races under the cherry blossoms and leaves a trail of pink petals.": "桜の下を走って、ピンクの花びらを残していく。", "Loves fireworks, shaved ice and racing to the summer festival.": "花火とかき氷と、夏祭りまで走るのが大好き。", "Wears his lucky pumpkin hat all autumn and loves Halloween treats.": "秋の間ずっと幸運のカボチャのぼうしをかぶっていて、ハロウィンのおかしが大好き。", "A friendly robot built in a school science club. Runs on sunshine and right answers.": "学校の科学クラブで作られた、やさしいロボット。太陽の光と正しい答えで動く。", "A quiet ninja who appears from nowhere and vanishes over the finish line.": "どこからともなく現れて、ゴールラインのむこうに消える、物静かな忍者。", "Trained on the Moon, where karts jump six times higher. Dreams of racing on Mars.": "カートが6倍高くジャンプする月で訓練をした。火星でレースするのが夢。", "Super-hyper streamer": "超ハイテンションな配信者", "A cartoon sports streamer who is always loud, always running and always cheering. He races like he is chasing a world record.": "いつも声が大きくて、いつも走って、いつも応援しているマンガのスポーツ配信者。世界記録をねらうようにレースする。", "Turbo mode, let's GO!": "ターボモード、行くぞ！", "Woof! Let's go!": "ワン！行こう！", "Hop, hop, hooray!": "ぴょん、ぴょん、やったー！", "I always land on my feet!": "いつもちゃんと着地するよ！", "Bamboo boost!": "竹ブースト！", "Kon kon, catch me!": "コンコン、つかまえてごらん！", "Ho ho, here I go!": "ホッホー、行くよ！", "Snow way you can catch me!": "雪みたいにすべって、だれもつかまえられないよ！", "Happy New Year, let's go!": "あけましておめでとう、行こう！", "Spring is in the air!": "春が来たよ！", "Summer festival, full speed!": "夏祭りへ、全速力！", "Trick or treat, you can't beat me!": "トリック・オア・トリート、ぼくには勝てないよ！", "Beep boop, top speed!": "ピポパポ、最高速度！", "Swift and silent!": "すばやく、静かに！", "Ready for liftoff!": "発射じゅんびOK！"});
   TPL.unshift.apply(TPL, [["Limited edition racer in the Shop now: {*}.", "今ショップにある限定版のレーサー：{1}。"], ["{*} No coins were taken.", "{1} コインはへっていません。"], ["Limited edition: in the Shop until Jan {n}.", "限定版：1月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jan {n} for two weeks.", "限定版：1月{1}日から2週間ショップに出るよ。"], ["From Jan {n}", "1月{1}日から"], ["Limited edition: in the Shop until Feb {n}.", "限定版：2月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Feb {n} for two weeks.", "限定版：2月{1}日から2週間ショップに出るよ。"], ["From Feb {n}", "2月{1}日から"], ["Limited edition: in the Shop until Mar {n}.", "限定版：3月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Mar {n} for two weeks.", "限定版：3月{1}日から2週間ショップに出るよ。"], ["From Mar {n}", "3月{1}日から"], ["Limited edition: in the Shop until Apr {n}.", "限定版：4月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Apr {n} for two weeks.", "限定版：4月{1}日から2週間ショップに出るよ。"], ["From Apr {n}", "4月{1}日から"], ["Limited edition: in the Shop until May {n}.", "限定版：5月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from May {n} for two weeks.", "限定版：5月{1}日から2週間ショップに出るよ。"], ["From May {n}", "5月{1}日から"], ["Limited edition: in the Shop until Jun {n}.", "限定版：6月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jun {n} for two weeks.", "限定版：6月{1}日から2週間ショップに出るよ。"], ["From Jun {n}", "6月{1}日から"], ["Limited edition: in the Shop until Jul {n}.", "限定版：7月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jul {n} for two weeks.", "限定版：7月{1}日から2週間ショップに出るよ。"], ["From Jul {n}", "7月{1}日から"], ["Limited edition: in the Shop until Aug {n}.", "限定版：8月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Aug {n} for two weeks.", "限定版：8月{1}日から2週間ショップに出るよ。"], ["From Aug {n}", "8月{1}日から"], ["Limited edition: in the Shop until Sep {n}.", "限定版：9月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Sep {n} for two weeks.", "限定版：9月{1}日から2週間ショップに出るよ。"], ["From Sep {n}", "9月{1}日から"], ["Limited edition: in the Shop until Oct {n}.", "限定版：10月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Oct {n} for two weeks.", "限定版：10月{1}日から2週間ショップに出るよ。"], ["From Oct {n}", "10月{1}日から"], ["Limited edition: in the Shop until Nov {n}.", "限定版：11月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Nov {n} for two weeks.", "限定版：11月{1}日から2週間ショップに出るよ。"], ["From Nov {n}", "11月{1}日から"], ["Limited edition: in the Shop until Dec {n}.", "限定版：12月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Dec {n} for two weeks.", "限定版：12月{1}日から2週間ショップに出るよ。"], ["From Dec {n}", "12月{1}日から"]]);
   // Dec 24 (phase 43): adventure tracks
@@ -4740,7 +4793,7 @@ blob.position.y = .06; blob.renderOrder = 1; kart.add(blob);
 
 /* ---------- exhaust puffs ---------- */
 const PUFFS = 170;
-const puffMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.16, 10, 7), lam('#eef0f5', { transparent: true, opacity: .8, depthWrite: false }), PUFFS);
+const puffMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.16, 10, 7), lam('#eef0f5', { transparent: true, opacity: .52, depthWrite: false }), PUFFS);
 puffMesh.frustumCulled = false;
 const puffs = [...Array(PUFFS)].map(() => ({ p: new V3(), v: new V3(), life: 1, max: 1, size: 1 }));
 let puffI = 0, puffAcc = 0, smokeAcc = 0, sparkAcc = 0;
@@ -5042,6 +5095,21 @@ function updateDrive(dt) {
   $('lap').textContent = 'Lap ' + K.lap;
   $('lapT').textContent = fmt(t - K.lapStart) + (K.best ? ' · best ' + fmt(K.best) : '');
 }
+const _ccF = new V3(), _ccT = new V3();
+function chaseCam(cam, s, goal, look, dt) {
+  const sp = Math.min(1, Math.abs(s.speed) / MAXS), b = s.boostAmt || 0, air = s.air || 0;
+  const f = _ccF.set(Math.sin(s.heading), 0, Math.cos(s.heading)), tall = cam.aspect < .8 && !MP.split;
+  // a gentle swing to the outside of a turn, so the kart stays near the middle of the screen
+  const turn = THREE.MathUtils.clamp((s.steer || 0) * .7 + (s.drift || 0) * .6, -1, 1), side = -turn * (tall ? 1.2 : 2.3);
+  goal.copy(s.pos).addScaledVector(f, -((tall ? 6.0 : 5.2) + sp * 1.2 + b * 1.1));
+  goal.x += f.z * side; goal.z -= f.x * side;
+  goal.y += (tall ? 3.7 : 3.35) + sp * .25 - b * .15 + Math.max(0, air) * .8;
+  cam.position.lerp(goal, 1 - Math.exp(-dt * 5));
+  if (cam.position.y < .8) cam.position.y = .8;
+  _ccT.copy(s.pos).addScaledVector(f, (tall ? 3.4 : 3.2) - Math.abs(turn) * .8);
+  _ccT.y += (tall ? 1.1 : 1.15) + Math.max(-3, air) * .9;
+  look.lerp(_ccT, 1 - Math.exp(-dt * 10));
+}
 let gaugeP = -1;
 function afterPlayerStep(dt) {
   const F = player.fx;
@@ -5050,11 +5118,8 @@ function afterPlayerStep(dt) {
   fwd.set(Math.sin(K.heading), 0, Math.cos(K.heading));
   const sp = Math.min(1, Math.abs(K.speed) / MAXS), b = K.boostAmt;
   if (!camOverride) {
-    // chase camera (pulls back and widens during a boost)
-    camGoal.copy(K.pos).addScaledVector(fwd, -(6.4 + sp * 1.6 + b * 1.3)).add(tmp2.set(0, 2.6 + sp * .4 - b * .2 + Math.max(0, K.air || 0) * .8, 0));
-    camera.position.lerp(camGoal, 1 - Math.exp(-dt * 5));
-    if (camera.position.y < .8) camera.position.y = .8;
-    lookAt.lerp(tmp2.copy(K.pos).addScaledVector(fwd, 3.5).add(tmp.set(0, 1 + Math.max(-3, K.air || 0) * .9, 0)), 1 - Math.exp(-dt * 10));
+    // chase camera (pulls back and widens during a boost): a little higher, so the racer's head and shoulders show
+    chaseCam(camera, K, camGoal, lookAt, dt);
     camera.lookAt(lookAt);
     const fov = 55 + sp * 14 + b * 10; if (Math.abs(camera.fov - fov) > .05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * (b > .05 ? 6 : 3)); camera.updateProjectionMatrix(); }
   }
@@ -5090,7 +5155,8 @@ function updateKart(dt) {
   for (const w of wheels) { w.spin.rotation.x += v * dt / w.r * (K.drift && !w.front ? 1.25 : 1); if (w.front) w.pivot.rotation.y += (frontAng - w.pivot.rotation.y) * Math.min(1, dt * 12); }
   steerWheel.rotation.z = -K.steer * 1.5;
   const sp = Math.min(1, Math.abs(K.speed) / MAXS);
-  chassis.rotation.z += ((K.steer * .07 + K.drift * .05) * sp - chassis.rotation.z) * Math.min(1, dt * 6);
+  const leanSp = Math.min(1, sp * 2.2); // lean shows at everyday speeds and grows near top speed
+  chassis.rotation.z += ((K.steer * .13 + K.drift * .1) * leanSp - chassis.rotation.z) * Math.min(1, dt * 7);
   chassis.rotation.x += (THREE.MathUtils.clamp(-K.accel * .004, -.05, .05) - chassis.rotation.x) * Math.min(1, dt * 5);
   chassis.position.y = .012 * Math.sin(t * 38) * (.25 + sp) + .01 * Math.sin(t * 7.3) * sp;
   head.rotation.y = K.steer * .32 + (mode === 'preview' ? Math.sin(t * .6) * .15 : 0);
@@ -5110,18 +5176,18 @@ function updateKart(dt) {
     puffAcc -= 1;
     for (const m of exhaustTips) {
       m.getWorldPosition(tmp);
-      emitPuff(tmp, tmp2.copy(fwd).multiplyScalar(-1.2 + K.speed * .55).add(new V3(rr(-.3, .3), rr(.6, 1.1), rr(-.3, .3))), 1, rr(.6, 1.0), garPuffCol());
+      emitPuff(tmp, tmp2.copy(fwd).multiplyScalar(-1.2 + K.speed * .55).add(new V3(rr(-.3, .3), rr(.6, 1.1), rr(-.3, .3))), .8, rr(.55, .9), garPuffCol());
     }
   }
   // drift: tire smoke from the rear wheels and sparks that change color as the charge grows
   if (driving() && K.drift) {
     const right = tmp2.set(-fwd.z, 0, fwd.x), out = K.drift;
-    smokeAcc += dt * (fast ? 9 : 18);
+    smokeAcc += dt * (fast ? 6 : 11);
     while (smokeAcc > 1) {
       smokeAcc -= 1;
       for (const w of wheels) if (!w.front) {
-        w.pivot.getWorldPosition(tmp); tmp.y = .14;
-        emitPuff(tmp, new V3(rr(-.6, .6), rr(.35, .9), rr(-.6, .6)).addScaledVector(right, out * rr(.8, 2)).addScaledVector(fwd, K.speed * .18), 1.5, rr(.7, 1.1));
+        w.pivot.getWorldPosition(tmp); tmp.y = .12;
+        emitPuff(tmp, new V3(rr(-.45, .45), rr(.25, .7), rr(-.45, .45)).addScaledVector(right, out * rr(.5, 1.3)).addScaledVector(fwd, K.speed * .14), .72, rr(.45, .75));
       }
     }
     sparkAcc += dt * (K.lvl ? (fast ? 26 : 44) : (fast ? 6 : 10));
@@ -5143,7 +5209,7 @@ function updateKart(dt) {
   for (let k = 0; k < PUFFS; k++) {
     const q = puffs[k];
     if (q.life < q.max) { q.life += dt; q.p.addScaledVector(q.v, dt); q.v.multiplyScalar(1 - dt * 1.5); }
-    const f = q.life / q.max, s = q.life < q.max ? (.4 + f * 1.8) * (1 - f * f) * q.size : 0;
+    const f = q.life / q.max, s = q.life < q.max ? (.32 + f * 1.15) * (1 - f * f) * q.size : 0;
     M4.compose(q.p, Q.identity(), tmp.set(s, s, s)); puffMesh.setMatrixAt(k, M4);
   }
   puffMesh.instanceMatrix.needsUpdate = true;
@@ -6514,13 +6580,14 @@ function buildFace(P, look) {
   // head, ears, neck
   if (look.robot) P.add('m', cBox(q, .66, .6, .62, .16), CB.head, sk, P.hc([0, 0, 0]), [fw, 1, 1]); // Dec 23 (phase 42): a robot's head is a rounded box
   else P.add('m', cS(q, 32, 24), CB.head, sk, P.hc([0, 0, 0]), [.34 * fw, .32, .328]);
-  if (!look.animal && !look.robot) for (const s of [-1, 1]) P.add('m', cS(q, 12, 9), CB.head, sk, P.hc([s * .33 * fw, -.04, -.01]), [.04, .075, .06]);
-  P.add('m', cCyl(q, .078, .085, .16), CB.chest, sk, [0, .44, 0]);
+  if (!look.animal && !look.robot) for (const s of [-1, 1]) P.add('m', cS(q, 12, 9), CB.head, sk, P.hc([s * .33 * fw, -.04, -.01]), [.046, .082, .066]);
+  P.add('m', cCyl(q, .082, .09, .16), CB.chest, sk, [0, .44, 0]);
   // nose
   const nose = { button: [.034, 1, .85], small: [.026, 1, .8], round: [.044, 1, .85], wide: [.042, 1.4, .8] }[look.nose || 'button'];
   if (!look.animal && !look.robot) P.add('m', cS(q, 12, 9), CB.head, new THREE.Color(sk).getHSL({}).l > .55 ? mixC(sk, '#d9806e', .2) : shade(sk, .86), P.hc([0, -.075, .322]), [nose[0] * nose[1], nose[0] * .85, nose[0] * nose[2]]);
   // cheeks and freckles
-  if (look.cheeks > 0) for (const s of [-1, 1]) P.add('m', cS(q, 12, 8), CB.head, mixC(sk, '#ff6f8a', .25 + .3 * look.cheeks), P.hc([s * .195 * fw, -.115, .262]), [.058, .036, .02], [0, s * .62, 0]);
+  if (!look.animal && !look.robot && !look.mask) for (const s of [-1, 1]) P.add('m', cS(q, 16, 12), CB.head, sk, P.hc([s * .17 * fw, -.12, .17]), [.12, .1, .11]); // rounder cheeks
+  if (!look.robot && !look.mask) { const ck = Math.max(look.cheeks || 0, look.animal ? 0 : .3); if (ck > 0) for (const s of [-1, 1]) P.add('m', cS(q, 12, 8), CB.head, mixC(sk, '#ff6f8a', .25 + .3 * ck), P.hc([s * .2 * fw, -.12, look.animal ? .262 : .272]), [.07, .046, .022], [0, s * .62, 0]); }
   if (look.freckles && full) for (const s of [-1, 1]) for (const [x, y] of [[.15, -.075], [.19, -.06], [.225, -.085], [.175, -.1]]) {
     const z = Math.sqrt(Math.max(0, .328 * .328 - x * x - y * y)) + .004; P.add('m', cS(q, 6, 4), CB.head, look.freckles, P.hc([s * x * fw, y, z]), .011);
   }
@@ -6534,13 +6601,13 @@ function buildFace(P, look) {
   for (const s of [-1, 1]) {
     const yaw = s * .33, n = new V3(Math.sin(yaw), 0, Math.cos(yaw)), c0 = P.hc([s * .125 * fw, -.02, .287], CB.eyes);
     const at = d => [c0[0] + n.x * d, c0[1], c0[2] + n.z * d], rot = [0, yaw, 0];
-    P.add('g', cS(q, 18, 14), CB.eyes, '#ffffff', at(0), [.086 * sz * shp[0], .086 * sz * shp[1], .044], rot);
-    P.add('g', cS(q, 16, 12), CB.eyes, E.col || '#3a2a1a', at(.016), [.058 * sz, .058 * sz * shp[1], .036], rot);
-    P.add('g', cS(q, 12, 9), CB.eyes, '#14111c', at(.026), [.034 * sz, .036 * sz * shp[1], .028], rot);
-    P.add('s', cS(q, 8, 6), CB.eyes, '#ffffff', [at(.05)[0] + s * -.006 + .016, at(.05)[1] + .025 * sz, at(.05)[2]], [.019 * sz, .021 * sz, .01], rot);
-    if (full) P.add('s', cS(q, 6, 4), CB.eyes, '#ffffff', [at(.05)[0] - .02, at(.05)[1] - .025 * sz, at(.05)[2]], [.009, .009, .006], rot);
-    if (E.shape === 'sharp' || E.shape === 'bold') P.add('m', cCap(q, .012, .12 * sz), CB.eyes, '#2a1f2a', [c0[0] + n.x * .02, c0[1] + .074 * sz * shp[1], c0[2] + n.z * .02], 1, [0, yaw, Math.PI / 2 + s * .12, 'YXZ']);
-    if (E.lashes) for (const k of [0, 1]) P.add('m', cCap(q, .009, .045), CB.eyes, '#231a26', [c0[0] + s * (.07 + k * .015) * sz, c0[1] + (.06 - k * .022) * sz, c0[2] + .01 - k * .012], 1, [0, yaw, s * (-.9 - k * .45)]);
+    P.add('g', cS(q, 18, 14), CB.eyes, '#ffffff', at(0), [.098 * sz * shp[0], .100 * sz * shp[1], .048], rot);
+    P.add('g', cS(q, 16, 12), CB.eyes, E.col || '#3a2a1a', at(.016), [.066 * sz, .068 * sz * shp[1], .038], rot);
+    P.add('g', cS(q, 12, 9), CB.eyes, '#14111c', at(.026), [.038 * sz, .040 * sz * shp[1], .030], rot);
+    P.add('s', cS(q, 8, 6), CB.eyes, '#ffffff', [at(.052)[0] + s * -.006 + .018, at(.052)[1] + .028 * sz, at(.052)[2]], [.024 * sz, .026 * sz, .012], rot);
+    P.add('s', cS(q, 6, 4), CB.eyes, '#ffffff', [at(.052)[0] - .022, at(.052)[1] - .027 * sz, at(.052)[2]], [.011, .011, .007], rot);
+    if (E.shape === 'sharp' || E.shape === 'bold') P.add('m', cCap(q, .012, .136 * sz), CB.eyes, '#2a1f2a', [c0[0] + n.x * .02, c0[1] + .086 * sz * shp[1], c0[2] + n.z * .02], 1, [0, yaw, Math.PI / 2 + s * .12, 'YXZ']);
+    if (E.lashes) for (const k of [0, 1]) P.add('m', cCap(q, .009, .045), CB.eyes, '#231a26', [c0[0] + s * (.08 + k * .015) * sz, c0[1] + (.07 - k * .024) * sz, c0[2] + .01 - k * .012], 1, [0, yaw, s * (-.9 - k * .45)]);
   }
   // brows
   const B = look.brows || {}, bt = B.thick || 1;
@@ -6572,8 +6639,8 @@ function buildFace(P, look) {
   }
   // accessories on the face
   if (look.glasses) {
-    for (const s of [-1, 1]) P.add('g', cTor(q, .085, .013, TAU, 6, 22), CB.head, look.glasses, P.hc([s * .125 * fw, -.02, .34]), 1, [0, s * .3, 0]);
-    P.add('g', cTor(q, .04, .011, Math.PI, 6, 10), CB.head, look.glasses, P.hc([0, -.005, .345]), 1, [0, 0, 0]);
+    for (const s of [-1, 1]) P.add('g', cTor(q, .1, .013, TAU, 6, 22), CB.head, look.glasses, P.hc([s * .13 * fw, -.02, .352]), 1, [0, s * .3, 0]);
+    P.add('g', cTor(q, .032, .011, Math.PI, 6, 10), CB.head, look.glasses, P.hc([0, -.005, .358]), 1, [0, 0, 0]);
     for (const s of [-1, 1]) P.add('g', cCap(q, .01, .16), CB.head, look.glasses, P.hc([s * .318 * fw, 0, .13]), 1, [Math.PI / 2, s * .35, 0]);
   }
   if (look.goggles) {
@@ -6646,8 +6713,8 @@ function buildBody(P, look) {
   const sleeve = st === 'vest' || st === 'overalls' ? sec : main, pants = O.pants || main, torsoCol = st === 'overalls' ? sec : main;
   // torso and hips
   P.add('m', cCap(q, .2, .16), CB.chest, torsoCol, [0, .2, 0], [1.1, 1, .84]);
-  P.add('m', cS(q, 20, 14), CB.pelvis, pants, [0, -.01, 0], [.21, .15, .18]);
-  for (const s of [-1, 1]) P.add('m', cS(q, 14, 10), CB.chest, sleeve, [s * .215, .33, 0], .1);
+  P.add('m', cS(q, 20, 14), CB.pelvis, pants, [0, -.01, 0], [.218, .155, .185]);
+  for (const s of [-1, 1]) P.add('m', cS(q, 14, 10), CB.chest, sleeve, [s * .22, .33, 0], .112);
   P.add('m', cTor(q, .2, race ? .034 : .028, TAU, 6, 28), CB.chest, st === 'overalls' ? main : race ? shade(main, .88) : trim, [0, .03, 0], [1.1, .84, 1], [Math.PI / 2, 0, 0]);
   if (st === 'suit') {
     P.add('m', cCyl(q, .223, .223, .075, true), CB.chest, sec, [0, .29, 0], [1.1, 1, .845]);
@@ -6680,47 +6747,47 @@ function buildBody(P, look) {
   if (O.emblem) buildEmblem(P, O.emblem, O.emblemCol || '#ffffff', st === 'overalls' ? [0, .17, .174] : race ? [.08, .285, .185] : [.085, .27, .162], race ? .09 : undefined);
   // arms
   for (const [ua, fa, hd, s] of [[CB.uaL, CB.faL, CB.hdL, 1], [CB.uaR, CB.faR, CB.hdR, -1]]) {
-    P.add('m', cCap(q, .064, .18), ua, sleeve, [0, -.14, 0]);
-    P.add('m', cS(q, 12, 9), fa, sleeve, [0, 0, 0], .066);
-    P.add('m', cCap(q, .058, .16), fa, sleeve, [0, -.12, 0]);
-    if (st === 'suit' || st === 'jacket') P.add('m', cTor(q, .062, .018, TAU, 6, 16), ua, sec, [0, -.06, 0], 1, [Math.PI / 2, 0, 0]);
-    P.add('m', cTor(q, .059, .02, TAU, 6, 16), fa, st === 'vest' || st === 'overalls' ? sec : trim, [0, -.22, 0], 1, [Math.PI / 2, 0, 0]);
+    P.add('m', cCap(q, .074, .18), ua, sleeve, [0, -.14, 0]);
+    P.add('m', cS(q, 12, 9), fa, sleeve, [0, 0, 0], .076);
+    P.add('m', cCap(q, .068, .16), fa, sleeve, [0, -.12, 0]);
+    if (st === 'suit' || st === 'jacket') P.add('m', cTor(q, .072, .018, TAU, 6, 16), ua, sec, [0, -.06, 0], 1, [Math.PI / 2, 0, 0]);
+    P.add('m', cTor(q, .069, .02, TAU, 6, 16), fa, st === 'vest' || st === 'overalls' ? sec : trim, [0, -.22, 0], 1, [Math.PI / 2, 0, 0]);
     if (race) { // chunky padded gloves with a cuff
       P.add('m', cS(q, 14, 10), hd, O.gloves, [0, -.072, .008], [.094, .1, .1]);
       P.add('m', cS(q, 10, 8), hd, O.gloves, [s * -.03, -.05, .07], [.04, .05, .04]);
-      P.add('m', cCyl(q, .075, .085, .06), hd, shade(O.gloves, 1.25), [0, .0, 0]);
+      P.add('m', cCyl(q, .082, .09, .06), hd, shade(O.gloves, 1.25), [0, .0, 0]);
     } else {
-    P.add('m', cS(q, 14, 10), hd, O.gloves || '#ffffff', [0, -.065, .005], [.078, .085, .088]);
+    P.add('m', cS(q, 14, 10), hd, O.gloves || '#ffffff', [0, -.068, .005], [.084, .09, .094]);
     P.add('m', cS(q, 10, 8), hd, O.gloves || '#ffffff', [s * -.02, -.045, .06], [.032, .042, .034]);
     }
-    if (O.bands) P.add('m', cTor(q, .06, .022, TAU, 6, 16), hd, O.bands, [0, -.012, 0], 1, [Math.PI / 2, 0, 0]);
+    if (O.bands) P.add('m', cTor(q, .07, .022, TAU, 6, 16), hd, O.bands, [0, -.012, 0], 1, [Math.PI / 2, 0, 0]);
   }
   // legs
   for (const [th, sh, ft] of [[CB.thL, CB.shL, CB.ftL], [CB.thR, CB.shR, CB.ftR]]) {
-    P.add('m', cCap(q, .088, .16), th, pants, [0, -.15, 0]);
-    P.add('m', cS(q, 12, 9), sh, pants, [0, 0, 0], .085);
-    P.add('m', cCap(q, .077, .15), sh, pants, [0, -.13, 0]);
+    P.add('m', cCap(q, .1, .16), th, pants, [0, -.15, 0]);
+    P.add('m', cS(q, 12, 9), sh, pants, [0, 0, 0], .097);
+    P.add('m', cCap(q, .089, .15), sh, pants, [0, -.13, 0]);
     if (race) { // chunky sneakers: white, red sole, dark strap, and a baggy cuff above
       P.add('m', cBox(q, .175, .13, .285, .06), ft, O.shoes, [0, -.02, .06]);
       P.add('m', cBox(q, .185, .05, .3, .02), ft, O.sole, [0, -.085, .06]);
       P.add('m', cBox(q, .182, .035, .085, .015), ft, O.strap || '#2a2b33', [0, .03, .1], 1, [-.25, 0, 0]);
-      P.add('m', cS(q, 14, 9), sh, pants, [0, -.235, 0], [.1, .06, .1]);
+      P.add('m', cS(q, 14, 9), sh, pants, [0, -.235, 0], [.112, .06, .112]);
     } else {
     P.add('m', cBox(q, .155, .11, .26, .05), ft, O.shoes || '#ffffff', [0, -.03, .055]);
     P.add('m', cBox(q, .16, .035, .27, .015), ft, O.sole || '#ffffff', [0, -.085, .055]);
     }
-    if (full) P.add('m', cTor(q, .075, .018, TAU, 6, 16), sh, O.shoes || '#ffffff', [0, -.25, 0], 1, [Math.PI / 2, 0, 0]);
+    if (full) P.add('m', cTor(q, .087, .018, TAU, 6, 16), sh, O.shoes || '#ffffff', [0, -.25, 0], 1, [Math.PI / 2, 0, 0]);
   }
   if (race) { // racing-suit details: high dark collar, belt buckle, white stripes down the arms and legs
     P.add('m', cCyl(q, .102, .12, .11), CB.chest, trim, [0, .455, 0]);
     P.add('m', cBox(q, .07, .045, .02, .008), CB.chest, shade(main, .82), [0, .03, .188]);
     for (const [ua, fa, s] of [[CB.uaL, CB.faL, 1], [CB.uaR, CB.faR, -1]]) {
-      P.add('m', cCap(q, .02, .17), ua, sec, [s * .052, -.14, .012]);
-      P.add('m', cCap(q, .018, .15), fa, sec, [s * .047, -.12, .01]);
+      P.add('m', cCap(q, .02, .17), ua, sec, [s * .062, -.14, .012]);
+      P.add('m', cCap(q, .018, .15), fa, sec, [s * .057, -.12, .01]);
     }
     for (const [th, sh, s] of [[CB.thL, CB.shL, 1], [CB.thR, CB.shR, -1]]) {
-      P.add('m', cCap(q, .024, .17), th, sec, [s * .074, -.15, .02]);
-      P.add('m', cCap(q, .022, .15), sh, sec, [s * .065, -.13, .02]);
+      P.add('m', cCap(q, .024, .17), th, sec, [s * .086, -.15, .02]);
+      P.add('m', cCap(q, .022, .15), sh, sec, [s * .077, -.13, .02]);
     }
   }
   // Dec 23 (phase 42): an animal's tail (on the hips, so it never moves the kart)
@@ -6775,15 +6842,38 @@ function buildEmblem(P, name, col, at, sz = .055) {
 }
 
 
+// Hair and hats share a spare bone with the head: the scalp stays put and the tips swing a little.
+const HAT_SWAY = { fedora: .7, beret: .7, pumpkin: .7, santa: .3, cap: .3, beanie: .3, helmet: .25, antenna: 0 };
+function hairSway(P, mark, bone, style) {
+  const h = P.W[CB.head], cx = h.x + C_HC.x, cy = h.y + C_HC.y, cz = h.z + C_HC.z, hat = HAT_SWAY[style];
+  for (const k in P.k) for (let n = mark[k]; n < P.k[k].length; n++) {
+    const g = P.k[k][n], pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+    if (si.getX(0) !== CB.head) continue;
+    const rigid = hat !== undefined && k !== 'h';
+    for (let i = 0; i < pos.count; i++) {
+      const dx = pos.getX(i) - cx, dy = pos.getY(i) - cy, dz = pos.getZ(i) - cz, r = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      let w = rigid ? hat : THREE.MathUtils.smoothstep(r, .34, .62) * .85;
+      if (!rigid && dy < -.1) w *= .5;
+      if (w <= .01) continue;
+      si.setY(i, bone); sw.setX(i, 1 - w); sw.setY(i, w);
+    }
+  }
+}
 /* ---------- character geometry: built once per character and detail level, then shared ---------- */
 const CHAR_GEOS = new Map(); // key -> { geo: {m,h,g,s} | {all}, refs }
 function charDef(idOrDef) { return typeof idOrDef === 'string' ? (CHAR_BY[idOrDef] || CHAR_BY[DEFAULT_CHAR]) : idOrDef; }
 function charGeometry(def, lod) {
   const key = def.id + '|' + lod; let e = CHAR_GEOS.get(key);
   if (!e) {
-    const look = def.look, tails = C_TAILS[look.hair.style] || {}, rest = charRest(tails), P = new CParts(lod, charRestWorld(rest));
+    const look = def.look, t0 = C_TAILS[look.hair.style] || {}, sway = !t0.C ? CB.tailC : !t0.A ? CB.tailA : -1;
+    const tails = sway < 0 ? t0 : Object.assign({}, t0, sway === CB.tailC ? { C: [0, C_HC.y, 0] } : { A: [0, C_HC.y, 0] }, { sway });
+    const rest = charRest(tails), P = new CParts(lod, charRestWorld(rest));
     if (look.smooth && lod === 'full') P.q = look.smooth;
-    buildFace(P, look); buildHair(P, look); buildBody(P, look);
+    buildFace(P, look);
+    const mark = {}; for (const k in P.k) mark[k] = P.k[k].length;
+    buildHair(P, look);
+    if (sway >= 0) hairSway(P, mark, sway, look.hair.style);
+    buildBody(P, look);
     let geo = P.merge();
     if (lod === 'lite') { const all = mergeGeometries(['m', 'h', 'g', 's'].filter(k => geo[k]).map(k => geo[k])); for (const k in geo) geo[k].dispose(); geo = { all }; }
     for (const k in geo) geo[k].computeBoundingSphere();
@@ -6796,8 +6886,35 @@ function releaseCharGeometry(def, lod) {
   if (--e.refs <= 0) { for (const k in e.geo) e.geo[k].dispose(); CHAR_GEOS.delete(key); }
 }
 function disposeCharCaches() { for (const e of CHAR_GEOS.values()) for (const k in e.geo) e.geo[k].dispose(); CHAR_GEOS.clear(); for (const g of CGEO.values()) g.dispose(); CGEO.clear(); }
-const C_SPHERE = new THREE.Sphere(new V3(0, .45, .1), 1.45);
-const charMat = (o = {}) => std('#ffffff', Object.assign({ vertexColors: true, roughness: .6 }, o));
+const C_SPHERE = new THREE.Sphere(new V3(0, .52, .1), 1.75);
+const CHAR_SEAT_LIFT = .18, CHAR_SEAT_FWD = .1; // racers sit a little higher and closer to the wheel, so more of them shows
+const CHAR_HEAD = 1.14;
+// Cartoon shading on the existing character material: four soft light steps from the sun and a gentle rim light.
+// No extra draw calls, so phones keep the same frame rate.
+const CHAR_CEL = `
+{
+  vec3 celD = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+  #if NUM_DIR_LIGHTS > 0
+  vec3 celL = directionalLights[0].direction;
+  #else
+  vec3 celL = normalize(vec3(0.4, 0.7, 0.6));
+  #endif
+  float celN = dot(geometryNormal, celL) * 0.5 + 0.5;
+  float celB = 0.70 + 0.14 * smoothstep(0.40, 0.44, celN) + 0.14 * smoothstep(0.58, 0.62, celN) + 0.12 * smoothstep(0.78, 0.82, celN);
+  vec3 celW = vec3(0.299, 0.587, 0.114);
+  float celI = dot(celD, celW) / max(dot(diffuseColor.rgb, celW), 0.04);
+  vec3 celOut = mix(celD, diffuseColor.rgb * (0.55 + 0.45 * celI) * celB, 0.6);
+  float celR = pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 3.0);
+  outgoingLight = celOut + reflectedLight.directSpecular * 0.6 + reflectedLight.indirectSpecular * 0.5 + totalEmissiveRadiance;
+  outgoingLight += celR * 0.22 * mix(vec3(1.0, 0.96, 0.88), diffuseColor.rgb + 0.35, 0.4);
+}
+#include <opaque_fragment>`;
+function charCel(mat) {
+  mat.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', CHAR_CEL); };
+  mat.customProgramCacheKey = () => 'pinoCharCel';
+  return mat;
+}
+const charMat = (o = {}) => charCel(std('#ffffff', Object.assign({ vertexColors: true, roughness: .6 }, o)));
 /* makeCharacter(id, 'full' | 'lite') -> a character you can place anywhere (its origin is the seat point,
    or the floor when standing) and animate with charUpdate. dispose() frees everything it owns. */
 function makeCharacter(idOrDef, lod = 'full', o = {}) {
@@ -6807,7 +6924,7 @@ function makeCharacter(idOrDef, lod = 'full', o = {}) {
   root.add(bones[0]); root.updateMatrixWorld(true);
   const skel = new THREE.Skeleton(bones), mats = [], meshes = [];
   const kinds = lod === 'lite' ? [['all', charMat({ roughness: .55, side: THREE.DoubleSide })]] : [
-    ['m', charMat({ roughness: def.look.smooth ? .42 : .62 })], ['h', charMat({ roughness: def.look.smooth ? .32 : .4, side: THREE.DoubleSide })], ['g', charMat({ roughness: .1, metalness: 0 })], ['s', new THREE.MeshBasicMaterial({ vertexColors: true })]];
+    ['m', charMat({ roughness: def.look.smooth ? .42 : .62 })], ['h', charMat({ roughness: def.look.smooth ? .32 : .4, side: THREE.DoubleSide })], ['g', std('#ffffff', { vertexColors: true, roughness: .1, metalness: 0 })], ['s', new THREE.MeshBasicMaterial({ vertexColors: true })]];
   for (const [k, mat] of kinds) {
     if (!G.geo[k]) { mat.dispose(); continue; }
     const m = new THREE.SkinnedMesh(G.geo[k], mat); m.bind(skel); m.boundingSphere = C_SPHERE;
@@ -6832,14 +6949,17 @@ function charStaticGeometry(idOrDef) {
 /* ---------- motion ---------- */
 function newCharPose() {
   return { spin: 0, pY: 0, pZ: 0, pRx: 0, pRy: 0, pRz: 0, cRx: 0, cRy: 0, cRz: 0, hRx: 0, hRy: 0, hRz: 0, eyes: 1, browY: 0, browT: 0, mS: 1, mW: 1, frown: 0, tRx: 0, tRz: 0,
+    sqX: 1, sqY: 1, sqZ: 1,
     hand: [new V3(), new V3()], hPole: [new V3(), new V3()], foot: [new V3(), new V3()], fPole: [new V3(), new V3()], wrist: [0, 0] };
 }
 // moves you can ask for: one-shots end by themselves, loops keep going until charLoop(C, null)
-const CHAR_MOVES = { wave: 2.4, celebrate: 1.7, hit: 1.25, turbo: .9, cheer: 2.2, fistpump: 1.15 };
+const CHAR_MOVES = { wave: 2.4, celebrate: 1.7, hit: 1.25, turbo: .9, cheer: 2.2, fistpump: 1.15, moonwalk: 2.6, eureka: 2.4 };
+// each signature racer's own celebration
+const charSig = C => C.id === 'dex' ? 'moonwalk' : C.id === 'quark' ? 'eureka' : null;
 function charPlay(C, name) { if (!C || C.disposed) return; C.an.act = { name, t: 0, dur: CHAR_MOVES[name] || 1.5 }; }
 function charLoop(C, name) { if (!C || C.disposed) return; if (C.an.loop !== name) { C.an.loop = name; C.an.loopT = 0; if (name) C.an.loopW = Math.min(C.an.loopW, .2); } }
-const CW = { // the steering wheel in seat space (the seat point is kart (0, .70, -.48))
-  c: new V3(0, .30, .67), tilt: .64, grip: [new V3(.2, -.02, .03), new V3(-.2, -.02, .03)]
+const CW = { // the steering wheel in seat space (the seat point is kart (0, .70, -.48), lifted by CHAR_SEAT_LIFT)
+  c: new V3(0, .30 - CHAR_SEAT_LIFT, .67 - CHAR_SEAT_FWD), tilt: .64, grip: [new V3(.2, -.02, .03), new V3(-.2, -.02, .03)]
 };
 const CH_SEAT = new V3(0, .70, -.48);
 const _cq = new THREE.Quaternion(), _ce = new THREE.Euler(), _cv = new V3(), _cv2 = new V3(), _cv3 = new V3(), _cm = new THREE.Matrix4(), _cm2 = new THREE.Matrix4(), CDOWN = new V3(0, -1, 0);
@@ -6847,7 +6967,15 @@ function wheelGrip(i, steer, out) {
   _ce.set(CW.tilt, 0, -steer * 1.5, 'XYZ'); return out.copy(CW.grip[i]).applyEuler(_ce).add(CW.c);
 }
 const lerpK = (P, k, v, w) => { P[k] += (v - P[k]) * w; };
-const env = (f, a = .15, b = .2) => Math.min(1, f / a, (1 - f) / b);
+const env = (f, a = .15, b = .2) => { const u = Math.max(0, Math.min(1, f / a, (1 - f) / b)); return u * u * (3 - 2 * u); };
+const easeIO = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+// a damped spring: o[k] chases target and overshoots a little before it settles
+function charSpring(o, k, target, dt, stiff = 90, damp = 11) {
+  const v = k + 'V'; if (o[k] === undefined) { o[k] = target; o[v] = 0; }
+  const n = Math.ceil(dt / .02) || 1, h = dt / n;
+  for (let i = 0; i < n; i++) { o[v] += ((target - o[k]) * stiff - o[v] * damp) * h; o[k] += o[v] * h; }
+  return o[k];
+}
 /* I: { steer, drift, boost, speed (0..1), driving } (all optional) */
 function charUpdate(C, dt, I = {}) {
   if (!C || C.disposed) return;
@@ -6855,23 +6983,41 @@ function charUpdate(C, dt, I = {}) {
   const k = 1 - Math.exp(-dt * 10);
   sm.steer += ((I.steer || 0) - sm.steer) * k; sm.drift += ((I.drift || 0) - sm.drift) * (1 - Math.exp(-dt * 6)); sm.boost += ((I.boost || 0) - sm.boost) * (1 - Math.exp(-dt * 5)); sm.sp += ((I.speed || 0) - sm.sp) * k;
   const s = sm.steer, d = sm.drift, b = sm.boost, sp = sm.sp, breath = Math.sin(t * 1.9);
+  const air = Math.max(0, I.air || 0);
+  if (air > .02) A.airTop = Math.max(A.airTop || 0, air);
+  else if (A.airTop) { if (A.airTop > .1) { A.land = 1; A.landK = .5 + .5 * easeIO(A.airTop / 1.2); } A.airTop = 0; }
+  if (A.land > 0) A.land = Math.max(0, A.land - dt * 2.6);
+  // landing: a quick squash, then a small rebound
+  const lf = A.land > 0 ? 1 - A.land : 1, landSq = A.land > 0 ? Math.sin(lf * Math.PI * 1.5) * (1 - lf) * 1.6 * A.landK : 0;
+  A.bobT = ((A.bobT || 0) + dt * (5 + sp * 5)) % (TAU * 100);
+  const bob = I.driving ? Math.sin(A.bobT) : 0, bob2 = I.driving ? Math.sin(A.bobT - .9) : 0;
+  A.airK = (A.airK || 0) + (easeIO(air / .3) - (A.airK || 0)) * (1 - Math.exp(-dt * 14));
+  const airK = A.airK;
   // ---- base pose ----
+  P.sqX = 1; P.sqY = 1; P.sqZ = 1;
   if (seated) {
-    P.pY = .004 * breath; P.pZ = 0; P.pRx = 0; P.pRy = 0; P.pRz = 0;
-    P.cRx = .2 - .22 * b + .01 * breath; P.cRy = s * .12 + d * .1; P.cRz = -(s * .1 + d * .16);
-    P.hRx = -.16 + .05 * b; P.hRy = s * .34 + d * .22 + (I.driving ? 0 : Math.sin(t * .55) * .2); P.hRz = -s * .07 - d * .05;
-    for (let i = 0; i < 2; i++) { wheelGrip(i, s, P.hand[i]); P.hPole[i].set(i ? -.8 : .8, -.55, -.3); P.foot[i].set(i ? -.15 : .15, -.08, .5); P.fPole[i].set(i ? -.2 : .2, .7, .7); P.wrist[i] = 0; }
+    const lean = s * .24 + d * .2;
+    P.pY = .016 * breath + bob * (.006 + sp * .01); P.pZ = 0; P.pRx = 0; P.pRy = 0; P.pRz = -lean * .25;
+    // on turns and drifts the racer glances back over the shoulder, so the face shows from the chase camera
+    const glance = THREE.MathUtils.clamp(s * 1.5 + d * 1.1, -2.1, 2.1);
+    A.chase = !!I.chase;
+    P.cRx = .26 - .22 * b + .03 * breath + bob * (.012 + sp * .018); P.cRy = A.chase ? -glance * .3 : s * .16 + d * .14; P.cRz = -lean;
+    P.hRx = -.16 + .05 * b + bob2 * (.02 + sp * .03); P.hRy = (A.chase ? -glance * .7 : s * .4 + d * .25) + (I.driving ? 0 : Math.sin(t * .55) * .2); P.hRz = -s * .08 - d * .06 + bob2 * .02;
+    for (let i = 0; i < 2; i++) { wheelGrip(i, s, P.hand[i]); P.hPole[i].set(i ? -.8 : .8, -.55, -.3); P.foot[i].set(i ? -.15 : .15, -.08 - CHAR_SEAT_LIFT * .6, .5 - CHAR_SEAT_FWD * .5); P.fPole[i].set(i ? -.2 : .2, .7, .7); P.wrist[i] = 0; }
     P.tRx = -sp * .45 - b * .5 + Math.sin(t * (3 + sp * 9)) * (.05 + sp * .08); P.tRz = -s * .25 - d * .2;
   } else {
     const sway = Math.sin(t * .8);
-    P.pY = C_LEGH - .012 + .006 * breath; P.pZ = 0; P.pRx = 0; P.pRy = sway * .05; P.pRz = sway * .02;
-    P.cRx = .03 * breath; P.cRy = -sway * .04; P.cRz = -sway * .02;
+    P.pY = C_LEGH - .012 + .014 * breath; P.pZ = 0; P.pRx = 0; P.pRy = sway * .05; P.pRz = sway * .02;
+    P.cRx = .05 * breath; P.cRy = -sway * .04; P.cRz = -sway * .02;
     P.hRx = -.05 + Math.sin(t * .37) * .04; P.hRy = Math.sin(t * .5) * .22; P.hRz = Math.sin(t * .7) * .05;
-    for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1; P.hand[i].set(sg * .3, .02 + .008 * breath, .05); P.hPole[i].set(sg * .6, 0, -1); P.foot[i].set(sg * .125, -C_LEGH + .07, .02); P.fPole[i].set(0, 0, 1); P.wrist[i] = 0; }
+    for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1; P.hand[i].set(sg * .3, .02 + .012 * breath, .05); P.hPole[i].set(sg * .6, 0, -1); P.foot[i].set(sg * .125, -C_LEGH + .07, .02); P.fPole[i].set(0, 0, 1); P.wrist[i] = 0; }
     P.tRx = Math.sin(t * 1.3) * .06; P.tRz = Math.sin(t * .9) * .08;
   }
-  P.spin = 0;
-  P.eyes = d > .3 ? 1 - d * .25 : 1 + b * .12; P.browY = b * .012; P.browT = d * .2; P.mS = 1 + b * .5; P.mW = 1; P.frown = 0;
+  P.spin = 0; P.pX = 0;
+  const ad = Math.abs(d); P.eyes = ad > .3 ? 1 - ad * .25 : 1 + b * .18; P.browY = b * .018; P.browT = ad * .2; P.mS = 1 + b * .7; P.mW = 1 - b * .18; P.frown = 0;
+  const sq = .1 * airK + .08 * easeIO(b) - .16 * landSq;
+  P.sqY = 1 + sq; P.sqX = P.sqZ = 1 - sq * .55;
+  P.pY += .03 * airK - .03 * Math.max(0, landSq);
   if (C.eager && !seated) charEagerPose(C, P, dt, t, breath);
   // ---- loops (victory, sad, clap, drive demo) ----
   if (A.loop) { A.loopT = (A.loopT || 0) + dt; A.loopW = Math.min(1, A.loopW + dt * 3); } else A.loopW = Math.max(0, A.loopW - dt * 3);
@@ -6883,6 +7029,14 @@ function charUpdate(C, dt, I = {}) {
     const a = A.act; a.t += dt; const f = a.t / a.dur;
     if (f >= 1) A.act = null; else charActPose(C, P, a.name, a.t, f, seated);
   }
+  else if (A.loop === 'victory' && charSig(C) && A.loopT > 3.2 && (A.sigT = (A.sigT || 0) + dt) > 1.6) { A.sigT = 0; charPlay(C, charSig(C)); }
+  // hair and hats lag behind the head and settle with a springy wobble
+  const hx = P.hRx + P.cRx + P.pRx, hy = P.hRy + P.cRy + P.pRy, hz = P.hRz + P.cRz + P.pRz;
+  const lagX = charSpring(A, 'swX', hx, dt, 70, 8) - hx, lagY = charSpring(A, 'swY', hy, dt, 70, 8) - hy, lagZ = charSpring(A, 'swZ', hz, dt, 70, 8) - hz;
+  const cl = v => THREE.MathUtils.clamp(v, -.3, .3);
+  A.swayX = cl(lagX * .9 - sp * .08 - b * .12 + bob * .025 + airK * .12 - landSq * .18);
+  A.swayY = cl(lagY * .7); A.swayZ = cl(lagZ * .9 - s * .06 - d * .06);
+  P.tRx = charSpring(A, 'hairX', P.tRx + lagX * 1.5, dt, 45, 7); P.tRz = charSpring(A, 'hairZ', P.tRz + lagZ * 1.5, dt, 45, 7);
   // ---- blink ----
   if ((A.blink -= dt) < 0) { A.bt = .16; A.blink = 2 + Math.random() * 3.5; if (Math.random() < .15) A.blink = .25; }
   if (A.bt > 0) { A.bt -= dt; const f = 1 - Math.abs(A.bt / .16 - .5) * 2; P.eyes = Math.min(P.eyes, 1 - f * .92); }
@@ -6890,8 +7044,18 @@ function charUpdate(C, dt, I = {}) {
 }
 function charLoopPose(C, P, L, w, t, seated) {
   if (L === 'victory') {
-    for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1, ph = Math.sin(t * 7 + i * Math.PI); _cv.set(sg * (.36 + .04 * ph), (seated ? .9 : 1.04) + .08 * ph, .1); P.hand[i].lerp(_cv, w); P.hPole[i].lerp(_cv2.set(sg, -.3, -.5), w); }
-    lerpK(P, 'pY', P.pY + Math.abs(Math.sin(t * 7)) * (seated ? .03 : .12), w); lerpK(P, 'hRz', Math.sin(t * 3.5) * .16, w); lerpK(P, 'hRx', -.25, w); lerpK(P, 'cRx', seated ? .02 : -.08, w);
+    if (seated) { // a seated victory dance: pumping arms, shimmying shoulders and a bouncing seat
+      const beat = t * 7, ph = Math.sin(beat), sw = Math.sin(beat * .5), hop = Math.abs(ph);
+      for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1, up = ph * sg; _cv.set(sg * (.5 + .06 * up), .8 + .14 * up, .1); P.hand[i].lerp(_cv, w); P.hPole[i].lerp(_cv2.set(sg, -.3, -.5), w); P.wrist[i] = up * .5 * w; }
+      lerpK(P, 'pY', P.pY + hop * .07, w); lerpK(P, 'pRz', sw * .08, w);
+      lerpK(P, 'cRx', -.04, w); lerpK(P, 'cRy', sw * .3, w); lerpK(P, 'cRz', -sw * .18, w);
+      lerpK(P, 'hRx', -.22 + ph * .08, w); lerpK(P, 'hRy', sw * .35, w); lerpK(P, 'hRz', -sw * .2, w);
+      lerpK(P, 'sqY', .95 + hop * .1, w); lerpK(P, 'sqX', 1.03 - hop * .05, w); lerpK(P, 'sqZ', 1.03 - hop * .05, w);
+      lerpK(P, 'tRz', -sw * .4, w);
+    } else {
+      for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1, ph = Math.sin(t * 7 + i * Math.PI); _cv.set(sg * (.36 + .04 * ph), 1.04 + .08 * ph, .1); P.hand[i].lerp(_cv, w); P.hPole[i].lerp(_cv2.set(sg, -.3, -.5), w); }
+      lerpK(P, 'pY', P.pY + Math.abs(Math.sin(t * 7)) * .12, w); lerpK(P, 'hRz', Math.sin(t * 3.5) * .2, w); lerpK(P, 'hRx', -.25, w); lerpK(P, 'cRx', -.08, w);
+    }
     lerpK(P, 'eyes', .38, w); lerpK(P, 'browY', .022, w); lerpK(P, 'mS', 1.9, w); lerpK(P, 'mW', 1.15, w); lerpK(P, 'browT', -.1, w);
   } else if (L === 'sad') {
     lerpK(P, 'cRx', seated ? .3 : .3, w); lerpK(P, 'hRx', .3, w); lerpK(P, 'hRy', Math.sin(t * .8) * .14, w); lerpK(P, 'hRz', .06, w);
@@ -6903,7 +7067,7 @@ function charLoopPose(C, P, L, w, t, seated) {
   } else if (L === 'drivedemo') { // in the selection screen: steer left and right, then drift, on a loop
     const ph = (t % 6) / 6, st = Math.sin(t * 1.3) * .9, dr = ph > .55 && ph < .9 ? Math.sin((ph - .55) / .35 * Math.PI) : 0;
     const sgd = Math.sin(t * 1.3) >= 0 ? 1 : -1;
-    lerpK(P, 'cRz', -(st * .1 + dr * sgd * .2), w); lerpK(P, 'hRy', st * .34 + dr * sgd * .2, w); lerpK(P, 'cRy', st * .12, w);
+    lerpK(P, 'cRz', -(st * .22 + dr * sgd * .2), w); lerpK(P, 'hRy', st * .45 + dr * sgd * .25, w); lerpK(P, 'cRy', st * .16, w);
     for (let i = 0; i < 2; i++) P.hand[i].lerp(wheelGrip(i, st, _cv), w);
     lerpK(P, 'eyes', 1 - dr * .3, w); lerpK(P, 'browT', dr * .25, w); lerpK(P, 'tRz', -st * .3, w); lerpK(P, 'tRx', -.3, w);
   }
@@ -6958,14 +7122,57 @@ function charActPose(C, P, name, at, f, seated) {
       P.pY += Math.abs(ph) * .025 * w;
     }
     lerpK(P, 'eyes', .4, w); lerpK(P, 'mS', 1.9, w); lerpK(P, 'mW', 1.12, w); lerpK(P, 'browY', .022, w); lerpK(P, 'hRx', -.25, w);
-  } else if (name === 'hit') {
-    const w = env(f, .05, .35), dec = 1 - f;
-    for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1; P.hand[i].lerp(_cv.set(sg * (.36 + Math.sin(at * 23 + i) * .06), .62 + Math.sin(at * 19 + i * 2) * .08, .16), w); P.hPole[i].lerp(_cv2.set(sg, -.2, -.3), w); }
-    lerpK(P, 'hRy', Math.sin(at * 24) * .55 * dec, w); lerpK(P, 'hRz', Math.sin(at * 17) * .2 * dec, w); lerpK(P, 'cRx', -.18, w);
-    lerpK(P, 'eyes', .12, w); lerpK(P, 'mS', 1.7, w); lerpK(P, 'mW', .6, w); lerpK(P, 'browY', .02, w); lerpK(P, 'browT', -.25, w);
-  } else if (name === 'turbo') {
-    const w = env(f, .06, .5);
-    lerpK(P, 'cRx', -.25, w); lerpK(P, 'hRx', -.12, w); lerpK(P, 'eyes', 1.25, w); lerpK(P, 'mS', 1.8, w); lerpK(P, 'mW', .75, w); lerpK(P, 'browY', .025, w); lerpK(P, 'tRx', -1, w);
+  } else if (name === 'hit') { // flinch: squash down, throw the arms up and shake it off
+    const w = env(f, .05, .35), dec = 1 - f, squash = Math.sin(Math.min(1, at / .32) * Math.PI);
+    for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1; P.hand[i].lerp(_cv.set(sg * (.42 + Math.sin(at * 23 + i) * .08), .7 + Math.sin(at * 19 + i * 2) * .1, .16), w); P.hPole[i].lerp(_cv2.set(sg, -.2, -.3), w); }
+    lerpK(P, 'hRx', -.2 + Math.sin(at * 15) * .1 * dec, w); lerpK(P, 'hRy', Math.sin(at * 24) * .6 * dec, w); lerpK(P, 'hRz', Math.sin(at * 17) * .28 * dec, w);
+    lerpK(P, 'cRx', -.3, w); lerpK(P, 'cRz', Math.sin(at * 13) * .14 * dec, w); lerpK(P, 'pY', P.pY - .05 * squash, w);
+    lerpK(P, 'sqY', 1 - .2 * squash, w); lerpK(P, 'sqX', 1 + .12 * squash, w); lerpK(P, 'sqZ', 1 + .12 * squash, w);
+    lerpK(P, 'eyes', .1, w); lerpK(P, 'mS', 1.85, w); lerpK(P, 'mW', .55, w); lerpK(P, 'browY', .024, w); lerpK(P, 'browT', -.3, w);
+  } else if (name === 'turbo') { // wow! wide eyes, an open mouth and a stretch
+    const w = env(f, .08, .5);
+    lerpK(P, 'cRx', -.28, w); lerpK(P, 'hRx', -.16, w); if (seated && C.an.chase) { lerpK(P, 'cRy', -.5, w); lerpK(P, 'hRy', -1.35, w); } lerpK(P, 'eyes', 1.38, w); lerpK(P, 'mS', 2.05, w); lerpK(P, 'mW', .62, w); lerpK(P, 'browY', .03, w); lerpK(P, 'tRx', -1, w);
+    lerpK(P, 'sqY', 1.12, w); lerpK(P, 'sqX', .94, w); lerpK(P, 'sqZ', .94, w);
+  } else if (name === 'moonwalk') { // Dex: a gliding moonwalk dance with one hand on the hat
+    const w = env(f, .1, .2), cyc = at * 2.2, step = Math.sin(cyc * TAU), sway = Math.sin(cyc * Math.PI);
+    lerpK(P, 'hRz', -sway * .12, w); lerpK(P, 'hRx', -.1, w);
+    if (seated) {
+      lerpK(P, 'pRy', sway * .25, w); lerpK(P, 'cRx', -.12, w); lerpK(P, 'cRz', sway * .16, w); lerpK(P, 'cRy', -sway * .25, w); lerpK(P, 'hRy', sway * .3, w);
+      P.pY += Math.abs(step) * .03 * w;
+      for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1; P.foot[i].lerp(_cv.set(sg * .16, P.foot[i].y + Math.max(0, step * sg) * .06, .45 + step * sg * .1), w); }
+      P.hand[0].lerp(_cv.set(.4, .5 + step * .12, .2), w); P.hPole[0].lerp(_cv2.set(1, -.4, -.2), w);
+    } else {
+      // turn side-on and glide backward across the stage, swapping which heel is up
+      lerpK(P, 'pRy', 1.05, w); lerpK(P, 'cRx', .08, w); lerpK(P, 'cRz', sway * .06, w); lerpK(P, 'cRy', 0, w); lerpK(P, 'hRy', -.55, w);
+      const glide = easeIO(f / .8) * .4;
+      const dx = Math.sin(1.05), dz = Math.cos(1.05);
+      P.pZ += -dz * glide * w; P.pX = -dx * glide * w;
+      P.pY += Math.abs(step) * .012 * w;
+      for (let i = 0; i < 2; i++) {
+        const sg = i ? -1 : 1, ph = ((cyc + i * .5) % 1), up = ph < .5;
+        // the planted foot slides back, the raised foot comes forward on its toe
+        const along = up ? -.16 + .32 * easeIO(ph * 2) : .16 - .32 * (ph - .5) * 2;
+        const lx = sg * .11, ly = -C_LEGH + .07 + (up ? .07 * Math.sin(ph * 2 * Math.PI) : 0);
+        _cv.set(lx * dz + along * dx - dx * glide, ly, -lx * dx + along * dz - dz * glide);
+        P.foot[i].lerp(_cv, w); P.fPole[i].lerp(_cv2.set(dx, .1, dz), w);
+      }
+      P.hand[0].lerp(_cv.set(dx * (.12 + step * .14) + dz * .3 - dx * glide, .08, dz * (.12 + step * .14) - dx * .3 - dz * glide), w);
+    }
+    charFacePt(C, P, -.36, .44, .26, _tv2); P.hand[1].lerp(_tv2, w); P.hPole[1].lerp(_cv2.set(-1, -.4, -.1), w);
+    lerpK(P, 'eyes', .55, w); lerpK(P, 'mS', 1.6, w); lerpK(P, 'browY', .016, w); lerpK(P, 'tRx', -.45 + step * .22, w);
+  } else if (name === 'eureka') { // Dr. Quark: thinks with a hand on the chin, then has a bright idea
+    const w = env(f, .1, .18), idea = easeIO((f - .45) / .14), think = w * (1 - idea), pop = w * idea;
+    const hop = f > .45 && f < .7 ? Math.sin((f - .45) / .25 * Math.PI) : 0;
+    lerpK(P, 'hRx', .14, think); lerpK(P, 'hRy', -.25, think); lerpK(P, 'hRz', .12, think); lerpK(P, 'cRx', .14, think);
+    lerpK(P, 'eyes', .7, think); lerpK(P, 'browT', .25, think); lerpK(P, 'mS', .7, think); lerpK(P, 'mW', .8, think);
+    charFacePt(C, P, .06, .06, .4, _tv2); P.hand[0].lerp(_tv2, think); P.hPole[0].lerp(_cv2.set(.4, -1, .2), think);
+    P.hand[1].lerp(_cv.set(.08, .3, .3), think); P.hPole[1].lerp(_cv2.set(-1, -.3, 0), think);
+    lerpK(P, 'hRx', -.28, pop); lerpK(P, 'hRy', .05, pop); lerpK(P, 'hRz', 0, pop); lerpK(P, 'cRx', -.12, pop);
+    lerpK(P, 'eyes', 1.4, pop); lerpK(P, 'mS', 2, pop); lerpK(P, 'mW', .7, pop); lerpK(P, 'browY', .032, pop); lerpK(P, 'browT', -.1, pop);
+    P.hand[0].lerp(_cv.set(.62, seated ? .82 : .9, .22), pop); P.hPole[0].lerp(_cv2.set(1, -.5, -.2), pop);
+    P.hand[1].lerp(_cv.set(-.36, .45, .18), pop); P.hPole[1].lerp(_cv2.set(-1, -.5, 0), pop);
+    P.pY += hop * (seated ? .06 : .12) * w;
+    lerpK(P, 'sqY', 1 + .1 * hop, w); lerpK(P, 'sqX', 1 - .05 * hop, w); lerpK(P, 'sqZ', 1 - .05 * hop, w);
   }
 }
 /* ---------- Dec 23: cheeky taunts when a racer passes someone ----------
@@ -6987,9 +7194,9 @@ function charTongue(C) { // one small shared shape on the mouth bone, hidden exc
 const _te = new THREE.Euler(), _tv = new V3(), _tv2 = new V3();
 // a point given in head space, in the space the hand targets use (seat space)
 function charFacePt(C, P, x, y, z, out) {
-  out.set(x, y, z).applyEuler(_te.set(P.hRx, P.hRy, P.hRz)).add(_tv.set(0, .42, 0));
+  out.set(x, y, z).multiplyScalar(CHAR_HEAD).applyEuler(_te.set(P.hRx, P.hRy, P.hRz)).add(_tv.set(0, .42, 0));
   out.applyEuler(_te.set(P.cRx, P.cRy, P.cRz)).add(_tv.set(0, .1, 0));
-  out.applyEuler(_te.set(P.pRx, P.pRy, P.pRz)); out.y += P.pY - (C.seated ? 0 : C_LEGH); out.z += P.pZ;
+  out.applyEuler(_te.set(P.pRx, P.pRy, P.pRz)); out.x += P.pX || 0; out.y += P.pY - (C.seated ? 0 : C_LEGH); out.z += P.pZ;
   return out;
 }
 function charTauntPose(C, P, name, at, f, seated) {
@@ -7053,9 +7260,11 @@ function charLimb(C, ua, fa, hd, S, T, pole, a, b, wrist) {
 function charApply(C, P, dt) {
   const B = C.bones, A = C.an, R = C.rest;
   B[CB.root].rotation.y = P.spin;
-  B[CB.pelvis].position.set(0, P.pY, P.pZ); B[CB.pelvis].rotation.set(P.pRx, P.pRy, P.pRz);
+  B[CB.pelvis].position.set(P.pX || 0, P.pY, P.pZ); B[CB.pelvis].rotation.set(P.pRx, P.pRy, P.pRz);
+  B[CB.pelvis].scale.set(P.sqX || 1, P.sqY || 1, P.sqZ || 1);
   B[CB.chest].rotation.set(P.cRx, P.cRy, P.cRz);
   B[CB.head].rotation.set(P.hRx, P.hRy, P.hRz);
+  B[CB.head].scale.setScalar(CHAR_HEAD);
   B[CB.eyes].scale.set(1, Math.max(.06, P.eyes), 1);
   B[CB.browL].position.copy(R[CB.browL]).y += P.browY; B[CB.browR].position.copy(R[CB.browR]).y += P.browY;
   B[CB.browL].rotation.z = P.browT; B[CB.browR].rotation.z = -P.browT;
@@ -7068,7 +7277,8 @@ function charApply(C, P, dt) {
   else if (st === 'long' || st === 'curlylong' || st === 'beret') { B[CB.tailA].rotation.set(Math.min(0, P.tRx) * .4 - P.hRx * .5, 0, P.tRz * .15 - P.hRz * .4); }
   else if (st === 'santa' || st === 'antenna') { B[CB.tailC].rotation.set(P.tRx * .5 + Math.sin(A.t * 5) * .06, 0, P.tRz * .6 + Math.sin(A.t * 3.7) * .08); } // Dec 23 (phase 42)
   else if (st === 'cap') { B[CB.tailC].rotation.set(P.tRx * .5 + Math.sin(A.t * 6) * .08, 0, P.tRz * .6 + Math.sin(A.t * 4.3) * .1); }
-  else if (st === 'beanie') { A.spin += dt * (3 + A.sm.sp * 24 + A.sm.boost * 20); B[CB.tailC].rotation.set(0, A.spin, 0); }
+  else if (st === 'beanie') { A.spin += dt * (3 + A.sm.sp * 24 + A.sm.boost * 20); B[CB.tailC].rotation.set(P.tRx * .4, A.spin, P.tRz * .5); }
+  if (C.tails.sway >= 0) B[C.tails.sway].rotation.set(A.swayX || 0, A.swayY || 0, A.swayZ || 0);
   // limbs: targets are in root space; solve in the chest (arms) and pelvis (legs) spaces
   const pel = B[CB.pelvis], ch = B[CB.chest];
   pel.updateMatrix(); ch.updateMatrix();
@@ -7111,7 +7321,7 @@ const rivalDef = name => { const R = RIVAL_LOOKS[name]; return R ? { id: 'rival-
 
 // the old one-piece driver is retired; your character sits on the seat instead
 driver.visible = false;
-const charSlot = new THREE.Group(); charSlot.name = 'character'; charSlot.position.copy(CH_SEAT); chassis.add(charSlot);
+const charSlot = new THREE.Group(); charSlot.name = 'character'; charSlot.position.set(CH_SEAT.x, CH_SEAT.y + CHAR_SEAT_LIFT, CH_SEAT.z + CHAR_SEAT_FWD); chassis.add(charSlot);
 let myChar = null;
 const CHP = { boosting: false, next: null };
 function setPlayerChar(id) {
@@ -7132,12 +7342,14 @@ function charsReset() {
 }
 function charHit(r) { const C = charOf(r); if (C) { charPlay(C, 'hit'); C.next = null; } }
 // your racer: called every frame from updateKart
+// how far a kart is off the ground, for the racer's jump and landing
+const charAir = (s, F) => (s.hopY || 0) + (s.flying ? Math.max(.3, (s.air || 0) - Math.max(0, s.gnd || 0)) : 0) + (F ? F.airY || 0 : 0);
 function playerCharTick(dt) {
   if (!myChar) return;
   const sp = Math.min(1, Math.abs(K.speed) / MAXS), drv = driving() && !PODIUM, bo = Math.min(1, K.boostAmt || 0);
   if (drv && bo > .45 && !CHP.boosting) { CHP.boosting = true; if (!myChar.an.act) charPlay(myChar, 'turbo'); } else if (bo < .2) CHP.boosting = false;
   if (myChar.next && t >= myChar.next.at) { charLoop(myChar, myChar.next.loop); myChar.next = null; }
-  charUpdate(myChar, dt, drv ? { steer: K.steer, drift: K.drift || 0, boost: bo, speed: sp, driving: true } : { steer: mode === 'preview' ? K.steer * .6 : 0 });
+  charUpdate(myChar, dt, drv ? { steer: K.steer, drift: K.drift || 0, boost: bo, speed: sp, driving: true, chase: !camOverride, air: charAir(K, player.fx) } : { steer: mode === 'preview' ? K.steer * .6 : 0 });
 }
 // rivals while racing: called from poseAI (only when close enough to see them)
 function aiCharTick(r, dt, dCam) {
@@ -7146,7 +7358,7 @@ function aiCharTick(r, dt, dCam) {
   r.charT = t;
   if (C.next && t >= C.next.at) { charLoop(C, C.next.loop); C.next = null; }
   const s = r.s, sp = Math.min(1, Math.abs(s.speed) / MAXS);
-  charUpdate(C, dt, r.done ? { speed: sp * .3 } : { steer: s.steer * .55, drift: s.drift || 0, boost: Math.min(1, s.boost || 0), speed: sp, driving: true });
+  charUpdate(C, dt, r.done ? { speed: sp * .3 } : { steer: s.steer * .55, drift: s.drift || 0, boost: Math.min(1, s.boost || 0), speed: sp, driving: true, chase: !!(r.human && MP.split), air: charAir(s, r.fx) });
 }
 // rivals in screens where poseAI does not run (results, podium): idle and celebrate
 function charsAfter(dt) {
@@ -7159,8 +7371,8 @@ function charsAfter(dt) {
 }
 function charsOnFinish(r) {
   const C = charOf(r); if (!C) return;
-  if (r.isPlayer) { if (r.place <= 3) { charLoop(C, 'victory'); charPlay(C, 'cheer'); } else { charLoop(C, 'sad'); charLater(C, 'clap', 2.6); } }
-  else if (r.place <= 3) charLoop(C, 'victory'); else charLoop(C, 'clap');
+  if (r.isPlayer) { if (r.place <= 3) { charLoop(C, 'victory'); charPlay(C, charSig(C) || 'cheer'); } else { charLoop(C, 'sad'); charLater(C, 'clap', 2.6); } }
+  else if (r.place <= 3) { charLoop(C, 'victory'); if (charSig(C)) charPlay(C, charSig(C)); } else charLoop(C, 'clap');
 }
 function charsIntro() { // a little wave on the start grid
   charsReset();
@@ -7286,7 +7498,7 @@ function csBuildScene() {
   const P1 = new THREE.Scene(); P1.environment = scene.environment;
   P1.add(new THREE.HemisphereLight('#ffffff', '#9fb8d0', 1.7));
   const k2 = new THREE.DirectionalLight('#fff4e0', 2.2); k2.position.set(2, 3, 5); P1.add(k2);
-  CS.pScene = P1; CS.pCam = new THREE.PerspectiveCamera(24, 1, .1, 20); CS.pCam.position.set(.35, 1.5, 3.0); CS.pCam.lookAt(0, 1.36, 0);
+  CS.pScene = P1; CS.pCam = new THREE.PerspectiveCamera(24, 1, .1, 20); CS.pCam.position.set(.38, 1.54, 3.25); CS.pCam.lookAt(0, 1.4, 0);
 }
 // a simple copy of your kart (no driver) for the in-kart moves
 function csBuildKart() {
@@ -7305,7 +7517,7 @@ function csBuildKart() {
   const wf = geo(T0.wheelF);
   for (const x of [WF[0], -WF[0]]) { const pv = new THREE.Group(); pv.position.set(x, WF[1], WF[2]); const w = new THREE.Mesh(wf, mats.rest); pv.add(w); g.add(pv); CS.wheels.push({ pv, w, r: WF[3], front: true }); }
   { const pv = new THREE.Group(); pv.position.set(0, WR[1], WR[2]); const w = new THREE.Mesh(geo(T0.wheelR), mats.rest); pv.add(w); g.add(pv); CS.wheels.push({ pv, w, r: WR[3] }); }
-  CS.kartBody = body; CS.seat = new THREE.Group(); CS.seat.position.copy(T0.seat); body.add(CS.seat);
+  CS.kartBody = body; CS.seat = new THREE.Group(); CS.seat.position.copy(T0.seat); CS.seat.position.y += CHAR_SEAT_LIFT; CS.seat.position.z += CHAR_SEAT_FWD; body.add(CS.seat);
   g.scale.setScalar(.8); g.visible = false; CS.pivot.add(g); CS.kart = g; return g;
 }
 function csShow(id) {
@@ -7315,6 +7527,7 @@ function csShow(id) {
   CS.C = makeCharacter(def, 'full', { seated: CS.inKart, eager: def.id === 'daichi' }); (CS.inKart ? CS.seat : CS.pivot).add(CS.C.root);
   CS.table.material.color.copy(csCol(def.color, .25)); CS.ring.material.color.set(def.color); CS.scene.background.copy(csCol(def.color, .78));
   $('csName').textContent = def.name; $('csTag').textContent = def.tag; $('csBio').textContent = def.bio; $('csLine').textContent = '“' + def.line + '”';
+  csSigMoves(def.id);
   CS.tiles.forEach(b => { const on = b.dataset.id === id; b.classList.toggle('view', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   csButtons();
 }
@@ -7332,10 +7545,10 @@ function csSetKart(on) {
   if (CS.C) { CS.C.seated = on; (on ? CS.seat : CS.pivot).add(CS.C.root); charLoop(CS.C, null); CS.C.an.act = null; }
 }
 function csMove(id) {
-  const m = CS_MOVES.find(x => x.id === id); if (!m || !CS.C) return;
+  const m = CS_MOVES.find(x => x.id === id) || (id === 'moonwalk' || id === 'eureka' ? { id } : null); if (!m || !CS.C) return;
   csSetKart(!!m.kart); CS.move = id; CS.moveT = 0; const C = CS.C;
   charLoop(C, null); C.an.act = null;
-  if (id === 'wave' || id === 'celebrate' || id === 'hit') charPlay(C, id);
+  if (id === 'wave' || id === 'celebrate' || id === 'hit' || id === 'moonwalk' || id === 'eureka') charPlay(C, id);
   else if (id === 'victory' || id === 'sad') charLoop(C, id);
   else if (id === 'drive') charLoop(C, 'drivedemo');
   else if (id === 'turbo') { charPlay(C, 'turbo'); SFX.play('nitro', .5); }
@@ -7439,6 +7652,13 @@ function csBuildTiles() {
   const mv = $('csMoves'); mv.innerHTML = '';
   for (const m of CS_MOVES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m.id; b.textContent = m.label; if (m.kart) b.classList.add('k'); on(b, 'click', () => csMove(m.id)); mv.appendChild(b); }
 }
+function csSigMoves(id) {
+  const mv = $('csMoves'); if (!mv) return;
+  mv.querySelectorAll('[data-sig]').forEach(b => b.remove());
+  const add = (mid, label) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = mid; b.dataset.sig = '1'; b.textContent = label; on(b, 'click', () => csMove(mid)); mv.appendChild(b); };
+  if (id === 'dex') add('moonwalk', 'Moonwalk');
+  if (id === 'quark') add('eureka', 'Eureka');
+}
 // Dec 18 (phase 32b): the two tabs. Each shows its own racers; picking a tab shows its first racer.
 function csGroup(g, quiet) {
   CS.grp = g;
@@ -7461,7 +7681,7 @@ function csFrame(dt) {
       if (CS.move === 'drift') { const sg = Math.sin(mt * .9) >= 0 ? 1 : -1; I.steer = .75 * sg; I.drift = sg; I.speed = 1; }
       else if (CS.move === 'turbo') { I.boost = mt < 2.2 ? 1 : 0; I.speed = 1; if (mt > 2.6) { CS.moveT = 0; charPlay(C, 'turbo'); } }
       for (const w of CS.wheels) { w.w.rotation.x += dt * (I.boost ? 26 : 16); if (w.front) w.pv.rotation.y = (CS.move === 'drift' ? -(I.drift || 0) * .3 : C.an.sm.steer * .42); }
-      CS.kartBody.rotation.z = (C.an.sm.steer * .07 + C.an.sm.drift * .06); CS.kartBody.position.y = .01 * Math.sin(t * 38);
+      CS.kartBody.rotation.z = (C.an.sm.steer * .12 + C.an.sm.drift * .09); CS.kartBody.position.y = .01 * Math.sin(t * 38);
       CS.kart.rotation.y = CS.move === 'drift' ? C.an.sm.drift * .35 : 0;
     }
     charUpdate(C, dt, I);
@@ -7469,7 +7689,7 @@ function csFrame(dt) {
   // camera framing: standing shows the whole body, the kart needs a wider view
   const k = CS.inKart ? 1 : 0; CS.camK = (CS.camK === undefined ? k : CS.camK + (k - CS.camK) * Math.min(1, dt * 4));
   const ck = CS.camK, w = Math.max(1, r.width), h = Math.max(1, r.height), asp = w / h, fit = asp < .75 ? .75 / asp : 1;
-  CS.cam.aspect = asp; CS.cam.position.set(0, 1.55 + ck * .6, (5.4 + ck * 2.4) * fit); CS.cam.lookAt(0, 1.0 + ck * -.1, 0); CS.cam.updateProjectionMatrix();
+  CS.cam.aspect = asp; CS.cam.position.set(0, 1.6 + ck * .6, (5.75 + ck * 2.4) * fit); CS.cam.lookAt(0, 1.06 + ck * -.1, 0); CS.cam.updateProjectionMatrix();
   csPortraitStep();
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.setClearColor('#ffffff', 1); renderer.clear();
   if (w > 2 && h > 2) {
@@ -8236,7 +8456,7 @@ function kBuildBody(cfg) {
   chassis.add(GK.root, GK.sp);
   // the seat, steering wheel and your racer move together
   const [dy, dz] = body.cockpit;
-  steerTilt.position.set(0, 1.0 + dy, .19 + dz); charSlot.position.set(CH_SEAT.x, CH_SEAT.y + dy, CH_SEAT.z + dz);
+  steerTilt.position.set(0, 1.0 + dy, .19 + dz); charSlot.position.set(CH_SEAT.x, CH_SEAT.y + dy + CHAR_SEAT_LIFT, CH_SEAT.z + dz + CHAR_SEAT_FWD);
   // exhaust mouths and boost flames
   const e = body.ex[0];
   exhaustTips.forEach((m, k) => {
@@ -9168,7 +9388,7 @@ function buildAIKart(ch, id) {
   const obj = new THREE.Group(), body = new THREE.Group(), near = new THREE.Group(), far = new THREE.Group(); obj.add(body);
   const mesh = (g, m, parent, cast = true) => { const x = new THREE.Mesh(g, m); x.castShadow = cast; parent.add(x); return x; };
   mesh(geo(T0.paint), mats.paint, near); mesh(geo(T0.rest), mats.rest, near); mesh(geo(T0.metal), mats.metal, near); mesh(geo(T0.glow), mats.glow, near, false);
-  const rc = makeCharacter(ch.def || rivalDef(ch.name), ch.detail || 'lite'); rc.root.position.copy(T0.seat); near.add(rc.root); own.push({ dispose: () => rc.dispose() });
+  const rc = makeCharacter(ch.def || rivalDef(ch.name), ch.detail || 'lite'); rc.root.position.copy(T0.seat); rc.root.position.y += CHAR_SEAT_LIFT; rc.root.position.z += CHAR_SEAT_FWD; near.add(rc.root); own.push({ dispose: () => rc.dispose() });
   const wf = geo(T0.wheelF), wheelsA = [];
   for (const x of [WF[0], -WF[0]]) { const pv = new THREE.Group(); pv.position.set(x, WF[1], WF[2]); near.add(pv); wheelsA.push({ pivot: pv, spin: mesh(wf, mats.rest, pv), r: WF[3], front: true }); }
   { const pv = new THREE.Group(); pv.position.set(0, WR[1], WR[2]); near.add(pv); wheelsA.push({ pivot: pv, spin: mesh(geo(T0.wheelR), mats.rest, pv), r: WR[3], front: false }); }
@@ -9532,7 +9752,7 @@ function bringRacers() {
 function poseAI(r, dt) {
   const s = r.s, sp = Math.min(1, Math.abs(s.speed) / MAXS);
   poseKart(r);
-  r.body.rotation.z += ((s.steer * .07 + s.drift * .05) * sp - r.body.rotation.z) * Math.min(1, dt * 6);
+  r.body.rotation.z += ((s.steer * .13 + s.drift * .1) * Math.min(1, sp * 2.2) - r.body.rotation.z) * Math.min(1, dt * 7);
   r.body.rotation.x += (THREE.MathUtils.clamp(-s.accel * .004, -.05, .05) - r.body.rotation.x) * Math.min(1, dt * 5);
   r.body.position.y = .012 * Math.sin(t * 38 + r.id) * (.25 + sp);
   const dCam = MP.split && MP.cam2 ? Math.min(camera.position.distanceTo(s.pos), MP.cam2.position.distanceTo(s.pos)) : camera.position.distanceTo(s.pos);
@@ -9555,7 +9775,7 @@ function aiParticles(r, dt) {
       for (const sd of [-1, 1]) {
         iv1.copy(s.pos).addScaledVector(f, -.95); iv1.x += rx * sd * 1.01; iv1.z += rz * sd * 1.01; iv1.y = .12;
         if (s.lvl) emitSpark(iv1, iv2.set(rr(-1.2, 1.2), rr(1.6, 3.4), rr(-1.2, 1.2)).addScaledVector(f, s.speed * .55 - rr(2, 4.5)), SPARK_C);
-        else if (rnd() < .5) emitPuff(iv1, iv2.set(rr(-.6, .6) + rx * s.drift * 1.4, rr(.35, .9), rr(-.6, .6) + rz * s.drift * 1.4), 1.3, rr(.6, 1));
+        else if (rnd() < .5) emitPuff(iv1, iv2.set(rr(-.6, .6) + rx * s.drift * 1.4, rr(.35, .9), rr(-.6, .6) + rz * s.drift * 1.4), .8, rr(.45, .75));
       }
     }
   }
@@ -9836,7 +10056,7 @@ let disposed = false;
 function disposeGame() { // full cleanup so the dashboard gets its memory back
   if (disposed) return; disposed = true;
   renderer.setAnimationLoop(null); clearTimeout(rollTimer); clearTimeout(toastT);
-  for (const [tg, ev, fn, o] of LISTENERS) tg.removeEventListener(ev, fn, o); LISTENERS.length = 0;
+  for (const [tg, ev, fn, o] of LISTENERS) tg.removeEventListener(ev, fn, o); LISTENERS.length = 0; if (hudRO) hudRO.disconnect();
   modeLeave(); clOff(false); SFX.close(); enHush(); controls.dispose(); clearAI(); disposeTemplate();
   if (GAR.open) garClose(false); garFreeScene(); if (DECAL.map.value) DECAL.map.value.dispose();
   csFree(); if (myChar) { myChar.dispose(); myChar = null; } disposeCharCaches();
@@ -10506,7 +10726,7 @@ function podiumUpdate(dt) {
     const s = since <= 0 ? .001 : Math.max(.001, Math.min(1, easeBack(Math.min(1, since / .55))));
     kk.r.obj.scale.setScalar(s); kk.r.obj.position.y = kk.y + (since > 0 && since < .55 ? Math.sin(since / .55 * Math.PI) * 1.2 : 0);
     kk.r.obj.rotation.y = since > 0 && since < .7 ? (1 - since / .7) * TAU : 0;
-    if (since > 0 && !kk.cheer) { kk.cheer = true; const C = charOf(kk.r); if (C) { charLoop(C, 'victory'); charPlay(C, 'cheer'); } }
+    if (since > 0 && !kk.cheer) { kk.cheer = true; const C = charOf(kk.r); if (C) { charLoop(C, 'victory'); charPlay(C, charSig(C) || 'cheer'); } }
     const tr = P0.trophies[kk.k], ts = since <= .3 ? .001 : Math.min(1, easeBack(Math.min(1, (since - .3) / .6)));
     tr.scale.setScalar(Math.max(.001, ts) * (kk.k === 0 ? 1.15 : .95)); tr.rotation.y = t0 * 1.2 + kk.k; tr.position.y = kk.y + 2.5 + Math.sin(t0 * 2 + kk.k) * .12;
     if (tr.userData.star) tr.userData.star.rotation.z = t0 * 2;
@@ -10592,7 +10812,7 @@ function buildGhost(rec) {
   const mat = new THREE.MeshStandardMaterial({ color: '#bff3ff', emissive: '#38c8ff', emissiveIntensity: .55, roughness: .4, transparent: true, opacity: .42, depthWrite: false });
   const add = (g, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.renderOrder = 2; obj.add(m); return m; };
   add(T0.paint.g); add(T0.rest.g); add(T0.metal.g);
-  const cg = charStaticGeometry(rec.char && CHAR_BY[rec.char] ? rec.char : myCharId); add(cg, T0.seat.x, T0.seat.y, T0.seat.z);
+  const cg = charStaticGeometry(rec.char && CHAR_BY[rec.char] ? rec.char : myCharId); add(cg, T0.seat.x, T0.seat.y + CHAR_SEAT_LIFT, T0.seat.z + CHAR_SEAT_FWD);
   for (const x of [WF[0], -WF[0]]) add(T0.wheelF.g, x, WF[1], WF[2]); add(T0.wheelR.g, 0, WR[1], WR[2]);
   const tex = labelTex('Your best', '#38c8ff'), lm = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, opacity: .9 }), label = new THREE.Sprite(lm); label.scale.set(2.6, .65, 1); label.position.y = 3; obj.add(label);
   itemWorld.add(obj); // not in the racers list, so it can never bump, block or take items
@@ -10667,7 +10887,7 @@ function ttFinish() {
   player.ai = newBrain(player); player.ai.start = 0;
   run.frames.push(player.finish, player.obj.position.x, player.obj.position.y, player.obj.position.z, player.obj.rotation.y);
   const res = run.result = ttSave(run, player.finish, player.lapTimes.slice());
-  if (myChar) { charLoop(myChar, res.newRec ? 'victory' : 'clap'); if (res.newRec) charPlay(myChar, 'cheer'); }
+  if (myChar) { charLoop(myChar, res.newRec ? 'victory' : 'clap'); if (res.newRec) charPlay(myChar, charSig(myChar) || 'cheer'); }
   if (res.newRec) { pop(res.old ? 'New record!' : 'Record set!', '#ffc531'); SFX.play('record'); startConfetti(res.old ? 1.2 : .7); race.musicT = 1.1; }
   else { pop('Finish! ' + fmt2(player.finish), '#2f7bff'); SFX.play('finish'); race.musicT = 0; }
   if (player.rolling) { clearTimeout(rollTimer); player.rolling = false; }
@@ -13739,10 +13959,8 @@ function mpResize() {
   for (const c of [camera, MP.cam2]) if (c) { c.aspect = a; c.zoom = z; c.updateProjectionMatrix(); }
 }
 function mpChase(c, s, L, dt) { // the same chase camera as Player 1's
-  const f = MPV[0].set(Math.sin(s.heading), 0, Math.cos(s.heading)), sp = Math.min(1, Math.abs(s.speed) / MAXS), b = s.boostAmt || 0;
-  MPV[1].copy(s.pos).addScaledVector(f, -(6.4 + sp * 1.6 + b * 1.3)); MPV[1].y += 2.6 + sp * .4 - b * .2 + Math.max(0, s.air || 0) * .8;
-  c.position.lerp(MPV[1], 1 - Math.exp(-dt * 5)); if (c.position.y < .8) c.position.y = .8;
-  L.lerp(MPV[2].copy(s.pos).addScaledVector(f, 3.5).setY(s.pos.y + 1 + Math.max(-3, s.air || 0) * .9), 1 - Math.exp(-dt * 10)); c.lookAt(L);
+  const sp = Math.min(1, Math.abs(s.speed) / MAXS), b = s.boostAmt || 0;
+  chaseCam(c, s, MPV[1], L, dt); c.lookAt(L);
   const fov = 55 + sp * 14 + b * 10; if (Math.abs(c.fov - fov) > .05) { c.fov += (fov - c.fov) * Math.min(1, dt * (b > .05 ? 6 : 3)); c.updateProjectionMatrix(); }
 }
 function mpCam2(dt) {
@@ -17418,6 +17636,20 @@ loadTrack(savedTrack());
 setQuality('high');
 setMode('preview');
 resize();
+var hudRO = null;
+// Phone HUD: stack the lap row, item row and messages under the top buttons, whatever their height.
+if (window.ResizeObserver) {
+  const bar = document.querySelector('.bar'), hud = $('hud'), ihud = $('ihud'), root = document.documentElement.style;
+  const lay = () => {
+    if (innerWidth > 700) return;
+    const h0 = Math.round(bar.getBoundingClientRect().bottom) + 2;
+    const h1 = h0 + (hud.hidden ? 0 : Math.round(hud.offsetHeight) + 8);
+    const h2 = h1 + Math.max(ihud.hidden ? 0 : Math.round(ihud.offsetHeight), 70) + 8;
+    root.setProperty('--hudTop', h0 + 'px'); root.setProperty('--ihudTop', h1 + 'px'); root.setProperty('--toastTop', h2 + 'px');
+  };
+  hudRO = new ResizeObserver(lay); [bar, hud, ihud].forEach(el => hudRO.observe(el));
+  on(window, 'resize', lay); lay();
+}
 renderer.setAnimationLoop(frame);
 /* ---------- Dec 18 (phase 32): How to play guide ----------
    Moe asked for one button that explains everything: each mode's rules, how many coins you get,
