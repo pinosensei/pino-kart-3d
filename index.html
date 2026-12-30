@@ -33,6 +33,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .right{margin-left:auto;display:flex;gap:8px;align-items:center}
 #qBtn{background:var(--pill);box-shadow:0 6px 18px rgba(20,40,90,.18)}
 #fps{background:rgba(29,35,64,.78);color:#fff;border-radius:10px;padding:3px 10px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#perfHud{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:8;min-width:220px;padding:10px 12px;background:rgba(16,22,44,.88);color:#eef3ff;border-radius:14px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;box-shadow:0 8px 24px rgba(0,0,0,.28);pointer-events:none}
+#perfHud b{color:#ffd23f;font-weight:700}
+#perfHud .phrow{display:flex;justify-content:space-between;gap:16px}
+#pilotBtn{background:var(--pill);box-shadow:0 6px 18px rgba(20,40,90,.18)}
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:4;width:max-content;max-width:94vw}
 .swatches{display:flex;gap:8px;padding:8px 12px;align-items:center;flex-wrap:wrap;justify-content:center}
 .swatches span{font-weight:700;font-size:14px;margin-right:4px}
@@ -1136,7 +1140,18 @@ html[lang="ja"] body{line-break:strict}
 <header class="bar">
   <div class="brand pill"><span class="logo">P</span><div><b>Pino Kart</b><small>Racing demo</small></div></div>
   <nav class="tabs pill" aria-label="Mode"><button id="mPreview" class="on">360° preview</button><button id="mRace">Race</button><button id="mDrive">Free drive</button></nav>
-  <div class="right"><button type="button" id="langBtn" class="langbtn" data-noi18n aria-pressed="false" title="日本語にする / Switch to Japanese">🌐 日本語</button><button id="shBtn" class="shbtn" title="Open the shop (B)"><i class="coin" aria-hidden="true"></i><span id="shBtnCoins">0</span><span class="lbl">Shop</span></button><button id="gBtn" class="gbtn" title="Open the kart garage (K)"><canvas id="gBtnPic" width="72" height="72" aria-hidden="true"></canvas><span id="gBtnName">Garage</span></button><button id="cBtn" class="cbtn" title="Choose your racer (C)"><canvas id="cBtnPic" width="72" height="72" aria-hidden="true"></canvas><span id="cBtnName">Racer</span></button><button id="sBtn" class="sbtn" title="Turn the sound effects on or off">Sound: On</button><button type="button" id="mBtn" class="sbtn" aria-pressed="true" title="Turn the music on or off">🎵 On</button><button type="button" id="tBtn" class="sbtn" aria-pressed="true" title="Turn the passing taunts on or off">😜 Taunts: On</button><button id="qBtn" title="Switch between detailed and fast graphics">Quality: High</button><span id="fps">-- fps</span></div>
+  <div class="right"><button type="button" id="langBtn" class="langbtn" data-noi18n aria-pressed="false" title="日本語にする / Switch to Japanese">🌐 日本語</button><button id="shBtn" class="shbtn" title="Open the shop (B)"><i class="coin" aria-hidden="true"></i><span id="shBtnCoins">0</span><span class="lbl">Shop</span></button><button id="gBtn" class="gbtn" title="Open the kart garage (K)"><canvas id="gBtnPic" width="72" height="72" aria-hidden="true"></canvas><span id="gBtnName">Garage</span></button><button id="cBtn" class="cbtn" title="Choose your racer (C)"><canvas id="cBtnPic" width="72" height="72" aria-hidden="true"></canvas><span id="cBtnName">Racer</span></button><button id="sBtn" class="sbtn" title="Turn the sound effects on or off">Sound: On</button><button type="button" id="mBtn" class="sbtn" aria-pressed="true" title="Turn the music on or off">🎵 On</button><button type="button" id="tBtn" class="sbtn" aria-pressed="true" title="Turn the passing taunts on or off">😜 Taunts: On</button><button id="qBtn" title="Change graphics quality. Hold to show the performance numbers.">Quality: Medium</button><button type="button" id="pilotBtn" title="Compare the new Daichi with today's Daichi" hidden>Pilot Daichi: On</button><span id="fps">-- fps</span></div>
+<div id="perfHud" hidden aria-live="polite">
+  <div class="phrow"><span>Preset</span><b id="phPreset">Medium</b></div>
+  <div class="phrow"><span>FPS</span><b id="phFps">--</b></div>
+  <div class="phrow"><span>1% low</span><b id="phLow">--</b></div>
+  <div class="phrow"><span>Frame</span><b id="phMs">--</b></div>
+  <div class="phrow"><span>Draw calls</span><b id="phCalls">--</b></div>
+  <div class="phrow"><span>Triangles</span><b id="phTris">--</b></div>
+  <div class="phrow"><span>Pixel ratio</span><b id="phPr">--</b></div>
+  <div class="phrow"><span>JS heap</span><b id="phHeap">--</b></div>
+  <div class="phrow"><span>GPU</span><b id="phGpu">--</b></div>
+</div>
 </header>
 <div class="hud" id="hud" hidden>
   <div class="pill gauge" id="gauge" role="img" aria-label="Speed"><div class="dial" id="dial"><b id="spd">0</b><small>km/h</small></div></div>
@@ -1649,6 +1664,7 @@ setTimeout(function(){if(!window.__pinoStarted){var m=document.getElementById('l
   TPL.unshift.apply(TPL, [["Your coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins.", "あなたのコインはNH Interactiveと共通だよ。レースでふえて（1日{1}まで）、どちらのショップでも同じコインを使えるよ。"], ["Your coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins. Preview: the NH coins here are pretend coins for testing, not a real student’s.", "あなたのコインはNH Interactiveと共通だよ。レースでふえて（1日{1}まで）、どちらのショップでも同じコインを使えるよ。プレビュー：ここのNHコインはテスト用で、本物の生徒のコインではありません。"], ["{k}’s coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins.", "{1}さんのコインはNH Interactiveと共通だよ。レースでふえて（1日{2}まで）、どちらのショップでも同じコインを使えるよ。"], ["{k}’s coins are shared with NH Interactive: races add to them (up to {n} a day), and both shops spend the same coins. Preview: the NH coins here are pretend coins for testing, not a real student’s.", "{1}さんのコインはNH Interactiveと共通だよ。レースでふえて（1日{2}まで）、どちらのショップでも同じコインを使えるよ。プレビュー：ここのNHコインはテスト用で、本物の生徒のコインではありません。"], ["Unlock racers and kart parts with your coins. Races today gave {n} of {n}.", "コインでレーサーやカートのパーツを手に入れよう。今日のレースでもらったコイン：{1}/{2}。"], ["Costs {n} coin(s). You will have {n} left.", "{1}コイン。買うとのこり{2}になります。"], ["Costs {n} coin(s). You need {n} more. Win races or earn coins on NH Interactive.", "{1}コイン。あと{2}必要です。レースに勝つか、NH Interactiveでコインをかせごう。"], ["Costs {n} coin(s). Paid with {n} Practice Coins and {n} NH Interactive coins. You will have {n} left.", "{1}コイン。練習コイン{2}とNH Interactiveのコイン{3}で支払います。買うとのこり{4}になります。"], ["Costs {n} coin(s). Paid with {n} NH Interactive coins. You will have {n} left.", "{1}コイン。NH Interactiveのコイン{2}で支払います。買うとのこり{3}になります。"], ["{*} costs {n}. You have {n}, so you need {n} more. Win races, Grand Prix cups and Time Trials, or play NH Interactive, to earn more coins.", "{1}は{2}コイン。持っているのは{3}なので、あと{4}必要です。レース、グランプリ、タイムアタックやNH Interactiveでコインをかせごう。"], ["🪙 +{n} coin(s)", "🪙 +{1} コイン"], ["🪙 +{n} coin(s): your class escaped together!", "🪙 +{1} コイン：クラスみんなでにげきった！"], ["Your coins: {n} Practice Coins and {n} NH Interactive coins", "あなたのコイン：練習コイン{1}、NH Interactiveのコイン{2}"], ["Practice {n}", "練習 {1}"], ["NH {n}", "NH {1}"], ["+ {n} NH Interactive coins", "＋ NH Interactiveのコイン {1}"], ["+{n}", "+{1}"]]);
   // Dec 23 (phase 42): special racers
   Object.assign(DICT, {"Moonwalk": "ムーンウォーク", "Eureka": "ひらめいた！"});
+  Object.assign(DICT, {"Quality: Low":"画質：低","Quality: Low · Fast":"画質：低・軽い","Quality: Medium":"画質：中","Quality: High":"画質：高","Quality: Ultra":"画質：最高","Change graphics quality. Hold to show the performance numbers.":"画質を変える。長おしで性能の数字を表示。","Pilot Daichi: On":"新しいDaichi：オン","Pilot Daichi: Off":"新しいDaichi：オフ","Compare the new Daichi with today's Daichi":"新しいDaichiと今のDaichiをくらべる","Classroom graphics: Medium":"教室の画質：中","Graphics: Medium":"画質：中","Switched to Low graphics so it runs smoothly on this device":"この端末でスムーズに動くように、低い画質に切りかえました","Performance numbers on. Hold Quality or press F3 to hide them.":"性能の数字を表示中。画質ボタンを長おしするかF3でかくせます。","New Daichi is on":"新しいDaichiを表示しています","Today's Daichi is back":"今までのDaichiにもどしました"});
   Object.assign(DICT, {"★ Famous": "★ 有名人", "🐾 Animals": "🐾 動物", "❄ Seasonal": "❄ 季節", "💎 Limited": "💎 限定", "Animal mascots are always in the Shop.": "動物マスコットはいつでもショップにあるよ。", "Seasonal racers are in the Shop only in their season, and they come back every year. If you buy one, it is yours for good.": "季節のレーサーは、その季節の間だけショップに出るよ。毎年もどってくるよ。買ったら、ずっと自分のものだよ。", "Limited edition racers take turns: one at a time, for two weeks each. If you buy one, it is yours for good.": "限定版のレーサーは順番に出るよ。1人ずつ、2週間ずつ。買ったら、ずっと自分のものだよ。", "You can still try them on here.": "ここで試してみることはできるよ。", "Christmas racer: in the Shop until December 31.": "クリスマスのレーサー：12月31日までショップにあるよ。", "New Year racer: in the Shop until January 31.": "お正月のレーサー：1月31日までショップにあるよ。", "Winter racer: in the Shop until the end of February.": "冬のレーサー：2月の終わりまでショップにあるよ。", "Spring racer: in the Shop until May 31.": "春のレーサー：5月31日までショップにあるよ。", "Summer racer: in the Shop until August 31.": "夏のレーサー：8月31日までショップにあるよ。", "Autumn racer: in the Shop until November 30.": "秋のレーサー：11月30日までショップにあるよ。", "Christmas racer: back in the Shop in December.": "クリスマスのレーサー：12月にショップにもどってくるよ。", "New Year racer: back in the Shop in December.": "お正月のレーサー：12月にショップにもどってくるよ。", "Winter racer: back in the Shop in December.": "冬のレーサー：12月にショップにもどってくるよ。", "Spring racer: back in the Shop in March.": "春のレーサー：3月にショップにもどってくるよ。", "Summer racer: back in the Shop in June.": "夏のレーサー：6月にショップにもどってくるよ。", "Autumn racer: back in the Shop in September.": "秋のレーサー：9月にショップにもどってくるよ。", "Back in December": "12月にもどる", "Back in March": "3月にもどる", "Back in June": "6月にもどる", "Back in September": "9月にもどる", "🐾 Special racers": "🐾 特別なレーサー", "Seasonal racers are in the Shop only in their season. They come back every year.": "季節のレーサーは、その季節の間だけショップに出るよ。毎年もどってくるよ。", "Limited edition racers take turns, one at a time, for two weeks each.": "限定版のレーサーは順番に、1人ずつ2週間ずつ出るよ。", "A racer you buy is yours for good, even after their season ends.": "買ったレーサーは、季節が終わってもずっと自分のものだよ。", "Loyal shiba pup": "忠実な柴犬の子犬", "Hoppy bunny": "ぴょんぴょんウサギ", "Clever black cat": "かしこい黒ネコ", "Gentle panda": "やさしいパンダ", "Speedy fox": "すばやいキツネ", "Santa's speedy helper": "サンタのすばやいお手伝い", "Snow day champ": "雪の日のチャンピオン", "Lucky New Year sheep": "お正月の幸運のヒツジ", "Cherry blossom racer": "桜のレーサー", "Summer festival star": "夏祭りのスター", "Pumpkin patch prankster": "カボチャ畑のいたずらっ子", "Turbo robot": "ターボロボット", "Shadow ninja": "影の忍者", "Space explorer": "宇宙探検家", "A happy shiba dog who wags his curly tail at every finish line.": "ゴールするたびにくるんとしたしっぽをふる、元気な柴犬。", "A quick little bunny who hops over every bump and loves carrot cake.": "どんなでこぼこもぴょんととびこえる、すばしっこい小さなウサギ。キャロットケーキが大好き。", "A sly black cat who sneaks past on the inside of every corner.": "どのカーブでも内側からそっと追いこす、ずるがしこい黒ネコ。", "A sleepy panda who wakes up fast when the lights turn green. Loves bamboo snacks.": "いつもねむそうだけど、信号が青になるとすぐ目をさますパンダ。竹のおやつが大好き。", "A clever fox from a mountain shrine who knows every shortcut.": "山の神社から来た、どんな近道も知っているかしこいキツネ。", "Delivers presents on four wheels and sings songs on every straight.": "4つのタイヤでプレゼントをとどけて、まっすぐな道では歌を歌う。", "Builds the biggest snowman in town, then races home for hot cocoa.": "町でいちばん大きな雪だるまを作って、ホットココアを飲みに家まで走って帰る。", "A fluffy sheep for the New Year. 2027 is the Year of the Sheep, so Mochi brings luck to every race.": "お正月のふわふわのヒツジ。2027年はひつじ年だから、モチはどのレースにも幸運を運んでくるよ。", "Races under the cherry blossoms and leaves a trail of pink petals.": "桜の下を走って、ピンクの花びらを残していく。", "Loves fireworks, shaved ice and racing to the summer festival.": "花火とかき氷と、夏祭りまで走るのが大好き。", "Wears his lucky pumpkin hat all autumn and loves Halloween treats.": "秋の間ずっと幸運のカボチャのぼうしをかぶっていて、ハロウィンのおかしが大好き。", "A friendly robot built in a school science club. Runs on sunshine and right answers.": "学校の科学クラブで作られた、やさしいロボット。太陽の光と正しい答えで動く。", "A quiet ninja who appears from nowhere and vanishes over the finish line.": "どこからともなく現れて、ゴールラインのむこうに消える、物静かな忍者。", "Trained on the Moon, where karts jump six times higher. Dreams of racing on Mars.": "カートが6倍高くジャンプする月で訓練をした。火星でレースするのが夢。", "Super-hyper streamer": "超ハイテンションな配信者", "A cartoon sports streamer who is always loud, always running and always cheering. He races like he is chasing a world record.": "いつも声が大きくて、いつも走って、いつも応援しているマンガのスポーツ配信者。世界記録をねらうようにレースする。", "Turbo mode, let's GO!": "ターボモード、行くぞ！", "Woof! Let's go!": "ワン！行こう！", "Hop, hop, hooray!": "ぴょん、ぴょん、やったー！", "I always land on my feet!": "いつもちゃんと着地するよ！", "Bamboo boost!": "竹ブースト！", "Kon kon, catch me!": "コンコン、つかまえてごらん！", "Ho ho, here I go!": "ホッホー、行くよ！", "Snow way you can catch me!": "雪みたいにすべって、だれもつかまえられないよ！", "Happy New Year, let's go!": "あけましておめでとう、行こう！", "Spring is in the air!": "春が来たよ！", "Summer festival, full speed!": "夏祭りへ、全速力！", "Trick or treat, you can't beat me!": "トリック・オア・トリート、ぼくには勝てないよ！", "Beep boop, top speed!": "ピポパポ、最高速度！", "Swift and silent!": "すばやく、静かに！", "Ready for liftoff!": "発射じゅんびOK！"});
   TPL.unshift.apply(TPL, [["Limited edition racer in the Shop now: {*}.", "今ショップにある限定版のレーサー：{1}。"], ["{*} No coins were taken.", "{1} コインはへっていません。"], ["Limited edition: in the Shop until Jan {n}.", "限定版：1月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jan {n} for two weeks.", "限定版：1月{1}日から2週間ショップに出るよ。"], ["From Jan {n}", "1月{1}日から"], ["Limited edition: in the Shop until Feb {n}.", "限定版：2月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Feb {n} for two weeks.", "限定版：2月{1}日から2週間ショップに出るよ。"], ["From Feb {n}", "2月{1}日から"], ["Limited edition: in the Shop until Mar {n}.", "限定版：3月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Mar {n} for two weeks.", "限定版：3月{1}日から2週間ショップに出るよ。"], ["From Mar {n}", "3月{1}日から"], ["Limited edition: in the Shop until Apr {n}.", "限定版：4月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Apr {n} for two weeks.", "限定版：4月{1}日から2週間ショップに出るよ。"], ["From Apr {n}", "4月{1}日から"], ["Limited edition: in the Shop until May {n}.", "限定版：5月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from May {n} for two weeks.", "限定版：5月{1}日から2週間ショップに出るよ。"], ["From May {n}", "5月{1}日から"], ["Limited edition: in the Shop until Jun {n}.", "限定版：6月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jun {n} for two weeks.", "限定版：6月{1}日から2週間ショップに出るよ。"], ["From Jun {n}", "6月{1}日から"], ["Limited edition: in the Shop until Jul {n}.", "限定版：7月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Jul {n} for two weeks.", "限定版：7月{1}日から2週間ショップに出るよ。"], ["From Jul {n}", "7月{1}日から"], ["Limited edition: in the Shop until Aug {n}.", "限定版：8月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Aug {n} for two weeks.", "限定版：8月{1}日から2週間ショップに出るよ。"], ["From Aug {n}", "8月{1}日から"], ["Limited edition: in the Shop until Sep {n}.", "限定版：9月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Sep {n} for two weeks.", "限定版：9月{1}日から2週間ショップに出るよ。"], ["From Sep {n}", "9月{1}日から"], ["Limited edition: in the Shop until Oct {n}.", "限定版：10月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Oct {n} for two weeks.", "限定版：10月{1}日から2週間ショップに出るよ。"], ["From Oct {n}", "10月{1}日から"], ["Limited edition: in the Shop until Nov {n}.", "限定版：11月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Nov {n} for two weeks.", "限定版：11月{1}日から2週間ショップに出るよ。"], ["From Nov {n}", "11月{1}日から"], ["Limited edition: in the Shop until Dec {n}.", "限定版：12月{1}日までショップにあるよ。"], ["Limited edition: in the Shop from Dec {n} for two weeks.", "限定版：12月{1}日から2週間ショップに出るよ。"], ["From Dec {n}", "12月{1}日から"]]);
   // Dec 24 (phase 43): adventure tracks
@@ -1869,10 +1885,61 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 await Promise.race([document.fonts ? document.fonts.load('800 80px "Baloo 2"') : 0, sleep(1500)]).catch(() => {});
 
+/* ---------- Phase 0: Low / Medium / High / Ultra. Low keeps today's look. ---------- */
+const QUALITY_KEY = 'pinoKart.quality.v1';
+const PILOT_KEY = 'pinoKart.pilotDaichi.v1';
+const PRESET_ORDER = ['low', 'medium', 'high', 'ultra'];
+const PRESET_LABEL = { low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' };
+function pageQs() { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(); } }
+function gpuProbe() {
+  try {
+    const c = document.createElement('canvas');
+    const gl2 = c.getContext('webgl2');
+    const gl = gl2 || c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!gl) return { webgl2: false, name: '' };
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String((ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || '');
+    return { webgl2: !!gl2, name };
+  } catch (e) { return { webgl2: false, name: '' }; }
+}
+const GPU = gpuProbe();
+function classroomLike() {
+  const mem = navigator.deviceMemory, gpu = GPU.name || '';
+  const sw = screen.width || 0, sh = screen.height || 0, w = Math.max(sw, sh), h = Math.min(sw, sh);
+  const panel = (Math.abs(sw - 1366) < 48 && Math.abs(sh - 768) < 48) || (w >= 1280 && w <= 1440 && h >= 700 && h <= 820);
+  return (mem && mem <= 4) || /intel|uhd|mali|mediatek|adreno|powervr|swiftshader/i.test(gpu) || panel;
+}
+function readSavedQuality() {
+  try { const v = JSON.parse(localStorage.getItem(QUALITY_KEY) || 'null'); if (v && v.v === 1 && PRESET_ORDER.includes(v.preset)) return v; } catch (e) {}
+  return null;
+}
+function saveQuality(p, user) { try { localStorage.setItem(QUALITY_KEY, JSON.stringify({ v: 1, preset: p, user: !!user, classroom: classroomLike(), at: Date.now() })); } catch (e) {} }
+const QBOOT = (() => {
+  const urlQ = (pageQs().get('quality') || '').toLowerCase();
+  if (PRESET_ORDER.includes(urlQ)) return { preset: urlQ, first: false, forced: true };
+  const saved = readSavedQuality();
+  if (saved) return { preset: saved.preset, first: false, forced: false };
+  if (!GPU.webgl2) return { preset: 'low', first: true, forced: false };
+  return { preset: 'medium', first: true, forced: false }; // never auto-pick High or Ultra
+})();
+let preset = QBOOT.preset;
+let quality = preset === 'low' ? 'high' : preset; // Low starts as today's High, then today's Fast fallback
+let qualityFirst = QBOOT.first;
+function readPilotFlag() {
+  const u = (pageQs().get('pilotDaichi') || '').toLowerCase();
+  if (u === '0' || u === 'off' || u === 'false') return false;
+  if (u === '1' || u === 'on' || u === 'true') return true;
+  try { const v = localStorage.getItem(PILOT_KEY); if (v === 'off') return false; if (v === 'on') return true; } catch (e) {}
+  return true; // preview default: new Daichi on, unless Low or the teacher turns it off
+}
+let pilotDaichi = readPilotFlag();
+function savePilot(on) { pilotDaichi = !!on; try { localStorage.setItem(PILOT_KEY, pilotDaichi ? 'on' : 'off'); } catch (e) {} }
+const wantMSAA = () => preset !== 'medium';
+
 /* ---------- renderer, scene, camera ---------- */
 const canvas = $('c');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: wantMSAA(), powerPreference: 'high-performance' }); }
 catch (e) { $('loadMsg').textContent = 'This device could not start 3D graphics (WebGL).'; throw e; }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -1895,7 +1962,7 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d6, 2.7);
 const SUN_OFF = new V3(45, 80, 30);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(1024, 1024); // Medium keeps this size; Ultra raises it in applyShadowPreset
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 Object.assign(sun.shadow.camera, { near: 10, far: 220 });
 scene.add(sun, sun.target);
@@ -2414,7 +2481,7 @@ function buildWeather(ctx, kind, { count = 420, box = [90, 46, 90], col = ['#fff
   ctx.root.add(m);
   const v = new V3(), sv = new V3();
   ctx.update((dt) => {
-    const n = isFastQ() ? Math.round(count * .45) : count; m.count = n;
+    const n = isFastQ() ? Math.round(count * .45) : preset === 'medium' ? Math.round(count * .58) : count; m.count = n;
     const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
     for (let k = 0; k < n; k++) {
       const q = parts[k];
@@ -2435,7 +2502,7 @@ function buildWeather(ctx, kind, { count = 420, box = [90, 46, 90], col = ['#fff
   });
   return m;
 }
-const isFastQ = () => quality !== 'high';
+const isFastQ = () => preset === 'low' && quality !== 'high';
 
 /* ---------- moving water: a wavy surface with foam where it meets the shore ---------- */
 function waterMaterial({ deep = '#0b6fb0', shallow = '#35e0d0', foam = '#ffffff', amp = .22, flow = 0 } = {}) {
@@ -2497,7 +2564,7 @@ function applyEnv(e) {
   clouds.visible = e.clouds !== false; if (e.cloudCol) { clouds.material.color.set(e.cloudCol); clouds.material.emissive.set(e.cloudCol); } else { clouds.material.color.set('#ffffff'); clouds.material.emissive.set('#ffffff'); }
   clouds.material.emissiveIntensity = e.cloudGlow === undefined ? .35 : e.cloudGlow;
   renderer.toneMappingExposure = e.exposure || 1;
-  ENV_I = e.envI || [.6, .75]; scene.environmentIntensity = quality === 'high' ? ENV_I[0] : ENV_I[1];
+  ENV_I = e.envI || [.6, .75]; scene.environmentIntensity = (preset === 'low' && quality !== 'high') ? ENV_I[1] : ENV_I[0];
   document.body.style.background = e.hor;
 }
 let ENV_I = [.6, .75];
@@ -2811,7 +2878,19 @@ function buildTrack(def) {
 }
 // in Fast mode draw only the first part of a dense scatter; scatter lists come in random order, so the thinning is even
 function thin(ms, f = .55) { for (const m of [].concat(ms)) if (m && m.isInstancedMesh) { m.userData.full = m.count; m.userData.thinN = Math.max(1, Math.round(m.count * f)); } return ms; }
-function setDetail() { const hi = quality === 'high'; trackRoot.traverse(o => { if (o.userData.detail) o.visible = hi; if (o.userData.thinN != null) o.count = hi ? o.userData.full : o.userData.thinN; }); }
+function detailLevel() { return (preset === 'low' && quality !== 'high') ? 'fast' : preset === 'medium' ? 'medium' : 'high'; }
+function setDetail() {
+  const lv = detailLevel();
+  trackRoot.traverse(o => {
+    if (o.userData.detail) o.visible = lv !== 'fast';
+    if (o.userData.thinN != null) o.count = lv === 'high' ? o.userData.full : lv === 'medium' ? Math.max(o.userData.thinN, Math.round(o.userData.full * .58)) : o.userData.thinN;
+    // Circuit trees and bushes are not pre-thinned. Medium keeps the track readable and stays inside the Chromebook triangle cap.
+    else if (o.isInstancedMesh && o.count >= 60) {
+      if (o.userData.medFull == null) o.userData.medFull = o.count;
+      o.count = lv === 'medium' ? Math.max(20, Math.round(o.userData.medFull * .50)) : o.userData.medFull;
+    }
+  });
+}
 
 /* ---------- scenery shared by several worlds ---------- */
 function hillRing(ctx, { n = 14, d = [360, 430], r = [45, 90], h = [14, 30], cols = ['#62b34a', '#71c255', '#5aa846', '#7ccb5d'], y = -2 } = {}) {
@@ -4828,7 +4907,7 @@ const flames = exhaustTips.map((m, k) => {
 const SPARK_C = new THREE.Color(), ZAX = new V3(0, 0, 1);
 
 /* ---------- state ---------- */
-let mode = 'preview', quality = 'high', t = 0;
+let mode = 'preview', t = 0;
 const driving = () => mode !== 'preview';
 // every kart (yours and the AI racers) uses this same driving state and the same physics (stepKart)
 const newKart = () => ({ pos: new V3(), heading: 0, speed: 0, steer: 0, idx: N - 10, prog: 0, lap: 1, lapStart: 0, best: 0, lapHW: 0, accel: 0,
@@ -4912,22 +4991,68 @@ document.querySelectorAll('.pad[data-k]').forEach(b => {
 });
 
 // quality
+function qHiDetail() { return detailLevel() === 'high'; }
+function targetPixelRatio() {
+  if (preset === 'medium') return 1;
+  if (preset === 'ultra') return Math.min(devicePixelRatio || 1, 2);
+  if (preset === 'high' || (preset === 'low' && quality === 'high')) return Math.min(devicePixelRatio || 1, 1.5);
+  return dynPR;
+}
+function applyShadowPreset() {
+  const on = !(preset === 'low' && quality !== 'high');
+  renderer.shadowMap.enabled = on;
+  sun.castShadow = on;
+  const sz = preset === 'ultra' ? 2048 : preset === 'medium' ? 512 : 1024;
+  if (sun.shadow.mapSize.x !== sz) {
+    sun.shadow.mapSize.set(sz, sz);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+}
+function qualityButtonLabel() {
+  if (preset === 'low' && quality !== 'high') return 'Quality: Low · Fast';
+  return 'Quality: ' + PRESET_LABEL[preset];
+}
 function setQuality(q, auto) {
-  quality = q;
-  renderer.setPixelRatio(q === 'high' ? Math.min(devicePixelRatio, 1.5) : (dynPR = 1));
-  for (const r of aiRacers) r.lod.levels[1].distance = q === 'high' ? 44 : 30;
-  renderer.shadowMap.enabled = q === 'high';
-  sun.castShadow = q === 'high';
-  blob.material.opacity = q === 'high' ? .35 : .6;
+  const prevMSAA = wantMSAA();
+  if (q === 'fast') { preset = 'low'; quality = 'fast'; }
+  else if (q === 'high' && auto && preset === 'low') { quality = 'high'; }
+  else if (PRESET_ORDER.includes(q)) { preset = q; quality = q === 'low' ? 'high' : q; }
+  else if (q === 'high') { preset = 'high'; quality = 'high'; }
+  else return;
+  if (!auto) { saveQuality(preset, true); qualityFirst = false; }
+  if (wantMSAA() !== prevMSAA) { location.reload(); return; }
+  renderer.setPixelRatio(targetPixelRatio());
+  if (preset === 'low' && quality !== 'high') dynPR = Math.min(1, dynPR || 1);
+  for (const r of aiRacers) r.lod.levels[1].distance = qHiDetail() ? 44 : preset === 'medium' ? 28 : 30;
+  applyShadowPreset();
+  blob.material.opacity = (preset === 'low' && quality !== 'high') ? .6 : .35;
   setDetail();
-  scene.environmentIntensity = q === 'high' ? ENV_I[0] : ENV_I[1];
+  scene.environmentIntensity = (preset === 'low' && quality !== 'high') ? ENV_I[1] : ENV_I[0];
   scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
-  $('qBtn').textContent = 'Quality: ' + (q === 'high' ? 'High' : 'Fast');
+  $('qBtn').textContent = qualityButtonLabel();
+  if ($('pilotBtn')) { $('pilotBtn').hidden = preset === 'low'; $('pilotBtn').textContent = 'Pilot Daichi: ' + (pilotDaichi && preset !== 'low' ? 'On' : 'Off'); }
   if (MP.split) mpQualityOn();
   resize();
-  if (auto) toast('Switched to Fast graphics so it runs smoothly on this device');
+  if (auto && q === 'fast') toast('Switched to Fast graphics so it runs smoothly on this device');
+  else if (auto && q === 'low') toast('Switched to Low graphics so it runs smoothly on this device');
+  if (typeof refreshPilotChars === 'function') refreshPilotChars();
 }
-$('qBtn').onclick = () => setQuality(quality === 'high' ? 'fast' : 'high');
+function cycleQuality() {
+  const i = PRESET_ORDER.indexOf(preset);
+  setQuality(PRESET_ORDER[(i + 1) % PRESET_ORDER.length]);
+}
+let qHoldT = 0, qHeld = false;
+$('qBtn').onclick = () => { if (qHeld) { qHeld = false; return; } cycleQuality(); };
+$('qBtn').addEventListener('pointerdown', () => { qHoldT = setTimeout(() => { qHeld = true; togglePerfHud(); }, 650); });
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('qBtn').addEventListener(ev, () => clearTimeout(qHoldT));
+if ($('pilotBtn')) $('pilotBtn').onclick = () => { savePilot(!pilotDaichi); $('pilotBtn').textContent = 'Pilot Daichi: ' + (pilotDaichi ? 'On' : 'Off'); if (typeof refreshPilotChars === 'function') refreshPilotChars(); toast(pilotDaichi ? 'New Daichi is on' : "Today's Daichi is back"); };
+let perfHudOn = pageQs().get('perfHud') === '1';
+function togglePerfHud(force) {
+  perfHudOn = force == null ? !perfHudOn : !!force;
+  const el = $('perfHud'); if (el) el.hidden = !perfHudOn;
+  if (perfHudOn && typeof toast === 'function') toast('Performance numbers on. Hold Quality or press F3 to hide them.');
+}
+on(window, 'keydown', e => { if (e.code === 'F3') { e.preventDefault(); togglePerfHud(); } });
 let toastT;
 function toast(msg) { if (MP.split) return; // two players: the halves show their own messages
   const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3200); }
@@ -5114,7 +5239,7 @@ let gaugeP = -1;
 function afterPlayerStep(dt) {
   const F = player.fx;
   poseKart(player);
-  blob.position.y = .06 - K.hopY - F.airY - rampLift(K); blob.material.opacity = (quality === 'high' ? .35 : .6) * Math.max(0, 1 - (K.hopY + F.airY) * 1.5) * rampShade(K) * (F.ghost > 0 ? .3 : 1);
+  blob.position.y = .06 - K.hopY - F.airY - rampLift(K); blob.material.opacity = ((preset === 'low' && quality !== 'high') ? .6 : .35) * Math.max(0, 1 - (K.hopY + F.airY) * 1.5) * rampShade(K) * (F.ghost > 0 ? .3 : 1);
   fwd.set(Math.sin(K.heading), 0, Math.cos(K.heading));
   const sp = Math.min(1, Math.abs(K.speed) / MAXS), b = K.boostAmt;
   if (!camOverride) {
@@ -5168,7 +5293,7 @@ function updateKart(dt) {
   }
   playerCharTick(dt);
   // exhaust
-  const fast = quality !== 'high';
+  const fast = preset === 'low' && quality !== 'high';
   const rate = driving() ? (K.gas ? 26 : 8) * (K.boostAmt > .3 ? .4 : 1) : 5;
   puffAcc += dt * rate;
   fwd.set(Math.sin(K.heading), 0, Math.cos(K.heading));
@@ -5248,7 +5373,7 @@ function updateKart(dt) {
    ========================================================= */
 const TAU = Math.PI * 2, ROCKET_TOP = 46, RAINBOW_TOP = 38, BOX_RESPAWN = 3;
 const iv1 = new V3(), iv2 = new V3(), iv3 = new V3(), iv4 = new V3(), IC = new THREE.Color(), EU = new THREE.Euler();
-const isFast = () => quality !== 'high';
+const isFast = () => preset === 'low' && quality !== 'high';
 function wrapA(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
 const easeBack = x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
 function trackAt(u, out, lat = 0) { // point on the track u metres from the start line (any lap), lat metres to the side
@@ -10023,7 +10148,7 @@ $('menuBtn').onclick = () => showMenu();
 let dynPR = 1, aqT0 = 0, aqF = 0;
 function adaptQuality() {
   if (MP.split) { aqT0 = 0; mpAdapt(); return; }
-  if (quality !== 'fast' || mode === 'preview') { aqT0 = 0; return; }
+  if (!(preset === 'low' && quality === 'fast') || mode === 'preview') { aqT0 = 0; return; }
   const now = performance.now(); if (!aqT0) { aqT0 = now; aqF = 0; return; }
   aqF++; if (now - aqT0 < 2000) return;
   const fps = aqF * 1000 / (now - aqT0); aqT0 = now; aqF = 0;
@@ -10189,7 +10314,7 @@ const PinoKartAPI = Object.freeze({
   get cups() { return CUPS.map(c => Object.freeze({ id: c.id, name: c.name, tracks: c.tracks.slice(), points: (c.points || CUP_POINTS).slice() })); },
   get records() { const a = ttRecords(), o = {}; for (const k in a) { const r = a[k]; if (r && r.sig === TT_SIG && k === ttKey(r.track)) o[r.track] = Object.freeze({ total: r.total, bestLap: r.bestLap, laps: (r.laps || []).slice(), date: r.date, hasGhost: !!r.ghost }); } return o; },
   exit: () => disposeGame(),
-  get state() { return { mode, race: race.state, gameMode: mode === 'race' ? (EBX() ? 'ebattle' : RM.kind) : null, arena: ARENA ? ARENA.id : null, multiplayer: MP.on ? mpSnapshot() : null, english: RM.kind === 'english' && EN.run ? { level: EN.run.level, topic: EN.run.topic, asked: EN.run.asked, right: EN.run.right, question: !!EN.ask } : null, cup: RM.gp ? RM.gp.cup : null, round: RM.gp ? RM.gp.round : null, difficulty: race.diff, track: TR && TR.id, character: myCharId, kart: { ...myKart }, garageOpen: GAR.open && !SHOP.on, shopOpen: SHOP.on, quality, connected: Host.live }; }
+  get state() { return { mode, race: race.state, gameMode: mode === 'race' ? (EBX() ? 'ebattle' : RM.kind) : null, arena: ARENA ? ARENA.id : null, multiplayer: MP.on ? mpSnapshot() : null, english: RM.kind === 'english' && EN.run ? { level: EN.run.level, topic: EN.run.topic, asked: EN.run.asked, right: EN.run.right, question: !!EN.ask } : null, cup: RM.gp ? RM.gp.cup : null, round: RM.gp ? RM.gp.round : null, difficulty: race.diff, track: TR && TR.id, character: myCharId, kart: { ...myKart }, garageOpen: GAR.open && !SHOP.on, shopOpen: SHOP.on, quality: preset, qualityInternal: quality, pilotDaichi: !!(pilotDaichi && preset !== 'low'), connected: Host.live }; }
 });
 
 /* =========================================================
@@ -13934,9 +14059,9 @@ function mpSplitOff() {
   document.body.classList.remove('mp2', 'mpside', 'mpstack'); $('mpHud').hidden = true;
   if (MP.lab1) { scene.remove(MP.lab1); for (const x of MP.lab1.userData.own) x.dispose(); MP.lab1 = null; }
   camera.zoom = 1;
-  renderer.setPixelRatio(quality === 'high' ? Math.min(devicePixelRatio, 1.5) : dynPR);
-  sun.castShadow = quality === 'high';
-  for (const r of aiRacers) r.lod.levels[1].distance = quality === 'high' ? 44 : 30;
+  renderer.setPixelRatio(targetPixelRatio());
+  sun.castShadow = !(preset === 'low' && quality !== 'high');
+  for (const r of aiRacers) r.lod.levels[1].distance = qHiDetail() ? 44 : preset === 'medium' ? 28 : 30;
   resize();
 }
 function mpQualityOn() { // two pictures a frame: start at resolution 1 at most, far karts switch to simple shapes sooner
@@ -15851,7 +15976,7 @@ function clTabStart(S, m) {
   try { if (!TR || TR.id !== def.id) { const st = race.state; race.state = 'off'; loadTrack(def.id); race.state = st; } } // the teacher's track (the class game places its own karts)
   catch (e) { return false; }
   const D = S.drv = { laps: [1, 2, 3].includes(m.laps) ? m.laps : RACE_LAPS, k: Math.max(0, m.k | 0), c: { steer: 0, gas: false, brake: false, drift: false }, started: false, fin: false, goT: 0, sendT: 0, hudT: 0, buildT: 0,
-    gh: new Map(), gw: new THREE.Group(), cam0: camOverride, q0: quality, coin: coinMesh.visible };
+    gh: new Map(), gw: new THREE.Group(), cam0: camOverride, q0: quality, preset0: preset, coin: coinMesh.visible };
   scene.add(D.gw);
   for (const o of live) release(o); live.length = 0; clearFx();
   if (player.rolling) clearTimeout(rollTimer);
@@ -15859,7 +15984,7 @@ function clTabStart(S, m) {
   resetRacer(player, THREE.MathUtils.clamp(+m.u || -6, -80, 0), THREE.MathUtils.clamp(+m.lat || 0, -8, 8)); resetFx(); refreshSlot();
   kart.visible = true; blob.visible = true; itemWorld.visible = true; coinMesh.visible = false;
   for (const b of boxes) { b.state = 'up'; b.spawn = 1; } for (const x of [boxShell, boxCore, boxRing]) x.visible = true;
-  camOverride = false; if (quality === 'high') setQuality('fast'); // lighter graphics on tablets
+  camOverride = false; if (!(preset === 'low' && quality === 'fast')) setQuality('fast'); // lighter graphics on tablets
   race.time = 0; S.inp.l = S.inp.r = S.inp.d = 0;
   clStuRender(S, true);
   return true;
@@ -15907,7 +16032,7 @@ function clTabStop(S) {
   for (const g of D.gh.values()) { D.gw.remove(g.r.obj); for (const x of g.r.own) x.dispose(); } D.gh.clear(); scene.remove(D.gw);
   for (const o of live) release(o); live.length = 0; clearFx();
   clearRacerFx(player); player.item = null; player.uses = 0; player.pending = null;
-  coinMesh.visible = D.coin; camOverride = D.cam0; if (D.q0 === 'high' && quality !== 'high') setQuality('high');
+  coinMesh.visible = D.coin; camOverride = D.cam0; if (D.q0 && D.q0 !== 'fast' && (preset === 'low' && quality === 'fast')) setQuality(D.q0 === 'high' ? (D.preset0 || 'low') : D.q0);
   parkPlayer(); camera.fov = 50; camera.updateProjectionMatrix(); SFX.engineOff();
   clTabCls(false);
 }
@@ -17604,6 +17729,35 @@ function clebRender(S, scr) { // true: one of the battle screens was drawn
 if (window.__pinoTest) Object.assign(window.__pinoTest, { clebOn, clebStart, clebStop, clebEnd, clebAsk, clebMsg, clebStuMsg, clebScr, clebOnline, CL_FIRE, CLEB_CPU });
 
 let frames = 0, fpsT = 0, autoT = 0, autoFrames = 0, autoDone = false;
+const PERF = { hist: [], fps: 0, low: 0, ms: 0 };
+function perfHudTick(raw) {
+  const ms = Math.max(0.1, (raw || 0) * 1000);
+  PERF.hist.push(ms); if (PERF.hist.length > 180) PERF.hist.shift();
+  PERF.ms = ms; PERF.fps = 1000 / ms;
+  if (PERF.hist.length >= 20) {
+    const s = PERF.hist.slice().sort((a, b) => b - a);
+    const idx = Math.max(0, Math.floor(s.length * 0.01) - 0);
+    PERF.low = 1000 / s[Math.min(s.length - 1, Math.max(0, Math.ceil(s.length * 0.01) - 1))];
+  }
+  if (!perfHudOn) return;
+  const info = renderer.info.render, mem = performance.memory;
+  $('phPreset').textContent = PRESET_LABEL[preset] + (preset === 'low' && quality === 'fast' ? ' · Fast' : '');
+  $('phFps').textContent = Math.round(PERF.fps);
+  $('phLow').textContent = PERF.low ? Math.round(PERF.low) : '--';
+  $('phMs').textContent = PERF.ms.toFixed(1) + ' ms';
+  $('phCalls').textContent = info.calls;
+  $('phTris').textContent = info.triangles.toLocaleString();
+  $('phPr').textContent = renderer.getPixelRatio().toFixed(2);
+  $('phHeap').textContent = mem ? (mem.usedJSHeapSize / 1048576).toFixed(1) + ' MB' : 'n/a';
+  $('phGpu').textContent = (GPU.name || 'unknown').slice(0, 42);
+}
+function refreshPilotChars() {
+  if (typeof myCharId === 'undefined') return;
+  try {
+    if (myChar) { const id = myCharId; myChar.dispose(); myChar = null; setPlayerChar(id); }
+    if (CS.open && CS.C) { const id = CS.view; CS.C.dispose(); CS.C = null; csShow(id); }
+  } catch (e) {}
+}
 function frame() {
   const raw = clock.getDelta(), dt = Math.min(raw, 1 / 20); frameRaw = Math.min(.25, raw); t += dt;
   if (CL.on && (GAR.open || CS.open)) clBackground(dt);
@@ -17626,14 +17780,22 @@ function frame() {
   if (MP.split) mpRender(dt); else renderer.render(scene, camera);
   frames++; fpsT += dt;
   if (fpsT >= .5) { $('fps').textContent = Math.round(frames / fpsT) + ' fps'; frames = 0; fpsT = 0; }
-  if (!autoDone && t > 1.5) { autoT += dt; autoFrames++; if (autoT > 3) { autoDone = true; if (autoFrames / autoT < 32 && quality === 'high') setQuality('fast', true); } }
+  perfHudTick(raw);
+  if (!autoDone && t > 1.5) { autoT += dt; autoFrames++; if (autoT > 3) {
+    autoDone = true;
+    const fpsNow = autoFrames / autoT;
+    if (preset === 'low' && quality === 'high' && fpsNow < 32) setQuality('fast', true);
+    else if (qualityFirst && preset === 'medium' && fpsNow < 28 && pageQs().get('noAutoDrop') !== '1') { qualityFirst = false; saveQuality('low', false); setQuality('low', true); }
+    else if (qualityFirst) { qualityFirst = false; saveQuality(preset, false); if (preset === 'medium') toast(classroomLike() ? 'Classroom graphics: Medium' : 'Graphics: Medium'); }
+  } }
   adaptQuality();
 }
-if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnPropertyDescriptors({ GAR, GK, KTS, DECAL, GarageStore, KART_BODIES, KART_SLOTS, KART_ITEM, KART_DEFAULT, kartCfg, kartBody, kartParts, kartStatMul, kartTemplate, applyKart, openGarage, garClose, garConfirm, garReset, garPick, garTab, garFrame, ttKey, get myKart() { return myKart; }, set myKart(v) { myKart = v; }, CS, CHARS, CHAR_BY, RIVAL_LOOKS, CharStore, CHAR_KEY, openCharSelect, csClose, csView, csGroup, csSelect, csConfirm, csMove, csFrame, setPlayerChar, charOf, canPickChar, get myChar() { return myChar; }, get myCharId() { return myCharId; }, get ghostObj() { return GHOST; }, get podiumObj() { return PODIUM; }, CHAR_GEOS, CGEO, makeCharacter, charUpdate }));
+if (window.__pinoTest) Object.defineProperties(window.__pinoTest, Object.getOwnPropertyDescriptors({ GAR, GK, KTS, DECAL, GarageStore, KART_BODIES, KART_SLOTS, KART_ITEM, KART_DEFAULT, kartCfg, kartBody, kartParts, kartStatMul, kartTemplate, applyKart, openGarage, garClose, garConfirm, garReset, garPick, garTab, garFrame, ttKey, get myKart() { return myKart; }, set myKart(v) { myKart = v; }, CS, CHARS, CHAR_BY, RIVAL_LOOKS, CharStore, CHAR_KEY, openCharSelect, csClose, csView, csGroup, csSelect, csConfirm, csMove, csFrame, setPlayerChar, charOf, canPickChar, get myChar() { return myChar; }, get myCharId() { return myCharId; }, get ghostObj() { return GHOST; }, get podiumObj() { return PODIUM; }, CHAR_GEOS, CGEO, makeCharacter, charUpdate, setQuality, togglePerfHud, get preset() { return preset; }, get pilotDaichi() { return pilotDaichi; }, renderer }));
 updateCharUI();
 on(window, 'keydown', e => { if (!CS.open && !GAR.open && e.code === 'KeyC' && !e.repeat && !(e.target && e.target.closest && e.target.closest('input,textarea')) && canPickChar()) { e.preventDefault(); openCharSelect(); } });
 loadTrack(savedTrack());
-setQuality('high');
+setQuality(preset, true);
+if (perfHudOn) togglePerfHud(true);
 setMode('preview');
 resize();
 var hudRO = null;
