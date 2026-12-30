@@ -2882,12 +2882,16 @@ function detailLevel() { return (preset === 'low' && quality !== 'high') ? 'fast
 function setDetail() {
   const lv = detailLevel();
   trackRoot.traverse(o => {
-    if (o.userData.detail) o.visible = lv !== 'fast';
+    if (o.userData.detail) o.visible = lv === 'high';
     if (o.userData.thinN != null) o.count = lv === 'high' ? o.userData.full : lv === 'medium' ? Math.max(o.userData.thinN, Math.round(o.userData.full * .58)) : o.userData.thinN;
     // Circuit trees and bushes are not pre-thinned. Medium keeps the track readable and stays inside the Chromebook triangle cap.
     else if (o.isInstancedMesh && o.count >= 60) {
       if (o.userData.medFull == null) o.userData.medFull = o.count;
       o.count = lv === 'medium' ? Math.max(20, Math.round(o.userData.medFull * .50)) : o.userData.medFull;
+    }
+    if ((o.isMesh || o.isInstancedMesh) && o.castShadow !== undefined) {
+      if (o.userData.cast0 == null) o.userData.cast0 = o.castShadow;
+      o.castShadow = lv === 'medium' ? false : o.userData.cast0;
     }
   });
 }
@@ -5020,10 +5024,14 @@ function setQuality(q, auto) {
   else if (q === 'high') { preset = 'high'; quality = 'high'; }
   else return;
   if (!auto) { saveQuality(preset, true); qualityFirst = false; }
-  if (wantMSAA() !== prevMSAA) { location.reload(); return; }
+  if (wantMSAA() !== prevMSAA) {
+    try { const u = new URL(location.href); u.searchParams.set('quality', preset); location.href = u.toString(); }
+    catch (e) { location.reload(); }
+    return;
+  }
   renderer.setPixelRatio(targetPixelRatio());
   if (preset === 'low' && quality !== 'high') dynPR = Math.min(1, dynPR || 1);
-  for (const r of aiRacers) r.lod.levels[1].distance = qHiDetail() ? 44 : preset === 'medium' ? 28 : 30;
+  for (const r of aiRacers) r.lod.levels[1].distance = qHiDetail() ? 44 : preset === 'medium' ? 16 : 30;
   applyShadowPreset();
   blob.material.opacity = (preset === 'low' && quality !== 'high') ? .6 : .35;
   setDetail();
@@ -6984,30 +6992,103 @@ function hairSway(P, mark, bone, style) {
     }
   }
 }
+/* ---------- Phase 1: Daichi hero pilot. Same 23 bones, same colours, fewer triangles. ---------- */
+function usePilotDaichi(def) { return !!(def && def.id === 'daichi' && pilotDaichi && preset !== 'low'); }
+function buildDaichiPilot(P, look, sway = -1) {
+  const full = P.full, fw = look.fw || 1, q = Math.min(1.05, Math.max(full ? .62 : .32, P.q));
+  const hair = look.hair.col, streak = look.hair.streak || '#e0452b';
+  const O = look.outfit, main = O.main, sec = O.second, trim = O.trim;
+  P.q = q;
+  buildFace(P, look); // keep today's readable face, blink, plaster and grin
+  const mark = {}; for (const k in P.k) mark[k] = P.k[k].length;
+  // spiky clumps, readable from the chase camera, with the red streak
+  hairCrown(P, hair, .07, .382, fw); hairBack(P, hair, -.21, 1.0, .390, fw);
+  const big = cClump(q, .155, .58, .9), mid = cClump(q, .12, .40, .85), sm = cClump(q, .08, .22, .8);
+  const tufts = (full ? [
+    [[.04, 1, -.18], .36, big, [1.22, 1.05, .58]], [[-.42, .92, -.28], .35, big, [1.18, 1.02, .58]], [[.44, .90, -.26], .35, big, [1.18, 1.00, .58]],
+    [[.10, .68, -.78], .34, big, [1.22, 1.04, .58]], [[-.32, .54, -.86], .34, big, [1.12, .96, .58]], [[.46, .44, -.80], .31, mid, [1.16, 1.00, .60]],
+    [[-.88, .58, -.18], .34, big, [1.12, .98, .58]], [[.88, .54, -.14], .34, big, [1.12, .98, .58]],
+    [[-.96, .18, -.24], .30, mid, [1.16, 1.00, .60]], [[.96, .14, -.28], .30, mid, [1.16, 1.00, .60]],
+    [[0, .08, -1], .32, mid, [1.28, 1.06, .60]], [[-.48, .96, .22], .33, mid, [1.16, 1.02, .58]], [[.46, .96, .26], .33, mid, [1.16, 1.00, .58]],
+    [[-.10, 1.02, .10], .36, big, [1.08, .96, .56]], [[0, .42, -.95], .33, big, [1.10, 1.08, .55]]
+  ] : [
+    [[.04, 1, -.18], .36, big, [1.22, 1.05, .58]], [[-.42, .92, -.28], .35, big, [1.18, 1.02, .58]], [[.44, .90, -.26], .35, big, [1.18, 1.00, .58]],
+    [[.10, .68, -.78], .34, big, [1.22, 1.04, .58]], [[-.88, .58, -.18], .34, big, [1.12, .98, .58]], [[.88, .54, -.14], .34, big, [1.12, .98, .58]],
+    [[0, .08, -1], .32, mid, [1.28, 1.06, .60]], [[0, .42, -.95], .33, big, [1.10, 1.08, .55]]
+  ]);
+  tufts.forEach(([d, r, g, s], k) => hairClump(P, g, k % 3 === 1 ? shade(hair, 1.22) : hair, d, r, s, [d[0] * .9, -.12, -1]));
+  for (const [x, y, z, sw] of [[-.20, .28, .24, -.28], [-.07, .30, .26, -.08], [.06, .30, .26, .08], [.17, .28, .24, .28]])
+    hairClump(P, mid, hair, [sw * .4, -.75, .35], .06, [.92, .58, .46], [sw * 1.2, .25, 1], P.hc([x, y, z]));
+  for (const s of [-1, 1]) hairClump(P, sm, hair, [s * .25, -1, .1], .06, [1, 1, .7], [s, 0, .3], P.hc([s * .32 * fw, .02, .08]));
+  hairClump(P, cClump(q, .058, .24, .85), streak, [-.2, -.9, .42], .08, [1.05, 1.05, .55], [-.6, .2, 1], P.hc([-.2, .25, .314]));
+  hairClump(P, cClump(q, .04, .20, .8), streak, [.15, .85, -.55], .30, [1, 1, .5], [.2, -.1, -1]); // streak reads from behind
+  if (sway >= 0) hairSway(P, mark, sway, look.hair.style);
+  // orange race suit, white panels, lightning bolt, dark gloves
+  P.add('m', cCap(q, .205, .17), CB.chest, main, [0, .20, 0], [1.12, 1, .86]);
+  P.add('m', cS(q, 16, 12), CB.pelvis, O.pants || main, [0, -.01, 0], [.222, .158, .188]);
+  for (const s of [-1, 1]) P.add('m', cS(q, 12, 9), CB.chest, main, [s * .225, .335, 0], .114);
+  P.add('m', cTor(q, .205, .034, TAU, 6, 22), CB.chest, shade(main, .88), [0, .03, 0], [1.12, .86, 1], [Math.PI / 2, 0, 0]);
+  P.add('m', cCyl(q, .226, .226, .078, true), CB.chest, sec, [0, .295, 0], [1.12, 1, .86]);
+  P.add('m', cTor(q, .102, .034, TAU, 6, 16), CB.chest, trim, [0, .415, 0], 1, [Math.PI / 2, 0, 0]);
+  for (const s of [-1, 1]) P.add('m', cCap(q, .030, .20), CB.chest, sec, [s * .220, .17, 0], [.55, 1, 1]);
+  P.add('m', cBox(q, .020, .21, .013, .005), CB.chest, trim, [0, .17, .172], 1, [-.05, 0, 0]);
+  P.add('m', cCyl(q, .104, .122, .11), CB.chest, trim, [0, .458, 0]);
+  P.add('m', cBox(q, .072, .046, .022, .008), CB.chest, shade(main, .82), [0, .03, .192]);
+  buildEmblem(P, 'bolt', O.emblemCol || '#ffd23f', [.082, .288, .190], .095);
+  for (const [ua, fa, hd, s] of [[CB.uaL, CB.faL, CB.hdL, 1], [CB.uaR, CB.faR, CB.hdR, -1]]) {
+    P.add('m', cCap(q, .076, .18), ua, main, [0, -.14, 0]);
+    P.add('m', cS(q, 10, 8), fa, main, [0, 0, 0], .078);
+    P.add('m', cCap(q, .070, .16), fa, main, [0, -.12, 0]);
+    P.add('m', cCap(q, .020, .17), ua, sec, [s * .064, -.14, .012]);
+    P.add('m', cCap(q, .018, .15), fa, sec, [s * .058, -.12, .01]);
+    P.add('m', cTor(q, .070, .020, TAU, 6, 14), fa, trim, [0, -.22, 0], 1, [Math.PI / 2, 0, 0]);
+    P.add('m', cS(q, 12, 9), hd, O.gloves, [0, -.074, .008], [.096, .102, .102]);
+    P.add('m', cS(q, 8, 6), hd, O.gloves, [s * -.03, -.05, .072], [.042, .052, .042]);
+    P.add('m', cCyl(q, .084, .092, .06), hd, shade(O.gloves, 1.25), [0, 0, 0]);
+  }
+  for (const [th, sh, ft, s] of [[CB.thL, CB.shL, CB.ftL, 1], [CB.thR, CB.shR, CB.ftR, -1]]) {
+    P.add('m', cCap(q, .102, .16), th, main, [0, -.15, 0]);
+    P.add('m', cS(q, 10, 8), sh, main, [0, 0, 0], .099);
+    P.add('m', cCap(q, .090, .15), sh, main, [0, -.13, 0]);
+    P.add('m', cCap(q, .024, .17), th, sec, [s * .088, -.15, .02]);
+    P.add('m', cCap(q, .022, .15), sh, sec, [s * .078, -.13, .02]);
+    P.add('m', cBox(q, .178, .132, .290, .06), ft, O.shoes, [0, -.02, .06]);
+    P.add('m', cBox(q, .188, .050, .305, .02), ft, O.sole, [0, -.085, .06]);
+    P.add('m', cBox(q, .184, .036, .086, .015), ft, O.strap || '#2a2b33', [0, .03, .1], 1, [-.25, 0, 0]);
+    P.add('m', cS(q, 12, 8), sh, main, [0, -.238, 0], [.114, .062, .114]);
+  }
+}
+
 /* ---------- character geometry: built once per character and detail level, then shared ---------- */
 const CHAR_GEOS = new Map(); // key -> { geo: {m,h,g,s} | {all}, refs }
 function charDef(idOrDef) { return typeof idOrDef === 'string' ? (CHAR_BY[idOrDef] || CHAR_BY[DEFAULT_CHAR]) : idOrDef; }
 function charGeometry(def, lod) {
-  const key = def.id + '|' + lod; let e = CHAR_GEOS.get(key);
+  const pilot = usePilotDaichi(def), key = def.id + '|' + lod + (pilot ? '|pilot' : ''); let e = CHAR_GEOS.get(key);
   if (!e) {
     const look = def.look, t0 = C_TAILS[look.hair.style] || {}, sway = !t0.C ? CB.tailC : !t0.A ? CB.tailA : -1;
     const tails = sway < 0 ? t0 : Object.assign({}, t0, sway === CB.tailC ? { C: [0, C_HC.y, 0] } : { A: [0, C_HC.y, 0] }, { sway });
     const rest = charRest(tails), P = new CParts(lod, charRestWorld(rest));
+    if (pilot) {
+      P.q = lod === 'full' ? .68 : .36;
+      buildDaichiPilot(P, look, sway);
+    } else {
     if (look.smooth && lod === 'full') P.q = look.smooth;
     buildFace(P, look);
     const mark = {}; for (const k in P.k) mark[k] = P.k[k].length;
     buildHair(P, look);
     if (sway >= 0) hairSway(P, mark, sway, look.hair.style);
     buildBody(P, look);
+    }
     let geo = P.merge();
     if (lod === 'lite') { const all = mergeGeometries(['m', 'h', 'g', 's'].filter(k => geo[k]).map(k => geo[k])); for (const k in geo) geo[k].dispose(); geo = { all }; }
     for (const k in geo) geo[k].computeBoundingSphere();
-    e = { geo, rest, tails, refs: 0 }; CHAR_GEOS.set(key, e);
+    e = { geo, rest, tails, refs: 0, key }; CHAR_GEOS.set(key, e);
   }
   e.refs++; return e;
 }
-function releaseCharGeometry(def, lod) {
-  const key = def.id + '|' + lod, e = CHAR_GEOS.get(key); if (!e) return;
+function releaseCharGeometry(def, lod, key) {
+  key = key || (def.id + '|' + lod + (usePilotDaichi(def) ? '|pilot' : ''));
+  const e = CHAR_GEOS.get(key); if (!e) return;
   if (--e.refs <= 0) { for (const k in e.geo) e.geo[k].dispose(); CHAR_GEOS.delete(key); }
 }
 function disposeCharCaches() { for (const e of CHAR_GEOS.values()) for (const k in e.geo) e.geo[k].dispose(); CHAR_GEOS.clear(); for (const g of CGEO.values()) g.dispose(); CGEO.clear(); }
@@ -7034,12 +7115,31 @@ const CHAR_CEL = `
   outgoingLight += celR * 0.22 * mix(vec3(1.0, 0.96, 0.88), diffuseColor.rgb + 0.35, 0.4);
 }
 #include <opaque_fragment>`;
-function charCel(mat) {
-  mat.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', CHAR_CEL); };
-  mat.customProgramCacheKey = () => 'pinoCharCel';
+const CHAR_CEL_PILOT = `
+{
+  vec3 celD = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+  #if NUM_DIR_LIGHTS > 0
+  vec3 celL = directionalLights[0].direction;
+  #else
+  vec3 celL = normalize(vec3(0.4, 0.7, 0.6));
+  #endif
+  float celN = dot(geometryNormal, celL) * 0.5 + 0.5;
+  float celB = 0.66 + 0.16 * smoothstep(0.38, 0.43, celN) + 0.16 * smoothstep(0.56, 0.61, celN) + 0.14 * smoothstep(0.76, 0.81, celN);
+  vec3 celW = vec3(0.299, 0.587, 0.114);
+  float celI = dot(celD, celW) / max(dot(diffuseColor.rgb, celW), 0.04);
+  vec3 celOut = mix(celD, diffuseColor.rgb * (0.52 + 0.48 * celI) * celB, 0.68);
+  float celR = pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 2.4);
+  outgoingLight = celOut + reflectedLight.directSpecular * 0.55 + reflectedLight.indirectSpecular * 0.45 + totalEmissiveRadiance;
+  outgoingLight += celR * 0.34 * mix(vec3(1.0, 0.95, 0.86), diffuseColor.rgb + 0.38, 0.35);
+}
+#include <opaque_fragment>`;
+function charCel(mat, pilot) {
+  const src = pilot ? CHAR_CEL_PILOT : CHAR_CEL;
+  mat.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', src); };
+  mat.customProgramCacheKey = () => pilot ? 'pinoCharCelPilot' : 'pinoCharCel';
   return mat;
 }
-const charMat = (o = {}) => charCel(std('#ffffff', Object.assign({ vertexColors: true, roughness: .6 }, o)));
+const charMat = (o = {}, pilot = false) => charCel(std('#ffffff', Object.assign({ vertexColors: true, roughness: .6 }, o)), pilot);
 /* makeCharacter(id, 'full' | 'lite') -> a character you can place anywhere (its origin is the seat point,
    or the floor when standing) and animate with charUpdate. dispose() frees everything it owns. */
 function makeCharacter(idOrDef, lod = 'full', o = {}) {
@@ -7048,17 +7148,18 @@ function makeCharacter(idOrDef, lod = 'full', o = {}) {
   bones.forEach((b, k) => { if (C_PARENT[k] >= 0) bones[C_PARENT[k]].add(b); });
   root.add(bones[0]); root.updateMatrixWorld(true);
   const skel = new THREE.Skeleton(bones), mats = [], meshes = [];
-  const kinds = lod === 'lite' ? [['all', charMat({ roughness: .55, side: THREE.DoubleSide })]] : [
-    ['m', charMat({ roughness: def.look.smooth ? .42 : .62 })], ['h', charMat({ roughness: def.look.smooth ? .32 : .4, side: THREE.DoubleSide })], ['g', std('#ffffff', { vertexColors: true, roughness: .1, metalness: 0 })], ['s', new THREE.MeshBasicMaterial({ vertexColors: true })]];
+  const pilot = usePilotDaichi(def);
+  const kinds = lod === 'lite' ? [['all', charMat({ roughness: .55, side: THREE.DoubleSide }, pilot)]] : [
+    ['m', charMat({ roughness: pilot ? .46 : def.look.smooth ? .42 : .62 }, pilot)], ['h', charMat({ roughness: pilot ? .34 : def.look.smooth ? .32 : .4, side: THREE.DoubleSide }, pilot)], ['g', std('#ffffff', { vertexColors: true, roughness: .1, metalness: 0 })], ['s', new THREE.MeshBasicMaterial({ vertexColors: true })]];
   for (const [k, mat] of kinds) {
     if (!G.geo[k]) { mat.dispose(); continue; }
     const m = new THREE.SkinnedMesh(G.geo[k], mat); m.bind(skel); m.boundingSphere = C_SPHERE;
     m.castShadow = k === 'm' || k === 'h' || k === 'all'; m.receiveShadow = false; root.add(m); meshes.push(m); mats.push(mat);
   }
-  const C = { def, id: def.id, lod, root, bones, skel, meshes, mats, rest: G.rest, tails: G.tails, seated: o.seated !== false, eager: !!o.eager,
+  const C = { def, id: def.id, lod, root, bones, skel, meshes, mats, rest: G.rest, tails: G.tails, seated: o.seated !== false, eager: !!o.eager, pilot,
     an: { t: Math.random() * 10, blink: 1 + Math.random() * 2, bt: 0, act: null, loop: null, loopW: 0, spin: 0, sm: { steer: 0, drift: 0, boost: 0, sp: 0 } },
     pose: newCharPose(), disposed: false };
-  C.dispose = () => { if (C.disposed) return; C.disposed = true; if (root.parent) root.parent.remove(root); mats.forEach(m => m.dispose()); skel.dispose(); releaseCharGeometry(def, lod); };
+  C.dispose = () => { if (C.disposed) return; C.disposed = true; if (root.parent) root.parent.remove(root); mats.forEach(m => m.dispose()); skel.dispose(); releaseCharGeometry(def, lod, G.key); };
   charUpdate(C, 0, {});
   return C;
 }
@@ -7127,7 +7228,8 @@ function charUpdate(C, dt, I = {}) {
     const glance = THREE.MathUtils.clamp(s * 1.5 + d * 1.1, -2.1, 2.1);
     A.chase = !!I.chase;
     P.cRx = .26 - .22 * b + .03 * breath + bob * (.012 + sp * .018); P.cRy = A.chase ? -glance * .3 : s * .16 + d * .14; P.cRz = -lean;
-    P.hRx = -.16 + .05 * b + bob2 * (.02 + sp * .03); P.hRy = (A.chase ? -glance * .7 : s * .4 + d * .25) + (I.driving ? 0 : Math.sin(t * .55) * .2); P.hRz = -s * .08 - d * .06 + bob2 * .02;
+    P.hRx = -.16 + .05 * b + bob2 * (.02 + sp * .03); P.hRy = (A.chase ? -glance * (C.pilot ? 1.05 : .7) : s * .4 + d * .25) + (I.driving ? 0 : Math.sin(t * .55) * .2); P.hRz = -s * .08 - d * .06 + bob2 * .02;
+    if (C.pilot && A.chase) P.cRy = -glance * .42;
     for (let i = 0; i < 2; i++) { wheelGrip(i, s, P.hand[i]); P.hPole[i].set(i ? -.8 : .8, -.55, -.3); P.foot[i].set(i ? -.15 : .15, -.08 - CHAR_SEAT_LIFT * .6, .5 - CHAR_SEAT_FWD * .5); P.fPole[i].set(i ? -.2 : .2, .7, .7); P.wrist[i] = 0; }
     P.tRx = -sp * .45 - b * .5 + Math.sin(t * (3 + sp * 9)) * (.05 + sp * .08); P.tRz = -s * .25 - d * .2;
   } else {
@@ -7163,8 +7265,9 @@ function charUpdate(C, dt, I = {}) {
   A.swayY = cl(lagY * .7); A.swayZ = cl(lagZ * .9 - s * .06 - d * .06);
   P.tRx = charSpring(A, 'hairX', P.tRx + lagX * 1.5, dt, 45, 7); P.tRz = charSpring(A, 'hairZ', P.tRz + lagZ * 1.5, dt, 45, 7);
   // ---- blink ----
-  if ((A.blink -= dt) < 0) { A.bt = .16; A.blink = 2 + Math.random() * 3.5; if (Math.random() < .15) A.blink = .25; }
-  if (A.bt > 0) { A.bt -= dt; const f = 1 - Math.abs(A.bt / .16 - .5) * 2; P.eyes = Math.min(P.eyes, 1 - f * .92); }
+  const blinkDur = C.pilot ? .20 : .16;
+  if ((A.blink -= dt) < 0) { A.bt = blinkDur; A.blink = 2 + Math.random() * 3.5; if (Math.random() < .15) A.blink = .25; }
+  if (A.bt > 0) { A.bt -= dt; const f = 1 - Math.abs(A.bt / blinkDur - .5) * 2; P.eyes = Math.min(P.eyes, 1 - f * (C.pilot ? .98 : .92)); }
   charApply(C, P, dt);
 }
 function charLoopPose(C, P, L, w, t, seated) {
@@ -9518,7 +9621,7 @@ function buildAIKart(ch, id) {
   for (const x of [WF[0], -WF[0]]) { const pv = new THREE.Group(); pv.position.set(x, WF[1], WF[2]); near.add(pv); wheelsA.push({ pivot: pv, spin: mesh(wf, mats.rest, pv), r: WF[3], front: true }); }
   { const pv = new THREE.Group(); pv.position.set(0, WR[1], WR[2]); near.add(pv); wheelsA.push({ pivot: pv, spin: mesh(geo(T0.wheelR), mats.rest, pv), r: WR[3], front: false }); }
   mesh(geo(T0.farPaint), mats.paint, far, false); mesh(geo(T0.farRest), mats.rest, far, false);
-  const lod = new THREE.LOD(); lod.addLevel(near, 0); lod.addLevel(far, isFast() ? 30 : 44); body.add(lod);
+  const lod = new THREE.LOD(); lod.addLevel(near, 0); lod.addLevel(far, isFast() ? 30 : preset === 'medium' ? 16 : 44); body.add(lod);
   const shMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: .45 }), sh = new THREE.Mesh(blob.geometry, shMat); sh.position.y = .06; sh.renderOrder = 1; obj.add(sh);
   const lt = labelTex(ch.name, ch.kart), lm = new THREE.SpriteMaterial({ map: lt, depthWrite: false }), label = new THREE.Sprite(lm); label.scale.set(2.6, .65, 1); label.position.y = 3.0; obj.add(label);
   const bm = new THREE.SpriteMaterial({ map: ITEM.coin.tex, depthWrite: false }), badge = new THREE.Sprite(bm); badge.scale.setScalar(1.15); badge.position.y = 4.05; badge.visible = false; obj.add(badge);
@@ -14061,7 +14164,7 @@ function mpSplitOff() {
   camera.zoom = 1;
   renderer.setPixelRatio(targetPixelRatio());
   sun.castShadow = !(preset === 'low' && quality !== 'high');
-  for (const r of aiRacers) r.lod.levels[1].distance = qHiDetail() ? 44 : preset === 'medium' ? 28 : 30;
+  for (const r of aiRacers) r.lod.levels[1].distance = qHiDetail() ? 44 : preset === 'medium' ? 16 : 30;
   resize();
 }
 function mpQualityOn() { // two pictures a frame: start at resolution 1 at most, far karts switch to simple shapes sooner
@@ -17734,9 +17837,8 @@ function perfHudTick(raw) {
   const ms = Math.max(0.1, (raw || 0) * 1000);
   PERF.hist.push(ms); if (PERF.hist.length > 180) PERF.hist.shift();
   PERF.ms = ms; PERF.fps = 1000 / ms;
-  if (PERF.hist.length >= 20) {
+  if (PERF.hist.length >= 8) {
     const s = PERF.hist.slice().sort((a, b) => b - a);
-    const idx = Math.max(0, Math.floor(s.length * 0.01) - 0);
     PERF.low = 1000 / s[Math.min(s.length - 1, Math.max(0, Math.ceil(s.length * 0.01) - 1))];
   }
   if (!perfHudOn) return;
